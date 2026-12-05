@@ -1,0 +1,190 @@
+/*
+Base — font face, reset, RTL typography, shared primitives.
+*/
+
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("../fonts/vazirmatn-var.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	background: var(--ms-color-page);
+	scroll-behavior: smooth;
+}
+
+body {
+	margin: 0;
+	background: var(--ms-color-page);
+	color: var(--ms-color-text);
+	font-family: var(--ms-font-sans);
+	font-size: var(--ms-text-base);
+	line-height: var(--ms-leading);
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	margin-block: 0 0.6em;
+	font-weight: var(--ms-weight-bold);
+	line-height: 1.5;
+	letter-spacing: -0.01em;
+}
+
+h1 {
+	font-size: var(--ms-text-2xl);
+}
+
+h2 {
+	font-size: var(--ms-text-xl);
+}
+
+h3 {
+	font-size: var(--ms-text-lg);
+}
+
+p {
+	margin-block: 0 1em;
+}
+
+ul,
+ol {
+	padding-inline-start: 1.25rem;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+}
+
+a {
+	color: inherit;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+}
+
+a:hover {
+	color: var(--ms-color-accent);
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="tel"],
+input[type="url"],
+input[type="password"],
+input[type="number"],
+select,
+textarea {
+	padding: 0.55rem 0.8rem;
+	border: 1px solid var(--ms-color-border);
+	border-radius: var(--ms-radius-sm);
+	background: var(--ms-color-surface);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+	outline: 2px solid var(--ms-color-primary);
+	outline-offset: 2px;
+}
+
+::selection {
+	background: rgb(15 91 78 / 0.18);
+}
+
+/* Isolate LTR model names inside RTL text. */
+[lang="en"],
+.ltr {
+	unicode-bidi: isolate;
+}
+
+:root[dir="rtl"] [lang="en"],
+:root[dir="rtl"] .ltr {
+	direction: ltr;
+}
+
+.container {
+	width: min(100% - 2rem, var(--ms-container));
+	margin-inline: auto;
+}
+
+.site-main {
+	min-height: 55vh;
+	padding-block: 1.5rem 3rem;
+}
+
+.site-main > .container > :first-child {
+	margin-block-start: 0;
+}
+
+.skip-link {
+	position: absolute;
+	inset-block-start: 0.5rem;
+	inset-inline-start: 0.5rem;
+	z-index: var(--ms-z-overlay);
+	padding: 0.65rem 1rem;
+	transform: translateY(-150%);
+	border-radius: var(--ms-radius-sm);
+	background: var(--ms-color-text);
+	color: #fff;
+	text-decoration: none;
+}
+
+.skip-link:focus {
+	transform: translateY(0);
+}
+
+.screen-reader-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Small utility: auto-converting digits helper element (content comes from PHP). */
+.ms-num {
+	font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}

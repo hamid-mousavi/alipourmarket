@@ -24,6 +24,7 @@ $mobile_store_modules = array(
 	'inc/woocommerce.php',
 	'inc/home.php',
 	'inc/filters.php',
+	'inc/seo.php',
 	'inc/customizer.php',
 );
 

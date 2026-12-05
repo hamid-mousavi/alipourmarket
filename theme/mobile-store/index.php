@@ -8,8 +8,10 @@ get_header();
 ?>
 	<div class="container">
 		<?php if ( have_posts() ) : ?>
-			<?php if ( is_home() && ! is_front_page() ) : ?>
-				<h1><?php single_post_title(); ?></h1>
+			<?php if ( is_archive() ) : ?>
+				<h1 class="entry-title"><?php echo wp_kses_post( get_the_archive_title() ); ?></h1>
+			<?php elseif ( is_home() ) : ?>
+				<h1 class="entry-title"><?php echo esc_html( get_option( 'page_for_posts' ) ? get_the_title( (int) get_option( 'page_for_posts' ) ) : __( 'بلاگ', 'mobile-store' ) ); ?></h1>
 			<?php endif; ?>
 			<?php while ( have_posts() ) : the_post(); ?>
 				<article <?php post_class( 'entry-card' ); ?>>

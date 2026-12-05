@@ -95,6 +95,63 @@ function mobile_store_icon( $name, $size = 20 ) {
 }
 
 /**
+ * Color-like swatch data for a product card.
+ *
+ * @param WC_Product $product Product.
+ * @return array[] List of [ 'name' => string, 'color' => string ].
+ */
+function mobile_store_get_product_swatches( $product ) {
+	$swatches = array();
+
+	if ( ! $product instanceof WC_Product ) {
+		return $swatches;
+	}
+
+	foreach ( $product->get_attributes() as $attribute ) {
+		$attr_label = $attribute->get_name();
+		$attr_slug  = $attribute->is_taxonomy() ? $attribute->get_taxonomy() : sanitize_title( $attr_label );
+		if ( false === stripos( $attr_slug, 'color' ) && false === stripos( $attr_label, 'color' )
+			&& false === stripos( $attr_label, 'رنگ' ) ) {
+			continue;
+		}
+		foreach ( $attribute->get_options() as $option ) {
+			$term        = is_numeric( $option ) ? get_term( (int) $option ) : null;
+			$swatches[]  = array(
+				'name'  => $term instanceof WP_Term ? $term->name : (string) $option,
+				'color' => $term instanceof WP_Term ? (string) get_term_meta( $term->term_id, 'color', true ) : '',
+			);
+		}
+		break;
+	}
+
+	return $swatches;
+}
+
+/**
+ * Render swatch dots for a product card.
+ *
+ * @param array[] $swatches Swatch data from mobile_store_get_product_swatches().
+ * @return void
+ */
+function mobile_store_render_product_swatches( $swatches ) {
+	if ( empty( $swatches ) ) {
+		return;
+	}
+	?>
+	<div class="product-card__swatches" aria-label="<?php esc_attr_e( 'رنگ‌های موجود', 'mobile-store' ); ?>">
+		<?php foreach ( array_slice( $swatches, 0, 4 ) as $swatch ) : ?>
+			<span class="product-card__swatch<?php echo $swatch['color'] ? ' has-color' : ''; ?>"
+				<?php echo $swatch['color'] ? 'style="background-color:' . esc_attr( $swatch['color'] ) . ';"' : ''; ?>
+				title="<?php echo esc_attr( $swatch['name'] ); ?>"></span>
+		<?php endforeach; ?>
+		<?php if ( count( $swatches ) > 4 ) : ?>
+			<span class="product-card__swatch-more"><?php echo esc_html( mobile_store_fa_number( '+' . ( count( $swatches ) - 4 ) ) ); ?></span>
+		<?php endif; ?>
+	</div>
+	<?php
+}
+
+/**
  * Product category icon name for a term (term meta with sensible fallback).
  *
  * @param WP_Term $term Category term.

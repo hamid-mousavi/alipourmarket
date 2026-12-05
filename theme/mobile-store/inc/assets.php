@@ -99,6 +99,32 @@ function mobile_store_enqueue_assets() {
 		);
 	}
 
+	if ( function_exists( 'is_product' ) && is_product() ) {
+		wp_enqueue_script(
+			'mobile-store-product',
+			MOBILE_STORE_URI . '/assets/js/product.js',
+			array(),
+			mobile_store_asset_version( 'assets/js/product.js' ),
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
+	}
+
+	if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() ) ) {
+		wp_enqueue_script(
+			'mobile-store-filters',
+			MOBILE_STORE_URI . '/assets/js/filters.js',
+			array(),
+			mobile_store_asset_version( 'assets/js/filters.js' ),
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
+	}
+
 	wp_localize_script(
 		'mobile-store-app',
 		'mobileStoreApp',

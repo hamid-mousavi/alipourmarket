@@ -487,39 +487,6 @@ function mobile_store_get_home_products( $collection = 'popular', $limit = 4 ) {
 }
 
 /**
- * Render a home page product collection (kept; Phase 2 rebuilds the blocks).
- *
- * @param string $kicker Section eyebrow.
- * @param string $title  Section title.
- * @param array  $items  Products.
- * @param string $url    Shop URL.
- * @param string $class  Modifier class.
- * @return void
+ * Render a home page product collection block is handled by inc/home.php
+ * and template-parts/home/product-row.php (Phase 2 rebuild).
  */
-function mobile_store_render_home_products( $kicker, $title, $items, $url, $class ) {
-	?>
-	<section class="home-section home-products home-products--<?php echo esc_attr( $class ); ?>">
-		<div class="container">
-			<div class="section-heading">
-				<div>
-					<p class="section-kicker"><?php echo esc_html( $kicker ); ?></p>
-					<h2><?php echo esc_html( $title ); ?></h2>
-				</div>
-				<a class="text-link" href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'رفتن به فروشگاه', 'mobile-store' ); ?><span aria-hidden="true">←</span></a>
-			</div>
-			<?php if ( ! empty( $items ) ) : ?>
-				<div class="product-grid">
-					<?php foreach ( $items as $product ) : ?>
-						<?php get_template_part( 'template-parts/product-card', null, array( 'product' => $product ) ); ?>
-					<?php endforeach; ?>
-				</div>
-			<?php else : ?>
-				<div class="products-empty-state">
-					<span class="products-empty-state__icon" aria-hidden="true">✦</span>
-					<p><?php esc_html_e( 'محصولات این بخش به‌زودی اضافه می‌شوند.', 'mobile-store' ); ?></p>
-				</div>
-			<?php endif; ?>
-		</div>
-	</section>
-	<?php
-}

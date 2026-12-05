@@ -197,3 +197,23 @@ function mobile_store_cart_fragments( $fragments ) {
 	return $fragments;
 }
 add_filter( 'woocommerce_add_to_cart_fragments', 'mobile_store_cart_fragments' );
+
+/**
+ * Render WooCommerce prices with Persian digits and Persian separators.
+ *
+ * Applies to every `get_price_html()` output (cards, cart, checkout …);
+ * raw numeric values used by scripts and structured data stay untouched.
+ *
+ * @param string $html Price HTML.
+ * @return string
+ */
+function mobile_store_persian_price_html( $html ) {
+	$html = str_replace( array( ',', '.' ), array( '٬', '٫' ), (string) $html );
+
+	return mobile_store_fa_number( $html );
+}
+add_filter( 'woocommerce_price_html', 'mobile_store_persian_price_html', 99 );
+add_filter( 'woocommerce_cart_item_price', 'mobile_store_persian_price_html', 99 );
+add_filter( 'woocommerce_cart_item_subtotal', 'mobile_store_persian_price_html', 99 );
+add_filter( 'woocommerce_cart_subtotal', 'mobile_store_persian_price_html', 99 );
+add_filter( 'woocommerce_cart_total', 'mobile_store_persian_price_html', 99 );

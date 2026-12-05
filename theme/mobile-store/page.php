@@ -6,7 +6,6 @@
  */
 get_header();
 ?>
-<main id="main-content" class="site-main">
 	<div class="container">
 		<?php
 		while ( have_posts() ) :
@@ -24,6 +23,5 @@ get_header();
 		endwhile;
 		?>
 	</div>
-</main>
 <?php
 get_footer();

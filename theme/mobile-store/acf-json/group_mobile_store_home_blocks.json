@@ -1,0 +1,532 @@
+{
+    "key": "group_mobile_store_home_blocks",
+    "title": "بلوک‌های صفحهٔ اصلی",
+    "fields": [
+        {
+            "key": "field_home_blocks",
+            "label": "بلوک‌های صفحهٔ اصلی",
+            "name": "home_blocks",
+            "aria-label": "",
+            "type": "flexible_content",
+            "instructions": "چیدمان صفحهٔ اول را بسازید. اگر خالی بماند، چیدمان خودکار قالب اجرا می‌شود.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layouts": [
+                {
+                    "key": "layout_home_hero",
+                    "name": "hero",
+                    "label": "بنر / اسلایدر",
+                    "display": "block",
+                    "sub_fields": [
+                        {
+                            "key": "field_hero_slides",
+                            "label": "اسلایدها",
+                            "name": "slides",
+                            "aria-label": "",
+                            "type": "repeater",
+                            "instructions": "حداکثر ۳ اسلاید پیشنهاد می‌شود. تصویر اول با fetchpriority بالا بارگذاری می‌شود.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "layout": "block",
+                            "pagination": 0,
+                            "min": 0,
+                            "max": 3,
+                            "collapsed": "",
+                            "button_label": "افزودن اسلاید",
+                            "rows_per_page": 20,
+                            "sub_fields": [
+                                {
+                                    "key": "field_hero_slide_image",
+                                    "label": "تصویر",
+                                    "name": "image",
+                                    "aria-label": "",
+                                    "type": "image",
+                                    "instructions": "ابعاد پیشنهادی: ۱۴۴۰×۴۸۰ دسکتاپ (نسبت ۳:۱).",
+                                    "required": 1,
+                                    "conditional_logic": 0,
+                                    "wrapper": {
+                                        "width": "",
+                                        "class": "",
+                                        "id": ""
+                                    },
+                                    "return_format": "url",
+                                    "library": "all",
+                                    "min_width": "",
+                                    "min_height": "",
+                                    "min_size": "",
+                                    "max_width": "",
+                                    "max_height": "",
+                                    "max_size": "",
+                                    "mime_types": "",
+                                    "preview_size": "medium",
+                                    "parent_repeater": "field_hero_slides"
+                                },
+                                {
+                                    "key": "field_hero_slide_link",
+                                    "label": "پیوند",
+                                    "name": "link",
+                                    "aria-label": "",
+                                    "type": "url",
+                                    "instructions": "",
+                                    "required": 0,
+                                    "conditional_logic": 0,
+                                    "wrapper": {
+                                        "width": "",
+                                        "class": "",
+                                        "id": ""
+                                    },
+                                    "parent_repeater": "field_hero_slides"
+                                },
+                                {
+                                    "key": "field_hero_slide_title",
+                                    "label": "عنوان (اختیاری، روی تصویر)",
+                                    "name": "title",
+                                    "aria-label": "",
+                                    "type": "text",
+                                    "instructions": "",
+                                    "required": 0,
+                                    "conditional_logic": 0,
+                                    "wrapper": {
+                                        "width": "",
+                                        "class": "",
+                                        "id": ""
+                                    },
+                                    "default_value": "",
+                                    "maxlength": 120,
+                                    "placeholder": "",
+                                    "prepend": "",
+                                    "append": "",
+                                    "parent_repeater": "field_hero_slides"
+                                },
+                                {
+                                    "key": "field_hero_slide_subtitle",
+                                    "label": "زیرعنوان (اختیاری)",
+                                    "name": "subtitle",
+                                    "aria-label": "",
+                                    "type": "text",
+                                    "instructions": "",
+                                    "required": 0,
+                                    "conditional_logic": 0,
+                                    "wrapper": {
+                                        "width": "",
+                                        "class": "",
+                                        "id": ""
+                                    },
+                                    "default_value": "",
+                                    "maxlength": 180,
+                                    "placeholder": "",
+                                    "prepend": "",
+                                    "append": "",
+                                    "parent_repeater": "field_hero_slides"
+                                }
+                            ]
+                        }
+                    ],
+                    "min": "",
+                    "max": ""
+                },
+                {
+                    "key": "layout_home_category_strip",
+                    "name": "category_strip",
+                    "label": "نوار آیکونی دسته‌بندی‌ها",
+                    "display": "block",
+                    "sub_fields": [
+                        {
+                            "key": "field_catstrip_limit",
+                            "label": "حداکثر تعداد",
+                            "name": "limit",
+                            "aria-label": "",
+                            "type": "number",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": 13,
+                            "min": 4,
+                            "max": 20,
+                            "step": 1,
+                            "placeholder": "",
+                            "prepend": "",
+                            "append": ""
+                        }
+                    ],
+                    "min": "",
+                    "max": ""
+                },
+                {
+                    "key": "layout_home_product_row",
+                    "name": "product_row",
+                    "label": "ردیف محصول (کاروسل)",
+                    "display": "block",
+                    "sub_fields": [
+                        {
+                            "key": "field_row_title",
+                            "label": "عنوان ردیف",
+                            "name": "title",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 1,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "",
+                            "maxlength": 80,
+                            "placeholder": "",
+                            "prepend": "",
+                            "append": ""
+                        },
+                        {
+                            "key": "field_row_collection",
+                            "label": "منبع محصولات",
+                            "name": "collection",
+                            "aria-label": "",
+                            "type": "select",
+                            "instructions": "",
+                            "required": 1,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "choices": {
+                                "on_sale": "دارای تخفیف",
+                                "newest": "جدیدترین",
+                                "popular": "محبوب‌ترین",
+                                "category": "یک دسته‌بندی",
+                                "brand": "یک برند"
+                            },
+                            "default_value": "newest",
+                            "allow_null": 0,
+                            "multiple": 0,
+                            "ui": 1,
+                            "return_format": "value",
+                            "ajax": 0,
+                            "placeholder": ""
+                        },
+                        {
+                            "key": "field_row_category",
+                            "label": "دسته‌بندی",
+                            "name": "category",
+                            "aria-label": "",
+                            "type": "taxonomy",
+                            "instructions": "فقط وقتی منبع «یک دسته‌بندی» است.",
+                            "required": 0,
+                            "conditional_logic": [
+                                [
+                                    {
+                                        "field": "field_row_collection",
+                                        "operator": "==",
+                                        "value": "category"
+                                    }
+                                ]
+                            ],
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "taxonomy": "product_cat",
+                            "return_format": "object",
+                            "field_type": "select",
+                            "allow_null": 0,
+                            "add_term": 0,
+                            "save_terms": 0,
+                            "load_terms": 0,
+                            "multiple": 0
+                        },
+                        {
+                            "key": "field_row_brand",
+                            "label": "برند",
+                            "name": "brand",
+                            "aria-label": "",
+                            "type": "taxonomy",
+                            "instructions": "فقط وقتی منبع «یک برند» است.",
+                            "required": 0,
+                            "conditional_logic": [
+                                [
+                                    {
+                                        "field": "field_row_collection",
+                                        "operator": "==",
+                                        "value": "brand"
+                                    }
+                                ]
+                            ],
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "taxonomy": "product_brand",
+                            "return_format": "object",
+                            "field_type": "select",
+                            "allow_null": 0,
+                            "add_term": 0,
+                            "save_terms": 0,
+                            "load_terms": 0,
+                            "multiple": 0
+                        },
+                        {
+                            "key": "field_row_limit",
+                            "label": "حداکثر تعداد",
+                            "name": "limit",
+                            "aria-label": "",
+                            "type": "number",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": 10,
+                            "min": 2,
+                            "max": 24,
+                            "step": 1,
+                            "placeholder": "",
+                            "prepend": "",
+                            "append": ""
+                        }
+                    ],
+                    "min": "",
+                    "max": ""
+                },
+                {
+                    "key": "layout_home_deal_timer",
+                    "name": "deal_timer",
+                    "label": "تخفیف ویژه با تایمر",
+                    "display": "block",
+                    "sub_fields": [
+                        {
+                            "key": "field_deal_title",
+                            "label": "عنوان",
+                            "name": "title",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 1,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "",
+                            "maxlength": 80,
+                            "placeholder": "",
+                            "prepend": "",
+                            "append": ""
+                        },
+                        {
+                            "key": "field_deal_end",
+                            "label": "زمان پایان",
+                            "name": "end",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "قالب میلادی: 2026-12-31 23:59 (ورود تاریخ شمسی با افزونه‌های تاریخ انجام می‌شود). خالی بماند تا تایمر نمایش داده نشود.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "",
+                            "maxlength": 30,
+                            "placeholder": "2026-12-31 23:59",
+                            "prepend": "",
+                            "append": ""
+                        },
+                        {
+                            "key": "field_deal_limit",
+                            "label": "حداکثر تعداد",
+                            "name": "limit",
+                            "aria-label": "",
+                            "type": "number",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": 4,
+                            "min": 2,
+                            "max": 8,
+                            "step": 1,
+                            "placeholder": "",
+                            "prepend": "",
+                            "append": ""
+                        }
+                    ],
+                    "min": "",
+                    "max": ""
+                },
+                {
+                    "key": "layout_home_brand_strip",
+                    "name": "brand_strip",
+                    "label": "نوار برندها",
+                    "display": "block",
+                    "sub_fields": [
+                        {
+                            "key": "field_brandstrip_title",
+                            "label": "عنوان",
+                            "name": "title",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "",
+                            "maxlength": 80,
+                            "placeholder": "",
+                            "prepend": "",
+                            "append": ""
+                        },
+                        {
+                            "key": "field_brandstrip_limit",
+                            "label": "حداکثر تعداد",
+                            "name": "limit",
+                            "aria-label": "",
+                            "type": "number",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": 18,
+                            "min": 4,
+                            "max": 30,
+                            "step": 1,
+                            "placeholder": "",
+                            "prepend": "",
+                            "append": ""
+                        }
+                    ],
+                    "min": "",
+                    "max": ""
+                },
+                {
+                    "key": "layout_home_promo",
+                    "name": "promo",
+                    "label": "بنر میانی",
+                    "display": "block",
+                    "sub_fields": [
+                        {
+                            "key": "field_promo_image",
+                            "label": "تصویر",
+                            "name": "image",
+                            "aria-label": "",
+                            "type": "image",
+                            "instructions": "ابعاد پیشنهادی: ۱۳۲۰×۲۴۰.",
+                            "required": 1,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "return_format": "url",
+                            "library": "all",
+                            "min_width": "",
+                            "min_height": "",
+                            "min_size": "",
+                            "max_width": "",
+                            "max_height": "",
+                            "max_size": "",
+                            "mime_types": "",
+                            "preview_size": "medium"
+                        },
+                        {
+                            "key": "field_promo_link",
+                            "label": "پیوند",
+                            "name": "link",
+                            "aria-label": "",
+                            "type": "url",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_promo_title",
+                            "label": "عنوان جایگزین (متن تصویر)",
+                            "name": "title",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "برای دسترس‌پذیری و سئوی تصویر.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "",
+                            "maxlength": 120,
+                            "placeholder": "",
+                            "prepend": "",
+                            "append": ""
+                        }
+                    ],
+                    "min": "",
+                    "max": ""
+                }
+            ],
+            "button_label": "افزودن بلوک",
+            "min": 0,
+            "max": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "page_type",
+                "operator": "==",
+                "value": "front_page"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "چیدمان صفحهٔ اصلی فروشگاه (DECISIONS.md D-04).",
+    "show_in_rest": 0,
+    "modified": 1764902400
+}

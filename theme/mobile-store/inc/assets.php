@@ -86,6 +86,19 @@ function mobile_store_enqueue_assets() {
 		)
 	);
 
+	if ( is_front_page() ) {
+		wp_enqueue_script(
+			'mobile-store-home',
+			MOBILE_STORE_URI . '/assets/js/home.js',
+			array(),
+			mobile_store_asset_version( 'assets/js/home.js' ),
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
+	}
+
 	wp_localize_script(
 		'mobile-store-app',
 		'mobileStoreApp',

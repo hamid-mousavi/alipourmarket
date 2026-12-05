@@ -153,6 +153,145 @@ function mobile_store_customize_register( $wp_customize ) {
 			)
 		);
 	}
+
+	// Home hero (fallback slider when ACF is not managing the front page).
+	$wp_customize->add_setting(
+		'mobile_store_hero_image',
+		array(
+			'default'           => '',
+			'sanitize_callback' => 'esc_url_raw',
+		)
+	);
+	$wp_customize->add_control(
+		new WP_Customize_Image_Control(
+			$wp_customize,
+			'mobile_store_hero_image',
+			array(
+				'label'       => __( 'تصویر بنر اصلی', 'mobile-store' ),
+				'description' => __( 'خالی بماند تا تصاویر پیش‌فرض نمایش داده شوند.', 'mobile-store' ),
+				'section'     => 'mobile_store_options',
+			)
+		)
+	);
+
+	$wp_customize->add_setting(
+		'mobile_store_hero_link',
+		array(
+			'default'           => '',
+			'sanitize_callback' => 'esc_url_raw',
+		)
+	);
+	$wp_customize->add_control(
+		'mobile_store_hero_link',
+		array(
+			'label'   => __( 'پیوند بنر اصلی', 'mobile-store' ),
+			'section' => 'mobile_store_options',
+			'type'    => 'url',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'mobile_store_hero_title',
+		array(
+			'default'           => '',
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'mobile_store_hero_title',
+		array(
+			'label'   => __( 'عنوان روی بنر', 'mobile-store' ),
+			'section' => 'mobile_store_options',
+			'type'    => 'text',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'mobile_store_hero_subtitle',
+		array(
+			'default'           => '',
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'mobile_store_hero_subtitle',
+		array(
+			'label'   => __( 'زیرعنوان بنر', 'mobile-store' ),
+			'section' => 'mobile_store_options',
+			'type'    => 'text',
+		)
+	);
+
+	// Deal countdown end time.
+	$wp_customize->add_setting(
+		'mobile_store_deal_end',
+		array(
+			'default'           => '',
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'mobile_store_deal_end',
+		array(
+			'label'       => __( 'زمان پایان تخفیف ویژه', 'mobile-store' ),
+			'description' => __( 'قالب میلادی: 2026-12-31 23:59 — خالی بماند تا تایمر نمایش داده نشود.', 'mobile-store' ),
+			'section'     => 'mobile_store_options',
+			'type'        => 'text',
+		)
+	);
+
+	// Promo banner.
+	$wp_customize->add_setting(
+		'mobile_store_promo_image',
+		array(
+			'default'           => '',
+			'sanitize_callback' => 'esc_url_raw',
+		)
+	);
+	$wp_customize->add_control(
+		new WP_Customize_Image_Control(
+			$wp_customize,
+			'mobile_store_promo_image',
+			array(
+				'label'       => __( 'تصویر بنر میانی', 'mobile-store' ),
+				'description' => __( 'خالی بماند تا بنر میانی نمایش داده نشود.', 'mobile-store' ),
+				'section'     => 'mobile_store_options',
+			)
+		)
+	);
+
+	$wp_customize->add_setting(
+		'mobile_store_promo_link',
+		array(
+			'default'           => '',
+			'sanitize_callback' => 'esc_url_raw',
+		)
+	);
+	$wp_customize->add_control(
+		'mobile_store_promo_link',
+		array(
+			'label'   => __( 'پیوند بنر میانی', 'mobile-store' ),
+			'section' => 'mobile_store_options',
+			'type'    => 'url',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'mobile_store_promo_title',
+		array(
+			'default'           => '',
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'mobile_store_promo_title',
+		array(
+			'label'       => __( 'متن جایگزین بنر میانی', 'mobile-store' ),
+			'description' => __( 'برای دسترس‌پذیری و سئو.', 'mobile-store' ),
+			'section'     => 'mobile_store_options',
+			'type'        => 'text',
+		)
+	);
 }
 add_action( 'customize_register', 'mobile_store_customize_register' );
 

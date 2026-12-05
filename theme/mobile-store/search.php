@@ -6,7 +6,6 @@
  */
 get_header();
 ?>
-<main id="main-content" class="site-main">
 	<div class="container">
 		<h1><?php printf( esc_html__( 'نتایج جست‌وجو برای: %s', 'mobile-store' ), '<span>' . esc_html( get_search_query() ) . '</span>' ); ?></h1>
 		<?php if ( have_posts() ) : ?>
@@ -24,6 +23,5 @@ get_header();
 			</section>
 		<?php endif; ?>
 	</div>
-</main>
 <?php
 get_footer();

@@ -22,6 +22,7 @@ $mobile_store_modules = array(
 	'inc/cleanup.php',
 	'inc/template-tags.php',
 	'inc/woocommerce.php',
+	'inc/home.php',
 	'inc/customizer.php',
 );
 

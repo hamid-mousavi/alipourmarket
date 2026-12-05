@@ -29,7 +29,7 @@ if ( $on_sale && $product->get_regular_price() && $product->get_sale_price() ) {
 $swatches = array();
 foreach ( $product->get_attributes() as $attribute ) {
 	$attr_label = $attribute->get_name();
-	$attr_slug  = is_a( $attribute, 'WC_Product_Attribute_Taxonomy' ) ? $attribute->get_taxonomy() : sanitize_title( $attr_label );
+	$attr_slug  = $attribute->is_taxonomy() ? $attribute->get_taxonomy() : sanitize_title( $attr_label );
 	if ( false === stripos( $attr_slug, 'color' ) && false === stripos( $attr_label, 'color' )
 		&& false === stripos( $attr_label, 'رنگ' ) ) {
 		continue;

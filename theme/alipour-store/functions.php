@@ -6,6 +6,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-foreach ( array( 'setup', 'assets', 'menus', 'search' ) as $alipour_module ) {
+foreach ( array( 'setup', 'assets', 'menus', 'search', 'home-blocks', 'home-admin' ) as $alipour_module ) {
 	require_once get_theme_file_path( '/inc/' . $alipour_module . '.php' );
 }

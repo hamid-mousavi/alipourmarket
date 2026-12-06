@@ -1,0 +1,174 @@
+{
+  "key": "group_alipour_home",
+  "title": "بلوک‌های صفحه اول",
+  "fields": [
+    {
+      "key": "field_alipour_home_blocks",
+      "label": "بلوک‌های صفحه اول",
+      "name": "home_blocks",
+      "type": "flexible_content",
+      "required": 0,
+      "layouts": [
+        {
+          "key": "layout_alipour_hero",
+          "name": "hero",
+          "label": "بنر",
+          "display": "block",
+          "sub_fields": [
+            {
+              "key": "field_alipour_hero_title",
+              "label": "عنوان",
+              "name": "title",
+              "type": "text",
+              "required": 0
+            },
+            {
+              "key": "field_alipour_hero_subtitle",
+              "label": "زیرعنوان",
+              "name": "subtitle",
+              "type": "text",
+              "required": 0
+            },
+            {
+              "key": "field_alipour_hero_badge",
+              "label": "نشان کوچک",
+              "name": "badge",
+              "type": "text",
+              "required": 0
+            },
+            {
+              "key": "field_alipour_hero_image_id",
+              "label": "تصویر بنر",
+              "name": "image_id",
+              "type": "image",
+              "required": 0,
+              "return_format": "id",
+              "preview_size": "medium",
+              "library": "all"
+            },
+            {
+              "key": "field_alipour_hero_link",
+              "label": "نشانی دکمه",
+              "name": "link",
+              "type": "url",
+              "required": 0
+            },
+            {
+              "key": "field_alipour_hero_link_label",
+              "label": "متن دکمه",
+              "name": "link_label",
+              "type": "text",
+              "required": 0
+            }
+          ],
+          "min": "",
+          "max": ""
+        },
+        {
+          "key": "layout_alipour_categories",
+          "name": "categories",
+          "label": "دسته‌ها",
+          "display": "block",
+          "sub_fields": [
+            {
+              "key": "field_alipour_categories_categories",
+              "label": "شناسه دسته‌ها به ترتیب، جداشده با ویرگول انگلیسی",
+              "name": "categories",
+              "type": "text",
+              "required": 0,
+              "instructions": "شناسه دسته‌های محصول را با ویرگول انگلیسی جدا کنید."
+            }
+          ],
+          "min": "",
+          "max": ""
+        },
+        {
+          "key": "layout_alipour_products",
+          "name": "products",
+          "label": "ریل محصول",
+          "display": "block",
+          "sub_fields": [
+            {
+              "key": "field_alipour_products_title",
+              "label": "عنوان ریل",
+              "name": "title",
+              "type": "text",
+              "required": 0
+            },
+            {
+              "key": "field_alipour_products_source",
+              "label": "منبع محصول",
+              "name": "source",
+              "type": "select",
+              "required": 0,
+              "choices": {
+                "latest": "جدیدترین",
+                "sale": "تخفیف‌دار",
+                "category": "دسته مشخص"
+              },
+              "default_value": "latest",
+              "return_format": "value"
+            },
+            {
+              "key": "field_alipour_products_category",
+              "label": "شناسه دسته محصول",
+              "name": "category",
+              "type": "number",
+              "required": 0,
+              "default_value": 0,
+              "min": 0
+            },
+            {
+              "key": "field_alipour_products_limit",
+              "label": "تعداد محصول",
+              "name": "limit",
+              "type": "number",
+              "required": 0,
+              "default_value": 8,
+              "min": 1,
+              "max": 12
+            },
+            {
+              "key": "field_alipour_products_link",
+              "label": "نشانی مشاهده لیست",
+              "name": "link",
+              "type": "url",
+              "required": 0
+            },
+            {
+              "key": "field_alipour_products_link_label",
+              "label": "متن دکمه",
+              "name": "link_label",
+              "type": "text",
+              "required": 0
+            }
+          ],
+          "min": "",
+          "max": ""
+        }
+      ],
+      "button_label": "افزودن بلوک",
+      "min": "",
+      "max": 24
+    }
+  ],
+  "location": [
+    [
+      {
+        "param": "options_page",
+        "operator": "==",
+        "value": "alipour-home-acf"
+      }
+    ]
+  ],
+  "menu_order": 0,
+  "position": "normal",
+  "style": "default",
+  "label_placement": "top",
+  "instruction_placement": "label",
+  "hide_on_screen": "",
+  "active": true,
+  "description": "",
+  "show_in_rest": 0,
+  "modified": 1796548000
+}

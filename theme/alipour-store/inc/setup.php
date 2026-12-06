@@ -23,6 +23,10 @@ add_action( 'after_setup_theme', 'alipour_setup' );
 
 /** The approved theme is RTL even when the site's locale is not Persian. */
 function alipour_rtl_language_attributes( $attributes ) {
+	global $pagenow;
+	if ( is_admin() || 'wp-login.php' === $pagenow ) {
+		return $attributes;
+	}
 	$attributes = preg_replace( '/\s*\bdir\s*=\s*(["\x27])(?:rtl|ltr)\1/i', '', $attributes );
 	return trim( $attributes ) . ' dir="rtl"';
 }

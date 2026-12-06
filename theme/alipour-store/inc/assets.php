@@ -16,12 +16,20 @@ function alipour_assets() {
 		'footer'     => 'components/footer.css',
 		'foundation' => 'foundation.css',
 	);
+	if ( is_front_page() ) {
+		$styles['product-card'] = 'components/product-card.css';
+		$styles['home']         = 'pages/home.css';
+	}
 	foreach ( $styles as $handle => $file ) {
 		$path = '/assets/css/' . $file;
 		wp_enqueue_style( 'alipour-' . $handle, get_theme_file_uri( $path ), array(), (string) filemtime( get_theme_file_path( $path ) ) );
 	}
 	$path = '/assets/js/header.js';
 	wp_enqueue_script( 'alipour-header', get_theme_file_uri( $path ), array(), (string) filemtime( get_theme_file_path( $path ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	if ( is_front_page() ) {
+		$home_script = '/assets/js/home.js';
+		wp_enqueue_script( 'alipour-home', get_theme_file_uri( $home_script ), array(), (string) filemtime( get_theme_file_path( $home_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	}
 }
 add_action( 'wp_enqueue_scripts', 'alipour_assets' );
 

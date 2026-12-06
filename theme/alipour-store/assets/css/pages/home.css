@@ -237,3 +237,6 @@
 .hero-section { position: relative; }
 .hero-banner[hidden] { display: none; }
 .hero-banner__dot { cursor: pointer; }
+/* Initial and deliberately empty states: no sample products or prices. */
+.home-empty { padding-block: var(--space-8); }
+.home-empty-products { padding: var(--space-5); color: var(--color-text-secondary); background: var(--color-surface-subtle); border-radius: var(--radius-md); }

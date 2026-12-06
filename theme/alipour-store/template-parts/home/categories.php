@@ -5,10 +5,15 @@
  */
 defined( 'ABSPATH' ) || exit;
 $block = $args['block'];
-if ( ! taxonomy_exists( 'product_cat' ) || empty( $block['categories'] ) ) {
+if ( ! taxonomy_exists( 'product_cat' ) || ( empty( $block['categories'] ) && ! $block['automatic'] ) ) {
 	return;
 }
-$terms = get_terms( array( 'taxonomy' => 'product_cat', 'include' => $block['categories'], 'orderby' => 'include', 'hide_empty' => false ) );
+if ( $block['automatic'] ) {
+	$term_args = array( 'taxonomy' => 'product_cat', 'parent' => 0, 'number' => 12, 'orderby' => 'name', 'hide_empty' => true );
+} else {
+	$term_args = array( 'taxonomy' => 'product_cat', 'include' => $block['categories'], 'orderby' => 'include', 'hide_empty' => false );
+}
+$terms = get_terms( $term_args );
 if ( is_wp_error( $terms ) || ! $terms ) {
 	return;
 }

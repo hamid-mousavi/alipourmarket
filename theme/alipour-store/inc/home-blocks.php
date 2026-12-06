@@ -28,6 +28,9 @@ function alipour_normalize_home_blocks( $rows ) {
 		$block['source']   = in_array( $row['source'] ?? '', array( 'sale', 'category', 'latest' ), true ) ? $row['source'] : 'latest';
 		$block['category'] = absint( $row['category'] ?? 0 );
 		$block['limit']    = max( 1, min( 12, absint( $row['limit'] ?? 8 ) ) );
+		foreach ( array( 'placeholder', 'automatic', 'show_empty' ) as $flag ) {
+			$block[ $flag ] = in_array( $row[ $flag ] ?? false, array( true, 1, '1' ), true );
+		}
 		$ids               = is_array( $row['categories'] ?? null ) ? $row['categories'] : explode( ',', is_scalar( $row['categories'] ?? null ) ? (string) $row['categories'] : '' );
 		$block['categories'] = array_slice( array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) ), 0, 24 );
 		$blocks[] = $block;
@@ -35,12 +38,39 @@ function alipour_normalize_home_blocks( $rows ) {
 	return $blocks;
 }
 
+/** Defaults are only used before the owner saves the built-in editor. */
+function alipour_default_home_blocks() {
+	$shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : '';
+	return alipour_normalize_home_blocks(
+		array(
+			array(
+				'type'        => 'hero',
+				'title'       => __( 'همراه مطمئن در سفر و روزمره', 'alipour-store' ),
+				'subtitle'    => __( 'نسل جدید گوشی‌های بادوام و لوازم جانبی', 'alipour-store' ),
+				'badge'       => __( 'پیشنهاد ویژه', 'alipour-store' ),
+				'placeholder' => true,
+				'link'        => $shop_url,
+				'link_label'  => __( 'مشاهده و خرید', 'alipour-store' ),
+			),
+			array( 'type' => 'categories', 'automatic' => true ),
+			array( 'type' => 'products', 'title' => __( 'خوش قیمت ویژه', 'alipour-store' ), 'source' => 'sale', 'limit' => 8, 'link' => $shop_url, 'link_label' => __( 'مشاهده لیست', 'alipour-store' ) ),
+			array( 'type' => 'products', 'title' => __( 'جدیدترین محصولات', 'alipour-store' ), 'source' => 'latest', 'limit' => 8, 'link' => $shop_url, 'link_label' => __( 'مشاهده لیست', 'alipour-store' ), 'show_empty' => true ),
+		)
+	);
+}
+
+/** An explicitly saved empty configuration remains empty. */
+function alipour_get_builtin_home_blocks() {
+	$rows = get_option( 'alipour_home_blocks', false );
+	return false === $rows ? alipour_default_home_blocks() : alipour_normalize_home_blocks( $rows );
+}
+
 function alipour_get_home_blocks() {
-	// Flexible Content is an ACF Pro feature. Its field takes precedence when registered.
-	if ( function_exists( 'acf_get_field_type' ) && acf_get_field_type( 'flexible_content' ) && function_exists( 'acf_get_field' ) && function_exists( 'get_field' ) && acf_get_field( 'field_alipour_home_blocks' ) ) {
+	// ACF takes precedence only after its options have actually been saved.
+	if ( function_exists( 'acf_get_field_type' ) && acf_get_field_type( 'flexible_content' ) && function_exists( 'acf_get_field' ) && function_exists( 'get_field' ) && acf_get_field( 'field_alipour_home_blocks' ) && false !== get_option( 'options_home_blocks', false ) ) {
 		return alipour_normalize_home_blocks( get_field( 'home_blocks', 'option' ) );
 	}
-	return alipour_normalize_home_blocks( get_option( 'alipour_home_blocks', array() ) );
+	return alipour_get_builtin_home_blocks();
 }
 
 function alipour_acf_options_page() {

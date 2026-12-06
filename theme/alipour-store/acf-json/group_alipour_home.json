@@ -47,6 +47,15 @@
               "library": "all"
             },
             {
+              "key": "field_alipour_hero_placeholder",
+              "label": "نمایش تصویر جایگزین در صورت نبود تصویر",
+              "name": "placeholder",
+              "type": "true_false",
+              "required": 0,
+              "default_value": 0,
+              "ui": 1
+            },
+            {
               "key": "field_alipour_hero_link",
               "label": "نشانی دکمه",
               "name": "link",
@@ -70,6 +79,15 @@
           "label": "دسته‌ها",
           "display": "block",
           "sub_fields": [
+            {
+              "key": "field_alipour_categories_automatic",
+              "label": "نمایش خودکار دسته‌های اصلی دارای محصول",
+              "name": "automatic",
+              "type": "true_false",
+              "required": 0,
+              "default_value": 0,
+              "ui": 1
+            },
             {
               "key": "field_alipour_categories_categories",
               "label": "شناسه دسته‌ها به ترتیب، جداشده با ویرگول انگلیسی",
@@ -141,6 +159,15 @@
               "name": "link_label",
               "type": "text",
               "required": 0
+            },
+            {
+              "key": "field_alipour_products_show_empty",
+              "label": "نمایش پیام آماده‌سازی در صورت نبود محصول",
+              "name": "show_empty",
+              "type": "true_false",
+              "required": 0,
+              "default_value": 0,
+              "ui": 1
             }
           ],
           "min": "",
@@ -170,5 +197,5 @@
   "active": true,
   "description": "",
   "show_in_rest": 0,
-  "modified": 1796548000
+  "modified": 1796550548
 }

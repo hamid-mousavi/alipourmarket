@@ -23,5 +23,9 @@ $block = $args['block'];
 		echo wp_get_attachment_image( $block['image_id'], 'large', false, $attributes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress renders escaped attachment markup.
 		?>
 	</div>
+	<?php elseif ( $block['placeholder'] ) : ?>
+	<div class="hero-banner__visual">
+		<img class="hero-banner__img" src="<?php echo esc_url( get_theme_file_uri( '/assets/images/hero-placeholder.svg' ) ); ?>" width="340" height="191" alt="" decoding="async" loading="<?php echo $args['priority'] ? 'eager' : 'lazy'; ?>" <?php echo $args['priority'] ? 'fetchpriority="high"' : ''; ?>>
+	</div>
 	<?php endif; ?>
 </div>

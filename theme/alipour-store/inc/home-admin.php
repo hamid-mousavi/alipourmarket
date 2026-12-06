@@ -49,13 +49,15 @@ function alipour_home_admin_row( $block, $index ) {
 		<p><label><?php esc_html_e( 'زیرعنوان', 'alipour-store' ); ?><br><input class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[subtitle]" value="<?php echo esc_attr( $block['subtitle'] ); ?>"></label></p>
 		<p><label><?php esc_html_e( 'نشان کوچک', 'alipour-store' ); ?><br><input class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[badge]" value="<?php echo esc_attr( $block['badge'] ); ?>"></label></p>
 		<p><label><?php esc_html_e( 'شناسه تصویر کتابخانه رسانه', 'alipour-store' ); ?><br><input type="number" min="0" class="small-text alipour-image-id" name="<?php echo esc_attr( $prefix ); ?>[image_id]" value="<?php echo esc_attr( $block['image_id'] ); ?>"></label> <button type="button" class="button alipour-select-image"><?php esc_html_e( 'انتخاب تصویر', 'alipour-store' ); ?></button></p>
+		<p><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[placeholder]" value="1" <?php checked( $block['placeholder'] ); ?>> <?php esc_html_e( 'اگر تصویری انتخاب نشده، تصویر جایگزین نمایش داده شود.', 'alipour-store' ); ?></label></p>
 		<?php endif; ?>
 		<?php if ( 'hero' === $type || 'products' === $type ) : ?>
 		<p><label><?php esc_html_e( 'نشانی دکمه (URL کامل)', 'alipour-store' ); ?><br><input type="url" class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[link]" value="<?php echo esc_attr( $block['link'] ); ?>"></label></p>
 		<p><label><?php esc_html_e( 'متن دکمه', 'alipour-store' ); ?><br><input class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[link_label]" value="<?php echo esc_attr( $block['link_label'] ); ?>"></label></p>
 		<?php endif; ?>
 		<?php if ( 'categories' === $type ) : ?>
-		<p><label><?php esc_html_e( 'شناسه دسته‌های محصول به ترتیب، جداشده با ویرگول انگلیسی', 'alipour-store' ); ?><br><input class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[categories]" value="<?php echo esc_attr( implode( ',', $block['categories'] ) ); ?>"></label></p>
+		<p><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[automatic]" value="1" <?php checked( $block['automatic'] ); ?>> <?php esc_html_e( 'نمایش خودکار دسته‌های اصلی دارای محصول', 'alipour-store' ); ?></label></p>
+		<p><label><?php esc_html_e( 'در حالت دستی: شناسه دسته‌های محصول به ترتیب، جداشده با ویرگول انگلیسی', 'alipour-store' ); ?><br><input class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[categories]" value="<?php echo esc_attr( implode( ',', $block['categories'] ) ); ?>"></label></p>
 		<?php endif; ?>
 		<?php if ( 'products' === $type ) : ?>
 		<p><label><?php esc_html_e( 'منبع محصول', 'alipour-store' ); ?> <select name="<?php echo esc_attr( $prefix ); ?>[source]">
@@ -65,6 +67,7 @@ function alipour_home_admin_row( $block, $index ) {
 		</select></label></p>
 		<p><label><?php esc_html_e( 'شناسه دسته برای منبع دسته مشخص', 'alipour-store' ); ?> <input type="number" min="0" class="small-text" name="<?php echo esc_attr( $prefix ); ?>[category]" value="<?php echo esc_attr( $block['category'] ); ?>"></label></p>
 		<p><label><?php esc_html_e( 'تعداد محصول (۱ تا ۱۲)', 'alipour-store' ); ?> <input type="number" min="1" max="12" class="small-text" name="<?php echo esc_attr( $prefix ); ?>[limit]" value="<?php echo esc_attr( $block['limit'] ); ?>"></label></p>
+		<p><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[show_empty]" value="1" <?php checked( $block['show_empty'] ); ?>> <?php esc_html_e( 'در صورت نبود محصول، پیام آماده‌سازی نمایش داده شود.', 'alipour-store' ); ?></label></p>
 		<?php endif; ?>
 		<p><button type="button" class="button alipour-row-up"><?php esc_html_e( 'بالا', 'alipour-store' ); ?></button> <button type="button" class="button alipour-row-down"><?php esc_html_e( 'پایین', 'alipour-store' ); ?></button> <button type="button" class="button alipour-row-remove"><?php esc_html_e( 'حذف', 'alipour-store' ); ?></button></p>
 	</fieldset>
@@ -75,11 +78,11 @@ function alipour_home_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	$blocks = alipour_normalize_home_blocks( get_option( 'alipour_home_blocks', array() ) );
+	$blocks = alipour_get_builtin_home_blocks();
 	?>
 	<div class="wrap" dir="rtl">
 		<h1><?php esc_html_e( 'صفحه اول فروشگاه', 'alipour-store' ); ?></h1>
-		<p><?php esc_html_e( 'بلوک‌ها را اضافه کنید، ترتیب دهید و ذخیره کنید. شناسه دسته در صفحه ویرایش دسته ووکامرس قابل مشاهده است. اگر ACF Pro و تنظیمات صفحه اول آن فعال باشد، محتوای ACF اولویت دارد.', 'alipour-store' ); ?></p>
+		<p><?php esc_html_e( 'بلوک‌ها را اضافه کنید، ترتیب دهید و ذخیره کنید. قبل از اولین ذخیره، نمونه‌های اولیه زیر نمایش داده می‌شوند؛ حذف همه و ذخیره، صفحه را عمداً خالی می‌کند. شناسه دسته در صفحه ویرایش دسته ووکامرس قابل مشاهده است. تنظیمات ذخیره‌شده ACF Pro اولویت دارند.', 'alipour-store' ); ?></p>
 		<?php if ( isset( $_GET['updated'] ) && '1' === $_GET['updated'] ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- informational flag only. ?><div class="notice notice-success"><p><?php esc_html_e( 'تنظیمات ذخیره شد.', 'alipour-store' ); ?></p></div><?php endif; ?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="alipour_save_home_blocks">

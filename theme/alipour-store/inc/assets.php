@@ -23,6 +23,9 @@ function alipour_assets() {
 	if ( function_exists( 'is_woocommerce' ) && ( is_woocommerce() || ( is_search() && 'product' === get_query_var( 'post_type' ) ) ) ) {
 		$styles['woo-products'] = 'pages/woo-products.css';
 	}
+	if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) {
+		$styles['woo-flow'] = 'pages/woo-flow.css';
+	}
 	foreach ( $styles as $handle => $file ) {
 		$path = '/assets/css/' . $file;
 		wp_enqueue_style( 'alipour-' . $handle, get_theme_file_uri( $path ), array(), (string) filemtime( get_theme_file_path( $path ) ) );

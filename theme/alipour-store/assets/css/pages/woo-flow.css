@@ -14,9 +14,20 @@
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
-.woocommerce-cart .alipour-content .wc-block-cart-items__row { border-bottom: 1px solid var(--color-border-subtle); }
+/* Separate real cart rows into cards without replacing WooCommerce controls. */
+.woocommerce-cart .alipour-content table.wc-block-cart-items { border-collapse: separate; border-spacing: 0 var(--space-3); }
+.woocommerce-cart .alipour-content .wc-block-cart-items__row td { border-block: 1px solid var(--color-border); background: var(--color-surface); }
+.woocommerce-cart .alipour-content .wc-block-cart-items__row .wc-block-cart-item__image { border-inline-start: 1px solid var(--color-border); border-start-start-radius: var(--radius-lg); border-end-start-radius: var(--radius-lg); padding-inline-start: var(--space-4); }
+.woocommerce-cart .alipour-content .wc-block-cart-items__row .wc-block-cart-item__total { display: table-cell; border-inline-end: 1px solid var(--color-border); border-start-end-radius: var(--radius-lg); border-end-end-radius: var(--radius-lg); padding-inline-end: var(--space-4); }
 .woocommerce-cart .alipour-content .wc-block-cart-item__image img { border-radius: var(--radius-md); background: var(--color-surface-subtle); }
-.woocommerce-cart .alipour-content .wc-block-cart-item__product .wc-block-components-product-name { color: var(--color-text-primary); font-weight: var(--fw-bold); }
+.woocommerce-cart .alipour-content .wc-block-cart-item__product .wc-block-components-product-name { color: var(--color-text-primary); font-weight: var(--fw-bold); overflow-wrap: anywhere; }
+/* WooCommerce uses grid rows whenever its own cart container is not large. */
+.woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items { border-spacing: 0; }
+.woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items .wc-block-cart-items__row { grid-template-columns: 72px minmax(0, 1fr); gap: var(--space-3); margin-bottom: var(--space-3); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+.woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items .wc-block-cart-items__row td { border: 0; border-radius: 0; padding: 0; }
+.woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items .wc-block-cart-items__row .wc-block-cart-item__image { grid-column: 1 / 2; grid-row: 1 / span 2; }
+.woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items .wc-block-cart-items__row .wc-block-cart-item__product { grid-column: 2 / 3; grid-row: 1; min-width: 0; }
+.woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items .wc-block-cart-items__row .wc-block-cart-item__total { display: block; grid-column: 2 / 3; grid-row: 2; text-align: start; }
 .woocommerce-checkout .alipour-content .wc-block-checkout__main .wc-block-components-checkout-step {
   margin-bottom: var(--space-4);
   padding: var(--space-5);
@@ -44,6 +55,10 @@
 .woocommerce-cart .alipour-content .woocommerce-cart-form__contents,
 .woocommerce-cart .alipour-content .cart_totals .shop_table { border-color: var(--color-border); }
 .woocommerce-cart .alipour-content .woocommerce-cart-form__contents img { width: 72px; border-radius: var(--radius-md); }
+.woocommerce-cart .alipour-content .woocommerce-cart-form__contents .product-name { overflow-wrap: anywhere; }
+@media (max-width: 768px) {
+  .woocommerce-cart .alipour-content .woocommerce-cart-form__contents tr td.product-name::before { display: block; float: none; margin-bottom: var(--space-1); text-align: start; }
+}
 .woocommerce-cart .alipour-content .cart_totals h2,
 .woocommerce-checkout .alipour-content :is(#order_review_heading, .woocommerce-billing-fields h3, .woocommerce-additional-fields h3) { margin-bottom: var(--space-4); font-size: var(--fs-md); }
 .woocommerce-checkout .alipour-content #customer_details .col-1,

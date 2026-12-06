@@ -1,0 +1,51 @@
+<?php
+/** Asset loading.
+ *
+ * @package Alipour_Store
+ */
+defined( 'ABSPATH' ) || exit;
+
+function alipour_assets() {
+	$styles = array(
+		'fonts'      => 'fonts.css',
+		'tokens'     => 'tokens.css',
+		'base'       => 'base.css',
+		'buttons'    => 'components/buttons.css',
+		'header'     => 'components/header.css',
+		'bottom-nav' => 'components/bottom-nav.css',
+		'footer'     => 'components/footer.css',
+		'foundation' => 'foundation.css',
+	);
+	if ( is_front_page() ) {
+		$styles['product-card'] = 'components/product-card.css';
+		$styles['home']         = 'pages/home.css';
+	}
+	if ( function_exists( 'is_woocommerce' ) && ( is_woocommerce() || ( is_search() && 'product' === get_query_var( 'post_type' ) ) ) ) {
+		$styles['woo-products'] = 'pages/woo-products.css';
+	}
+	if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) {
+		$styles['woo-flow'] = 'pages/woo-flow.css';
+	}
+	foreach ( $styles as $handle => $file ) {
+		$path = '/assets/css/' . $file;
+		wp_enqueue_style( 'alipour-' . $handle, get_theme_file_uri( $path ), array(), (string) filemtime( get_theme_file_path( $path ) ) );
+	}
+	$path = '/assets/js/header.js';
+	wp_enqueue_script( 'alipour-header', get_theme_file_uri( $path ), array(), (string) filemtime( get_theme_file_path( $path ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	if ( is_front_page() ) {
+		$home_script = '/assets/js/home.js';
+		wp_enqueue_script( 'alipour-home', get_theme_file_uri( $home_script ), array(), (string) filemtime( get_theme_file_path( $home_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	}
+	if ( function_exists( 'is_product' ) && is_product() ) {
+		$gallery_script = '/assets/js/woo-gallery.js';
+		wp_enqueue_script( 'alipour-woo-gallery', get_theme_file_uri( $gallery_script ), array(), (string) filemtime( get_theme_file_path( $gallery_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+		wp_add_inline_script( 'alipour-woo-gallery', 'window.alipourGallery = ' . wp_json_encode( array( 'thumbnailLabel' => __( 'نمایش تصویر', 'alipour-store' ) ) ) . ';', 'before' );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'alipour_assets' );
+
+/** Preload only the regular Arabic subset used in the first viewport. */
+function alipour_preload_font() {
+	printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( get_theme_file_uri( '/assets/fonts/vazirmatn-arabic-400.woff2' ) ) );
+}
+add_action( 'wp_head', 'alipour_preload_font', 1 );

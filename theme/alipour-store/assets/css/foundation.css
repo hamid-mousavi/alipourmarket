@@ -1,0 +1,14 @@
+/* Foundation-only additions: functional menu and cart disclosure. */
+.site-header__brand img { max-width: 180px; max-height: 56px; width: auto; height: auto; }
+.megamenu__sidebar { list-style: none; margin: 0; padding: 0; }
+.megamenu__cat-btn { width: 100%; text-align: right; }
+.megamenu__panel[hidden], .mini-cart[hidden] { display: none; }
+.mini-cart-wrap { position: relative; }
+.mini-cart { position: absolute; inset-inline-end: 0; top: 100%; z-index: 100; width: min(360px, 90vw); padding: 1rem; background: var(--color-surface); box-shadow: var(--shadow-lg); border: 1px solid var(--color-border); }
+.mini-cart ul { margin: 0; padding-inline-start: 1rem; }
+.search-dropdown__status { padding: 1rem; }
+.site-footer__list { list-style: none; }
+.alipour-content { padding-block: 2rem; min-height: 35vh; }
+/* WooCommerce's off-screen autofill helper otherwise overflows the RTL document. */
+body .wc-block-components-address-form__address_2-hidden-input { left: auto; right: 0; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip: rect(0, 0, 0, 0); }
+@media (max-width: 1023px) { .mini-cart-wrap { display: none; } }

@@ -46,3 +46,41 @@
 		}
 	});
 })();
+
+/* View switcher: grid / list on the shop loop (persisted). */
+(function () {
+	'use strict';
+
+	var grid = document.querySelector('.woocommerce ul.products');
+	if (!grid) {
+		return;
+	}
+
+	var buttons = document.querySelectorAll('.ms-viewtoggle__btn');
+
+	function apply(view) {
+		grid.classList.toggle('ms-products--list', view === 'list');
+		buttons.forEach(function (btn) {
+			var active = btn.getAttribute('data-view') === view;
+			btn.classList.toggle('is-active', active);
+			btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+		});
+		try {
+			sessionStorage.setItem('msShopView', view);
+		} catch (e) {}
+	}
+
+	var saved = null;
+	try {
+		saved = sessionStorage.getItem('msShopView');
+	} catch (e) {}
+	if (saved === 'list') {
+		apply('list');
+	}
+
+	buttons.forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			apply(btn.getAttribute('data-view'));
+		});
+	});
+})();

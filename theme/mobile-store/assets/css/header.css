@@ -259,6 +259,28 @@ Layout is structurally inspired by the reference screenshots; all code is origin
 	color: #fff;
 }
 
+/* Account is a plain profile icon (no green pill), like the reference. */
+.ms-action.ms-action--account {
+	background: transparent;
+	color: var(--ms-color-text);
+	font-weight: var(--ms-weight-medium);
+	padding-inline: 0.55rem;
+}
+
+.ms-action.ms-action--account:hover {
+	background: var(--ms-color-chip);
+	color: var(--ms-color-primary);
+}
+
+.ms-action--account .ms-action__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 .ms-action--quickbuy {
 	background: var(--ms-color-primary);
 	color: #fff;
@@ -406,10 +428,15 @@ Layout is structurally inspired by the reference screenshots; all code is origin
 /* Megamenu */
 .ms-megamenu {
 	position: absolute;
-	inset-inline: 0;
+	inset-inline: auto;
+	inset-inline-start: 0;
 	inset-block-start: 100%;
+	width: min(720px, calc(100vw - 2rem));
+	max-height: min(72vh, 660px);
+	overflow-y: auto;
 	z-index: var(--ms-z-dropdown);
-	border-block-end: 1px solid var(--ms-color-border);
+	border: 1px solid var(--ms-color-border);
+	border-radius: var(--ms-radius-md);
 	background: var(--ms-color-surface);
 	box-shadow: var(--ms-shadow-md);
 }
@@ -420,9 +447,10 @@ Layout is structurally inspired by the reference screenshots; all code is origin
 
 .ms-megamenu__inner {
 	display: grid;
-	grid-template-columns: minmax(220px, 270px) 1fr;
-	gap: 1.5rem;
-	padding-block: 1.15rem;
+	grid-template-columns: minmax(190px, 230px) 1fr;
+	gap: 1.25rem;
+	width: 100%;
+	padding: 1.15rem;
 }
 
 .ms-megarail__list {

@@ -239,7 +239,8 @@ Layout follows the reference screenshots structurally; code and styling are orig
 	scroll-snap-type: x mandatory;
 	scrollbar-width: none;
 	overscroll-behavior-x: contain;
-	padding-inline: max(1rem, calc((100% - var(--ms-container)) / 2 + 1rem));
+	width: min(100% - 2rem, var(--ms-container));
+	margin-inline: auto;
 	padding-block-end: 1.25rem;
 }
 
@@ -248,7 +249,7 @@ Layout follows the reference screenshots structurally; code and styling are orig
 }
 
 .ms-row__track > .product-card {
-	flex: 0 0 clamp(158px, 21vw, 232px);
+	flex: 0 0 clamp(158px, calc((100% - 5.4rem) / 6), 232px);
 	scroll-snap-align: start;
 }
 
@@ -318,7 +319,8 @@ Layout follows the reference screenshots structurally; code and styling are orig
 	gap: 0.9rem;
 	overflow-x: auto;
 	scrollbar-width: none;
-	padding-inline: max(1rem, calc((100% - var(--ms-container)) / 2 + 1rem));
+	width: min(100% - 2rem, var(--ms-container));
+	margin-inline: auto;
 	padding-block-end: 0.5rem;
 }
 

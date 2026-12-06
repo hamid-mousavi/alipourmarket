@@ -95,8 +95,47 @@ $mobile_store_first = true;
 					}
 					?>
 
+					<?php
+					// Never leave the panel empty: fall back to global brands,
+					// then to the top-level category list (reference shows brand cards).
+					if ( ! $mobile_store_tiles && taxonomy_exists( 'product_brand' ) ) {
+						$mobile_store_global_brands = get_terms( array(
+							'taxonomy'   => 'product_brand',
+							'hide_empty' => true,
+							'number'     => 12,
+						) );
+						if ( ! is_wp_error( $mobile_store_global_brands ) ) {
+							foreach ( $mobile_store_global_brands as $mobile_store_brand ) {
+								$mobile_store_brand_url = get_term_link( $mobile_store_brand );
+								if ( ! is_wp_error( $mobile_store_brand_url ) ) {
+									$mobile_store_tiles[] = array(
+										'name'   => $mobile_store_brand->name,
+										'url'    => $mobile_store_brand_url,
+										'logo'   => get_term_meta( $mobile_store_brand->term_id, 'mobile_store_logo', true ),
+										'letter' => mb_substr( $mobile_store_brand->name, 0, 1 ),
+									);
+								}
+							}
+						}
+					}
+
+					if ( ! $mobile_store_tiles ) {
+						foreach ( mobile_store_get_product_categories() as $mobile_store_top ) {
+							$mobile_store_top_url = get_term_link( $mobile_store_top );
+							if ( ! is_wp_error( $mobile_store_top_url ) ) {
+								$mobile_store_tiles[] = array(
+									'name'   => $mobile_store_top->name,
+									'url'    => $mobile_store_top_url,
+									'logo'   => get_term_meta( $mobile_store_top->term_id, 'mobile_store_logo', true ),
+									'letter' => mb_substr( $mobile_store_top->name, 0, 1 ),
+								);
+							}
+						}
+					}
+					?>
+
 					<?php if ( $mobile_store_tiles ) : ?>
-						<ul class="ms-megapanel__tiles">
+						<ul class="ms-megapanel__tiles ms-megapanel__tiles--brands">
 							<?php foreach ( $mobile_store_tiles as $mobile_store_tile ) : ?>
 								<li>
 									<a class="ms-tile" href="<?php echo esc_url( $mobile_store_tile['url'] ); ?>">

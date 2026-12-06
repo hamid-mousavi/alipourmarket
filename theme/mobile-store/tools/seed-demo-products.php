@@ -301,8 +301,83 @@ foreach ( $demo_products as $item ) {
 	$product->set_catalog_visibility( 'visible' );
 	$product->set_short_description( $item['short'] );
 	$product->set_description( $item['description'] );
-	$product->set_regular_price( '' );
+
+	// Demo prices so the shop UI shows price, old price and discount badges.
+	$base_prices = array(
+		'mobile-phones'           => 25000000,
+		'mobile-parts'            => 2200000,
+		'laptops'                 => 46000000,
+		'tablets'                 => 18500000,
+		'mobile-chargers'         => 950000,
+		'mobile-cases'            => 620000,
+		'mobile-headphones'       => 3400000,
+		'mobile-other-accessories'=> 1450000,
+	);
+	$base    = isset( $base_prices[ $item['category_slug'] ] ) ? $base_prices[ $item['category_slug'] ] : 1500000;
+	$jitter  = ( absint( crc32( $item['key'] ) ) % 40 ) * 250000;
+	$price   = $base + $jitter;
+	$product->set_regular_price( (string) $price );
+	if ( absint( crc32( $item['key'] . 'sale' ) ) % 2 === 0 ) {
+		$product->set_sale_price( (string) (int) round( $price * 0.85 ) );
+	}
+
 	$product->set_category_ids( array( $category_id ) );
+
+	// Global "رنگ" attribute so cards show color swatches and the filter bar
+	// gets a color dropdown.
+	if ( ! taxonomy_exists( 'pa_color' ) ) {
+		$existing_attr = wc_attribute_taxonomy_id_by_name( 'color' );
+		if ( ! $existing_attr ) {
+			wc_create_attribute( array(
+				'name'         => 'رنگ',
+				'slug'         => 'color',
+				'type'         => 'select',
+				'order_by'     => 'menu_order',
+				'has_archives' => false,
+			) );
+		}
+		register_taxonomy( 'pa_color', apply_filters( 'woocommerce_taxonomy_objects_pa_color', array( 'product' ) ), apply_filters( 'woocommerce_taxonomy_args_pa_color', array(
+			'labels'       => array( 'name' => 'رنگ', 'singular_name' => 'رنگ' ),
+			'hierarchical' => false,
+			'show_ui'      => true,
+			'query_var'    => true,
+			'rewrite'      => false,
+		) ) );
+	}
+
+	$color_map = array(
+		'مشکی'  => '#1f2328',
+		'سفید'  => '#e8e8e8',
+		'آبی'   => '#2f6fed',
+		'قرمز'  => '#c7441f',
+		'سبز'   => '#0f5b4e',
+	);
+	$color_names = array_keys( $color_map );
+	$pick        = absint( crc32( $item['key'] . 'color' ) ) % 3 + 1; // 1..3 colors.
+	$color_terms = array();
+	for ( $ci = 0; $ci < $pick; $ci++ ) {
+		$color_name = $color_names[ ( absint( crc32( $item['key'] . $ci ) ) ) % count( $color_names ) ];
+		$term       = term_exists( $color_name, 'pa_color' );
+		if ( ! $term ) {
+			$term = wp_insert_term( $color_name, 'pa_color' );
+		}
+		if ( ! is_wp_error( $term ) && $term ) {
+			$term_id = (int) ( $term['term_id'] ?? $term );
+			update_term_meta( $term_id, 'color', $color_map[ $color_name ] );
+			$color_terms[] = $term_id;
+		}
+	}
+	if ( $color_terms ) {
+		$attribute = new WC_Product_Attribute();
+		$attribute->set_id( wc_attribute_taxonomy_id_by_name( 'color' ) );
+		$attribute->set_name( 'pa_color' );
+		$attribute->set_options( $color_terms );
+		$attribute->set_position( 0 );
+		$attribute->set_visible( true );
+		$attribute->set_variation( false );
+		$product->set_attributes( array( $attribute ) );
+	}
+
 	$product_id = $product->save();
 	update_post_meta( $product_id, '_mobile_store_demo_seed', $item['key'] );
 

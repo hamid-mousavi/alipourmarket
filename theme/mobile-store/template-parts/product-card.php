@@ -54,8 +54,10 @@ $swatches = mobile_store_get_product_swatches( $product );
 		<div class="product-card__price">
 			<?php if ( ! $in_stock ) : ?>
 				<span class="product-card__price-out"><?php esc_html_e( 'ناموجود', 'mobile-store' ); ?></span>
-			<?php else : ?>
+			<?php elseif ( '' !== $product->get_price() ) : ?>
 				<?php echo wp_kses_post( $product->get_price_html() ); ?>
+			<?php else : ?>
+				<span class="product-card__price-missing"><?php esc_html_e( 'قیمت در حال تکمیل است', 'mobile-store' ); ?></span>
 			<?php endif; ?>
 		</div>
 	</div>

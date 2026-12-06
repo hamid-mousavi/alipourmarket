@@ -66,9 +66,15 @@ function mobile_store_setup_single_product_layout() {
 	remove_action( 'woocommerce_single_product_summary', 'mobile_store_render_product_specifications', 20 );
 	add_action( 'woocommerce_single_product_summary', 'mobile_store_render_product_specifications', 20 );
 
-	// Buy box beside the gallery (grid areas place it on the left, like the reference).
+	// Buy box beside the gallery. Runs after the summary block closes, so it
+	// becomes a direct child of div.product (grid area "seller", like the reference).
 	remove_action( 'woocommerce_before_single_product_summary', 'mobile_store_render_seller_card', 30 );
-	add_action( 'woocommerce_before_single_product_summary', 'mobile_store_render_seller_card', 30 );
+	remove_action( 'woocommerce_after_single_product_summary', 'mobile_store_render_seller_card', 10 );
+	add_action( 'woocommerce_after_single_product_summary', 'mobile_store_render_seller_card', 10 );
+
+	// Never fall back to WordPress' default sidebar (search/pages widgets).
+	remove_action( 'woocommerce_after_main_content', 'woocommerce_get_sidebar', 10 );
+	remove_action( 'woocommerce_sidebar', 'woocommerce_get_sidebar', 10 );
 }
 add_action( 'wp', 'mobile_store_setup_single_product_layout', 20 );
 

@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string[]
  */
 function mobile_store_filter_query_var_names() {
-	$names = array( 'min_price', 'max_price', 'brand' );
+	$names = array( 'min_price', 'max_price', 'brand', 'on_sale' );
 
 	if ( function_exists( 'wc_get_attribute_taxonomies' ) ) {
 		foreach ( wc_get_attribute_taxonomies() as $attribute ) {
@@ -58,7 +58,7 @@ function mobile_store_apply_product_filters( $query ) {
 	// Price range (works for simple + variable parents via synced _price).
 	$min_price = get_query_var( 'min_price' );
 	$max_price = get_query_var( 'max_price' );
-	if ( '' !== $min_price && '' !== $max_price && null !== $min_price && null !== $max_price ) {
+	if ( '' !== (string) $min_price || '' !== (string) $max_price ) {
 		$min = is_numeric( $min_price ) ? (float) $min_price : null;
 		$max = is_numeric( $max_price ) ? (float) $max_price : null;
 		if ( null !== $min || null !== $max ) {
@@ -77,6 +77,13 @@ function mobile_store_apply_product_filters( $query ) {
 				'type'    => 'DECIMAL(20,6)',
 			);
 		}
+	}
+
+	// On-sale only.
+	if ( '' !== (string) get_query_var( 'on_sale' ) && function_exists( 'wc_get_product_ids_on_sale' ) ) {
+		$on_sale_ids = array_map( 'absint', (array) wc_get_product_ids_on_sale() );
+		$on_sale_ids = array_filter( $on_sale_ids );
+		$query->set( 'post__in', $on_sale_ids ? $on_sale_ids : array( 0 ) );
 	}
 
 	// Brands.
@@ -196,7 +203,8 @@ function mobile_store_wc_layout_close() {
 add_action( 'woocommerce_after_main_content', 'mobile_store_wc_layout_close', 20 );
 
 /**
- * Shop toolbar extras: mobile filter button + category tabs strip.
+ * Shop toolbar: on-sale toggle, filter dropdowns (desktop), mobile drawer
+ * button, and the view switcher. WC's own ordering/count render inside it.
  *
  * @return void
  */
@@ -204,14 +212,108 @@ function mobile_store_shop_toolbar_extras() {
 	if ( ! function_exists( 'is_shop' ) || ! ( is_shop() || is_product_taxonomy() ) ) {
 		return;
 	}
+
+	// Take over WC's ordering/count so the whole bar is one row.
+	remove_action( 'woocommerce_before_shop_loop', 'woocommerce_catalog_ordering', 10 );
+	remove_action( 'woocommerce_before_shop_loop', 'woocommerce_result_count', 20 );
+
+	$base_url      = mobile_store_filters_base_url();
+	$on_sale       = '' !== (string) get_query_var( 'on_sale' );
+	$attributes    = function_exists( 'wc_get_attribute_taxonomies' ) ? wc_get_attribute_taxonomies() : array();
 	?>
 	<div class="ms-shopbar">
-		<button type="button" class="ms-btn ms-btn--ghost ms-shopbar__filter" id="ms-filters-toggle" aria-expanded="false" aria-controls="ms-filters">
-			<?php echo wp_kses( mobile_store_icon( 'sort', 16 ), mobile_store_icon_allowed_html() ); ?>
-			<?php esc_html_e( 'فیلترها', 'mobile-store' ); ?>
-		</button>
-	</div>
+		<form class="ms-shopbar__filters" method="get" action="<?php echo esc_url( $base_url ); ?>">
+			<a class="ms-fdropdown ms-fdropdown--sale<?php echo $on_sale ? ' is-active' : ''; ?>"
+				href="<?php echo esc_url( add_query_arg( 'on_sale', $on_sale ? '' : '1', $base_url ) ); ?>">
+				<?php echo wp_kses( mobile_store_icon( 'bolt', 15 ), mobile_store_icon_allowed_html() ); ?>
+				<?php esc_html_e( 'فروش ویژه', 'mobile-store' ); ?>
+			</a>
 
+			<details class="ms-fdropdown">
+				<summary><?php esc_html_e( 'قیمت (تومان)', 'mobile-store' ); ?></summary>
+				<div class="ms-fdropdown__panel">
+					<div class="ms-filters__price">
+						<input type="number" inputmode="numeric" min="0" name="min_price" placeholder="<?php esc_attr_e( 'از', 'mobile-store' ); ?>" value="<?php echo esc_attr( (string) get_query_var( 'min_price' ) ); ?>" />
+						<span>—</span>
+						<input type="number" inputmode="numeric" min="0" name="max_price" placeholder="<?php esc_attr_e( 'تا', 'mobile-store' ); ?>" value="<?php echo esc_attr( (string) get_query_var( 'max_price' ) ); ?>" />
+					</div>
+					<?php if ( $on_sale ) : ?><input type="hidden" name="on_sale" value="1" /><?php endif; ?>
+					<button type="submit" class="ms-btn ms-btn--primary ms-btn--sm"><?php esc_html_e( 'اعمال', 'mobile-store' ); ?></button>
+				</div>
+			</details>
+
+			<?php if ( taxonomy_exists( 'product_brand' ) ) : ?>
+				<?php
+				$mobile_store_brands = get_terms( array( 'taxonomy' => 'product_brand', 'hide_empty' => true ) );
+				$mobile_store_active = array_filter( array_map( 'sanitize_title', explode( ',', (string) get_query_var( 'brand' ) ) ) );
+				?>
+				<?php if ( ! is_wp_error( $mobile_store_brands ) && $mobile_store_brands ) : ?>
+					<details class="ms-fdropdown">
+						<summary><?php esc_html_e( 'برند', 'mobile-store' ); ?></summary>
+						<div class="ms-fdropdown__panel">
+							<?php foreach ( array_slice( $mobile_store_brands, 0, 12 ) as $mobile_store_brand ) : ?>
+								<label class="ms-filters__option">
+									<input type="checkbox" name="brand" value="<?php echo esc_attr( $mobile_store_brand->slug ); ?>" <?php checked( in_array( $mobile_store_brand->slug, $mobile_store_active, true ) ); ?> />
+									<span><?php echo esc_html( $mobile_store_brand->name ); ?></span>
+								</label>
+							<?php endforeach; ?>
+							<?php if ( $on_sale ) : ?><input type="hidden" name="on_sale" value="1" /><?php endif; ?>
+							<button type="submit" class="ms-btn ms-btn--primary ms-btn--sm"><?php esc_html_e( 'اعمال', 'mobile-store' ); ?></button>
+						</div>
+					</details>
+				<?php endif; ?>
+			<?php endif; ?>
+
+			<?php foreach ( $attributes as $mobile_store_attribute ) : ?>
+				<?php
+				$mobile_store_taxonomy = wc_attribute_taxonomy_name( $mobile_store_attribute->attribute_name );
+				$mobile_store_terms    = get_terms( array( 'taxonomy' => $mobile_store_taxonomy, 'hide_empty' => true ) );
+				if ( is_wp_error( $mobile_store_terms ) || ! $mobile_store_terms ) {
+					continue;
+				}
+				$mobile_store_active = array_filter( array_map( 'sanitize_title', explode( ',', (string) get_query_var( 'f_' . $mobile_store_taxonomy ) ) ) );
+				?>
+				<details class="ms-fdropdown">
+					<summary><?php echo esc_html( $mobile_store_attribute->attribute_label ); ?></summary>
+					<div class="ms-fdropdown__panel">
+						<?php foreach ( array_slice( $mobile_store_terms, 0, 12 ) as $mobile_store_term ) : ?>
+							<label class="ms-filters__option">
+								<input type="checkbox" name="f_<?php echo esc_attr( $mobile_store_taxonomy ); ?>" value="<?php echo esc_attr( $mobile_store_term->slug ); ?>" <?php checked( in_array( $mobile_store_term->slug, $mobile_store_active, true ) ); ?> />
+								<span><?php echo esc_html( $mobile_store_term->name ); ?></span>
+							</label>
+						<?php endforeach; ?>
+						<?php if ( $on_sale ) : ?><input type="hidden" name="on_sale" value="1" /><?php endif; ?>
+						<button type="submit" class="ms-btn ms-btn--primary ms-btn--sm"><?php esc_html_e( 'اعمال', 'mobile-store' ); ?></button>
+					</div>
+				</details>
+			<?php endforeach; ?>
+
+			<button type="button" class="ms-btn ms-btn--ghost ms-shopbar__filter" id="ms-filters-toggle" aria-expanded="false" aria-controls="ms-filters">
+				<?php echo wp_kses( mobile_store_icon( 'sort', 16 ), mobile_store_icon_allowed_html() ); ?>
+				<?php esc_html_e( 'فیلترها', 'mobile-store' ); ?>
+			</button>
+		</form>
+
+		<div class="ms-shopbar__sort">
+			<?php if ( function_exists( 'woocommerce_catalog_ordering' ) ) : ?>
+				<?php woocommerce_catalog_ordering(); ?>
+			<?php endif; ?>
+		</div>
+
+		<div class="ms-shopbar__meta">
+			<?php if ( function_exists( 'woocommerce_result_count' ) ) : ?>
+				<?php woocommerce_result_count(); ?>
+			<?php endif; ?>
+			<div class="ms-viewtoggle" role="group" aria-label="<?php esc_attr_e( 'نحوهٔ نمایش', 'mobile-store' ); ?>">
+				<button type="button" class="ms-viewtoggle__btn is-active" data-view="grid" aria-pressed="true">
+					<?php echo wp_kses( mobile_store_icon( 'grid', 16 ), mobile_store_icon_allowed_html() ); ?>
+				</button>
+				<button type="button" class="ms-viewtoggle__btn" data-view="list" aria-pressed="false">
+					<?php echo wp_kses( mobile_store_icon( 'list', 16 ), mobile_store_icon_allowed_html() ); ?>
+				</button>
+			</div>
+		</div>
+	</div>
 	<?php mobile_store_render_category_tabs(); ?>
 	<?php
 }
@@ -261,7 +363,8 @@ function mobile_store_render_category_tabs() {
 				?>
 				<li>
 					<a class="ms-cattabs__link<?php echo is_product_category( $term->slug ) ? ' is-active' : ''; ?>" href="<?php echo esc_url( $term_url ); ?>">
-						<?php echo esc_html( $term->name ); ?>
+						<?php echo wp_kses( mobile_store_term_icon( $term ), mobile_store_icon_allowed_html() ); ?>
+						<span class="ms-cattabs__name"><?php echo esc_html( $term->name ); ?></span>
 					</a>
 				</li>
 			<?php endforeach; ?>

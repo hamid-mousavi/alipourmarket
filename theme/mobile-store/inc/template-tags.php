@@ -65,6 +65,7 @@ function mobile_store_icon( $name, $size = 20 ) {
 		'bolt'      => '<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',
 		'home'      => '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/>',
 		'grid'      => '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+		'list'      => '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1.2"/><circle cx="5" cy="12" r="1.2"/><circle cx="5" cy="18" r="1.2"/>',
 		'close'     => '<path d="M6 6l12 12M18 6L6 18"/>',
 		'chevron-r' => '<path d="M14 6l-6 6 6 6"/>',
 		'chevron-l' => '<path d="M10 6l6 6-6 6"/>',

@@ -1,0 +1,1799 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سبد خرید | فروشگاه دیجیتال نمونه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>/* ==========================================================================
+   Design Tokens — Extracted from Reference Screenshots
+   Mobile-First | RTL | WordPress / WooCommerce Base Theme
+   ========================================================================== */
+
+:root {
+  /* --- Brand & Accent Colors --- */
+  --color-primary: #184242;
+  --color-primary-hover: #113131;
+  --color-primary-active: #0c2424;
+  --color-primary-soft: #eef4f4;
+  --color-primary-border: #b8d0d0;
+
+  --color-accent: #f27a1a;
+  --color-accent-hover: #d9670d;
+  --color-accent-soft: #fff4ec;
+
+  /* --- Semantic Colors --- */
+  --color-success: #1f8b4c;
+  --color-success-soft: #e8f6ee;
+
+  --color-warning: #c87a19;
+  --color-warning-soft: #fef4e6;
+  --color-warning-border: #f7dcb5;
+
+  --color-danger: #d93025;
+  --color-danger-soft: #fdeceb;
+
+  --color-toast-bg: #22292f;
+  --color-toast-text: #ffffff;
+
+  /* --- Neutral & Surface Colors --- */
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f6f7f8;
+  --color-surface-muted: #eef1f4;
+  --color-surface-band: #dde5e5;
+  --color-footer-bg: #f4f6f7;
+
+  --color-border: #e5e7eb;
+  --color-border-subtle: #eff1f3;
+  --color-border-strong: #cbd2d9;
+
+  --color-text-primary: #1a1d20;
+  --color-text-secondary: #4b5563;
+  --color-text-muted: #6b7280;
+  --color-text-subtle: #9ca3af;
+  --color-text-inverse: #ffffff;
+
+  /* --- Typography --- */
+  --font-sans: "Vazirmatn", "IRANSansX", Tahoma, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --fs-2xs: 0.6875rem; /* 11px */
+  --fs-xs: 0.75rem;    /* 12px */
+  --fs-sm: 0.8125rem;  /* 13px */
+  --fs-base: 0.875rem; /* 14px */
+  --fs-md: 1rem;       /* 16px */
+  --fs-lg: 1.125rem;   /* 18px */
+  --fs-xl: 1.25rem;    /* 20px */
+  --fs-2xl: 1.5rem;    /* 24px */
+  --fs-3xl: 1.75rem;   /* 28px */
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --lh-tight: 1.35;
+  --lh-base: 1.6;
+  --lh-relaxed: 1.75;
+
+  /* --- Spacing Scale (4px base) --- */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.25rem;  /* 20px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+  --space-10: 2.5rem;  /* 40px */
+  --space-12: 3rem;    /* 48px */
+  --space-16: 4rem;    /* 64px */
+
+  /* --- Radii --- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
+
+  /* --- Shadows --- */
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-sm: 0 2px 10px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.10);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.16);
+
+  /* --- Layout & Containers --- */
+  --container-max: 1440px;
+  --container-pad: var(--space-4);
+  --header-height-mobile: 108px;
+  --header-height-desktop: 72px;
+  --bottom-nav-height: 64px;
+
+  /* --- Breakpoints (Reference for @media min-width) --- */
+  --bp-sm: 480px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+  --bp-2xl: 1440px;
+
+  /* --- Z-Index Layers --- */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-header: 40;
+  --z-dropdown: 60;
+  --z-backdrop: 80;
+  --z-modal: 100;
+  --z-toast: 120;
+
+  /* --- Transitions --- */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms ease;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --container-pad: var(--space-6);
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --container-pad: var(--space-8);
+  }
+}
+</style>
+  <style>/* ==========================================================================
+   Base Styles — Reset, Typography, Accessibility, Layout Helpers
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  direction: rtl;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 1024px;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-base);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg);
+  padding-bottom: var(--bottom-nav-height);
+}
+
+@media (min-width: 1024px) {
+  body {
+    padding-bottom: 0;
+  }
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+  margin: 0;
+}
+
+ul, ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+/* --- Accessibility --- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100%;
+  right: var(--space-4);
+  z-index: var(--z-toast);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+
+.skip-link:focus {
+  top: var(--space-4);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --- Container --- */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+/* --- Typography Helpers --- */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.section-title {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  color: var(--color-text-primary);
+}
+
+@media (min-width: 768px) {
+  .section-title {
+    font-size: var(--fs-xl);
+  }
+}
+
+/* --- Skeleton Loader --- */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-surface-muted);
+  border-radius: var(--radius-xs);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  animation: skeleton-shimmer 1.4s infinite;
+}
+
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(-100%);
+  }
+}
+</style>
+  <style>/* ==========================================================================
+   Component: Buttons, Badges & Color Swatches (BEM)
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast),
+              border-color var(--transition-fast),
+              color var(--transition-fast),
+              box-shadow var(--transition-fast);
+}
+
+.btn--sm {
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--fs-xs);
+}
+
+.btn--lg {
+  min-height: 46px;
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--fs-base);
+}
+
+.btn--full {
+  width: 100%;
+}
+
+.btn--primary {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+
+.btn--primary:active:not(:disabled) {
+  background-color: var(--color-primary-active);
+}
+
+.btn--accent {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-pill);
+}
+
+.btn--accent:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+}
+
+.btn--outline {
+  background-color: var(--color-surface);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.btn--outline:hover:not(:disabled) {
+  background-color: var(--color-primary-soft);
+}
+
+.btn--neutral-outline {
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.btn--neutral-outline:hover:not(:disabled) {
+  background-color: var(--color-surface-subtle);
+  border-color: var(--color-border-strong);
+}
+
+.btn--subtle {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-primary);
+}
+
+.btn--subtle:hover:not(:disabled) {
+  background-color: var(--color-border);
+}
+
+.btn--pill {
+  border-radius: var(--radius-pill);
+}
+
+.btn--icon-circle {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.btn--icon-circle:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.btn:disabled,
+.btn.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* --- Badges --- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  line-height: 1.4;
+}
+
+.badge--discount {
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+}
+
+.badge--bundle {
+  border-radius: var(--radius-xs);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.badge--warning {
+  border-radius: var(--radius-xs);
+  background-color: var(--color-warning-soft);
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning-border);
+}
+
+.badge--available {
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-accent);
+  border: 1px dashed var(--color-accent);
+  padding: var(--space-1) var(--space-3);
+}
+
+/* --- Color Swatches --- */
+.swatch-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.color-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  background-color: var(--swatch-color, #111111);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.color-swatch--lg {
+  width: 28px;
+  height: 28px;
+}
+
+.color-swatch.is-active {
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 3.5px var(--color-primary);
+}
+
+.color-swatch__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 16px;
+  padding-inline: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  font-weight: var(--fw-semibold);
+}
+</style>
+  <style>/* ==========================================================================
+   Component: Site Header, Live Search Dropdown & Megamenu (BEM)
+   ========================================================================== */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.site-header__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.site-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+}
+
+.site-header__brand-accent {
+  color: var(--color-accent);
+}
+
+.site-header__cat-trigger {
+  display: none;
+}
+
+.site-header__search-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.site-header__action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-primary);
+  transition: background-color var(--transition-fast);
+}
+
+.site-header__action-link:hover {
+  background-color: var(--color-surface-subtle);
+}
+
+.site-header__desktop-only {
+  display: none;
+}
+
+.site-header__divider {
+  display: none;
+  width: 1px;
+  height: 22px;
+  background-color: var(--color-border);
+}
+
+.site-header__user-btn {
+  position: relative;
+}
+
+.site-header__notif-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+  border: 1.5px solid var(--color-surface);
+}
+
+@media (min-width: 1024px) {
+  .site-header__inner {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-5);
+    min-height: var(--header-height-desktop);
+    padding-block: var(--space-3);
+  }
+
+  .site-header__top {
+    flex: 0 0 auto;
+    order: 1;
+  }
+
+  .site-header__cat-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    color: var(--color-text-primary);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+  }
+
+  .site-header__cat-trigger:hover,
+  .site-header__cat-trigger[aria-expanded="true"] {
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary);
+  }
+
+  .site-header__search-wrap {
+    order: 2;
+    flex: 1 1 360px;
+    max-width: 520px;
+  }
+
+  .site-header__actions {
+    order: 3;
+    margin-inline-start: auto;
+    gap: var(--space-3);
+  }
+
+  .site-header__desktop-only {
+    display: inline-flex;
+  }
+
+  .site-header__divider {
+    display: block;
+  }
+
+  .site-header__mobile-cart {
+    display: none;
+  }
+}
+
+/* --- Search Box & Live Search Dropdown --- */
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.search-box:focus-within,
+.search-box.is-open {
+  background-color: var(--color-surface);
+  border-color: var(--color-primary);
+}
+
+.search-box__icon {
+  margin-inline-start: var(--space-3);
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.search-box__input {
+  width: 100%;
+  height: 40px;
+  padding-inline: var(--space-2) var(--space-3);
+  border: 0;
+  background: transparent;
+  font-size: var(--fs-sm);
+  color: var(--color-text-primary);
+}
+
+.search-box__input:focus {
+  outline: none;
+}
+
+.search-box__input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline: 0;
+  z-index: var(--z-dropdown);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-2);
+}
+
+.search-dropdown[hidden] {
+  display: none;
+}
+
+.search-dropdown__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  transition: background-color var(--transition-fast);
+}
+
+.search-dropdown__item:hover {
+  background-color: var(--color-surface-subtle);
+}
+
+.search-dropdown__thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-surface-subtle);
+}
+
+.search-dropdown__info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.search-dropdown__title {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-dropdown__cat {
+  font-size: var(--fs-2xs);
+  color: var(--color-accent);
+  margin-top: 2px;
+}
+
+.search-dropdown__footer {
+  padding: var(--space-2) var(--space-1) var(--space-1);
+  border-top: 1px solid var(--color-border-subtle);
+  margin-top: var(--space-1);
+}
+
+/* --- Desktop Megamenu Overlay --- */
+.megamenu {
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  z-index: var(--z-dropdown);
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border-subtle);
+  box-shadow: var(--shadow-md);
+}
+
+.megamenu[hidden] {
+  display: none;
+}
+
+.megamenu__inner {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 380px;
+  max-height: 737px;
+}
+
+.megamenu__sidebar {
+  border-inline-end: 1px solid var(--color-border-subtle);
+  padding: var(--space-3);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.megamenu__cat-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-secondary);
+  text-align: start;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.megamenu__cat-btn:hover,
+.megamenu__cat-btn.is-active {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: var(--fw-semibold);
+}
+
+.megamenu__panel {
+  padding: var(--space-5);
+  overflow-y: auto;
+}
+
+.megamenu__panel-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+}
+
+.megamenu__brand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-4);
+}
+
+.megamenu__brand-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  text-align: center;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.megamenu__brand-card:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.megamenu__brand-logo {
+  width: 64px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  font-weight: var(--fw-bold);
+}
+</style>
+  <style>/* ==========================================================================
+   Component: Mobile Bottom Navigation & Floating Chat Button (BEM)
+   ========================================================================== */
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  z-index: var(--z-header);
+  height: var(--bottom-nav-height);
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+@media (min-width: 1024px) {
+  .bottom-nav {
+    display: none;
+  }
+}
+
+.bottom-nav__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast);
+}
+
+.bottom-nav__item.is-active {
+  color: var(--color-primary);
+  font-weight: var(--fw-bold);
+}
+
+.bottom-nav__icon-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.bottom-nav__dot {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+  border: 1.5px solid var(--color-surface);
+}
+
+/* --- Floating Chat FAB --- */
+.chat-fab {
+  position: fixed;
+  bottom: calc(var(--bottom-nav-height) + var(--space-4));
+  left: var(--space-4);
+  z-index: var(--z-sticky);
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-lg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.chat-fab:hover {
+  background-color: var(--color-primary-hover);
+  transform: translateY(-2px);
+}
+
+@media (min-width: 1024px) {
+  .chat-fab {
+    bottom: var(--space-6);
+    left: var(--space-6);
+  }
+}
+</style>
+  <style>/* ==========================================================================
+   Component: Breadcrumb, Alerts, Toasts, Tabs & Empty State (BEM)
+   ========================================================================== */
+
+/* --- Breadcrumb --- */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+.breadcrumb__link:hover {
+  color: var(--color-primary);
+}
+
+.breadcrumb__sep {
+  color: var(--color-text-subtle);
+}
+
+.breadcrumb__current {
+  color: var(--color-text-primary);
+  font-weight: var(--fw-medium);
+}
+
+/* --- Alert Banner --- */
+.alert {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-size: var(--fs-xs);
+}
+
+@media (min-width: 768px) {
+  .alert {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.alert--warning {
+  background-color: var(--color-warning-soft);
+  border-color: var(--color-warning-border);
+  color: var(--color-text-primary);
+}
+
+.alert--error {
+  background-color: var(--color-danger-soft);
+  border-color: #f5c2be;
+  color: var(--color-danger);
+}
+
+.alert__body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.alert__icon {
+  flex-shrink: 0;
+  color: var(--color-warning);
+}
+
+.alert--error .alert__icon {
+  color: var(--color-danger);
+}
+
+.alert__title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  margin-bottom: 2px;
+}
+
+.alert__action {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  color: var(--color-warning);
+  white-space: nowrap;
+}
+
+/* --- Toast Notification --- */
+.toast-stack {
+  position: fixed;
+  bottom: calc(var(--bottom-nav-height) + var(--space-4));
+  left: var(--space-4);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: min(360px, calc(100vw - 2rem));
+}
+
+@media (min-width: 1024px) {
+  .toast-stack {
+    bottom: var(--space-6);
+    left: var(--space-6);
+  }
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--color-toast-bg);
+  color: var(--color-toast-text);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--fs-xs);
+}
+
+.toast__content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.toast--error .toast__icon {
+  color: #ff6b6b;
+}
+
+.toast--success .toast__icon {
+  color: #4ade80;
+}
+
+.toast__close {
+  color: var(--color-text-subtle);
+  padding: 2px;
+}
+
+.toast__close:hover {
+  color: var(--color-text-inverse);
+}
+
+/* --- Tabs --- */
+.tabs {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs__tab {
+  position: relative;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.tabs__tab:hover {
+  color: var(--color-text-primary);
+}
+
+.tabs__tab.is-active {
+  color: var(--color-primary);
+  font-weight: var(--fw-bold);
+  border-bottom-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+/* --- Empty State --- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-12) var(--space-4);
+  gap: var(--space-3);
+}
+
+.empty-state__icon {
+  width: 84px;
+  height: 84px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-subtle);
+  margin-bottom: var(--space-2);
+}
+
+.empty-state__title {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--color-text-primary);
+}
+
+.empty-state__desc {
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+  max-width: 340px;
+}
+</style>
+  <style>/* ==========================================================================
+   Component: Site Footer (BEM)
+   ========================================================================== */
+
+.site-footer {
+  background-color: var(--color-footer-bg);
+  border-top: 1px solid var(--color-border-subtle);
+  margin-top: var(--space-10);
+  padding-top: var(--space-8);
+}
+
+.site-footer__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-bottom: var(--space-6);
+}
+
+@media (min-width: 768px) {
+  .site-footer__main {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}
+
+.site-footer__nav-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(130px, 1fr));
+  gap: var(--space-6);
+}
+
+.site-footer__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.site-footer__link {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-primary);
+  transition: color var(--transition-fast);
+}
+
+.site-footer__link:hover {
+  color: var(--color-primary);
+}
+
+.site-footer__trust {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.site-footer__trust-badge {
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  font-size: var(--fs-2xs);
+  text-align: center;
+  padding: var(--space-2);
+}
+
+.site-footer__bottom {
+  border-top: 1px solid var(--color-border);
+  padding-block: var(--space-4);
+}
+
+.site-footer__bottom-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--fs-xs);
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 768px) {
+  .site-footer__bottom-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.site-footer__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-primary);
+}
+
+.site-footer__socials {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.site-footer__social-link {
+  color: var(--color-text-secondary);
+  transition: color var(--transition-fast);
+}
+
+.site-footer__social-link:hover {
+  color: var(--color-primary);
+}
+
+.site-footer__copy {
+  color: var(--color-text-muted);
+}
+</style>
+  <style>/* ==========================================================================
+   Page: Shopping Cart (cart.html)
+   Mobile-First | BEM | Uses tokens.css
+   ========================================================================== */
+
+.cart-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.cart-page-header__title {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+}
+
+.cart-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  padding-bottom: var(--space-8);
+}
+
+@media (min-width: 1024px) {
+  .cart-layout {
+    grid-template-columns: 1fr 340px;
+    align-items: start;
+  }
+}
+
+.cart-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cart-item {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.cart-item__media {
+  width: 88px;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2);
+}
+
+.cart-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cart-item__title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--color-text-primary);
+}
+
+.cart-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+.cart-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.qty-stepper__btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-md);
+  color: var(--color-primary);
+  transition: background-color var(--transition-fast);
+}
+
+.qty-stepper__btn:hover {
+  background-color: var(--color-primary-soft);
+}
+
+.qty-stepper__val {
+  min-width: 32px;
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+
+.cart-item__price {
+  font-size: var(--fs-base);
+  font-weight: var(--fw-bold);
+}
+
+/* --- Coupon & Summary --- */
+.coupon-form {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-subtle);
+}
+
+.coupon-form__input {
+  flex: 1 1 auto;
+  height: 40px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  font-size: var(--fs-sm);
+}
+
+.cart-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+@media (min-width: 1024px) {
+  .cart-summary {
+    position: sticky;
+    top: calc(var(--header-height-desktop) + var(--space-4));
+  }
+}
+
+.cart-summary__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+}
+
+.cart-summary__row--discount {
+  color: var(--color-accent);
+}
+
+.cart-summary__total {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--color-text-primary);
+}
+</style>
+  <script defer>/* ==========================================================================
+   Core UI Interactions (Menu, Live Search, Carousels, Tabs, Toasts)
+   Vanilla JS, no dependencies, loaded with defer
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  /* --- 1. Desktop Megamenu Toggle --- */
+  const megaTrigger = document.querySelector(".js-megamenu-trigger");
+  const megaMenu = document.getElementById("megamenu");
+
+  if (megaTrigger && megaMenu) {
+    const closeMegamenu = () => {
+      megaMenu.hidden = true;
+      megaTrigger.setAttribute("aria-expanded", "false");
+    };
+
+    megaTrigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = megaMenu.hidden;
+      megaMenu.hidden = !willOpen;
+      megaTrigger.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!megaMenu.hidden && !megaMenu.contains(e.target) && e.target !== megaTrigger) {
+        closeMegamenu();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !megaMenu.hidden) {
+        closeMegamenu();
+        megaTrigger.focus();
+      }
+    });
+
+    // Category rail switching inside megamenu
+    const catBtns = megaMenu.querySelectorAll(".js-megamenu-cat");
+    const panelTitle = megaMenu.querySelector(".js-megamenu-title");
+    catBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        catBtns.forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        if (panelTitle) {
+          panelTitle.textContent = "همه محصولات دسته " + btn.textContent.trim();
+        }
+      });
+    });
+  }
+
+  /* --- 2. Live Search Dropdown --- */
+  const searchBox = document.querySelector(".js-search-box");
+  if (searchBox) {
+    const input = searchBox.querySelector(".search-box__input");
+    const dropdown = searchBox.querySelector(".search-dropdown");
+
+    if (input && dropdown) {
+      input.addEventListener("input", () => {
+        const hasText = input.value.trim().length > 0;
+        dropdown.hidden = !hasText;
+        searchBox.classList.toggle("is-open", hasText);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!searchBox.contains(e.target)) {
+          dropdown.hidden = true;
+          searchBox.classList.remove("is-open");
+        }
+      });
+    }
+  }
+
+  /* --- 3. Horizontal Carousels --- */
+  document.querySelectorAll(".js-carousel").forEach((carousel) => {
+    const track = carousel.querySelector(".js-carousel-track");
+    const prevBtn = carousel.querySelector(".js-carousel-prev");
+    const nextBtn = carousel.querySelector(".js-carousel-next");
+
+    if (!track) return;
+
+    const step = () => Math.max(240, track.clientWidth * 0.75);
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        track.scrollBy({ left: step(), behavior: "smooth" });
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        track.scrollBy({ left: -step(), behavior: "smooth" });
+      });
+    }
+  });
+
+  /* --- 4. Tabs --- */
+  document.querySelectorAll(".js-tabs").forEach((tabGroup) => {
+    const tabs = tabGroup.querySelectorAll("[role='tab']");
+    const targetGroup = tabGroup.dataset.tabTarget;
+    const panels = targetGroup
+      ? document.querySelectorAll(`[data-tab-panel="${targetGroup}"]`)
+      : [];
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => {
+          t.classList.remove("is-active");
+          t.setAttribute("aria-selected", "false");
+        });
+        tab.classList.add("is-active");
+        tab.setAttribute("aria-selected", "true");
+
+        const key = tab.dataset.tab;
+        panels.forEach((panel) => {
+          panel.hidden = panel.dataset.tabKey !== key;
+        });
+      });
+    });
+  });
+
+  /* --- 5. Toast Dismiss --- */
+  document.querySelectorAll(".js-toast-close").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const toast = btn.closest(".toast");
+      if (toast) toast.remove();
+    });
+  });
+})();
+</script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">پرش به محتوای اصلی</a>
+
+  <!-- WP: Header (Logged-in state) -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <div class="site-header__top">
+        <a href="index.html" class="site-header__brand" aria-label="صفحه اصلی فروشگاه نمونه">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2.2"></rect>
+            <path d="M9 14L13 10L19 16L15 20L9 14Z" fill="#f27a1a"></path>
+          </svg>
+          <span>فروشگاه <span class="site-header__brand-accent">نمونه</span></span>
+        </a>
+        <button type="button" class="site-header__cat-trigger js-megamenu-trigger" aria-expanded="false" aria-controls="megamenu">
+          <span>دسته‌بندی</span>
+        </button>
+        <a href="cart.html" class="site-header__action-link site-header__mobile-cart" aria-label="سبد خرید">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="9" cy="20" r="1.5"></circle><circle cx="17" cy="20" r="1.5"></circle><path d="M3 4h2l2.4 11h11l2-8H6.5"></path>
+          </svg>
+        </a>
+      </div>
+
+      <div class="site-header__search-wrap">
+        <form class="search-box js-search-box" role="search" action="category.html">
+          <svg class="search-box__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
+          </svg>
+          <label for="cart-search" class="sr-only">جستجوی کالا</label>
+          <input id="cart-search" type="search" class="search-box__input" placeholder="جستجو" autocomplete="off">
+          <div class="search-dropdown" hidden></div>
+        </form>
+      </div>
+
+      <nav class="site-header__actions site-header__desktop-only" aria-label="ابزارهای کاربر">
+        <a href="account.html" class="site-header__action-link"><span>سفارش‌ها</span></a>
+        <span class="site-header__divider" aria-hidden="true"></span>
+        <a href="cart.html" class="site-header__action-link" aria-label="سبد خرید">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="9" cy="20" r="1.5"></circle><circle cx="17" cy="20" r="1.5"></circle><path d="M3 4h2l2.4 11h11l2-8H6.5"></path>
+          </svg>
+        </a>
+        <span class="site-header__divider" aria-hidden="true"></span>
+        <a href="account.html" class="site-header__action-link site-header__user-btn" aria-label="حساب کاربری">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path>
+          </svg>
+          <span class="site-header__notif-dot" aria-hidden="true"></span>
+        </a>
+        <a href="category.html" class="btn btn--primary btn--sm">خرید سریع</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <nav class="breadcrumb" aria-label="مسیر راهنما">
+      <a href="index.html" class="breadcrumb__link">خانه</a>
+      <span class="breadcrumb__sep" aria-hidden="true">/</span>
+      <span class="breadcrumb__current">سبد خرید</span>
+    </nav>
+
+    <div class="cart-page-header">
+      <h1 class="cart-page-header__title">سبد خرید شما</h1>
+      <div class="tabs js-tabs" data-tab-target="cart-state" role="tablist" aria-label="نمایش وضعیت سبد خرید">
+        <button type="button" class="tabs__tab is-active" role="tab" aria-selected="true" data-tab="filled">حالت سبد پر (۲ کالا)</button>
+        <button type="button" class="tabs__tab" role="tab" aria-selected="false" data-tab="empty">حالت سبد خالی</button>
+      </div>
+    </div>
+
+    <!-- WP: WooCommerce Cart Items & Totals -->
+    <section data-tab-panel="cart-state" data-tab-key="filled">
+      <div class="cart-layout">
+        <div class="cart-items">
+          <article class="cart-item">
+            <div class="cart-item__media">
+              <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="تصویر گوشی هوشمند مدل S25">
+                <rect x="18" y="4" width="28" height="56" rx="5" fill="#1e293b"></rect>
+                <rect x="22" y="9" width="20" height="46" rx="3" fill="#6366f1"></rect>
+              </svg>
+            </div>
+            <div class="cart-item__body">
+              <h2 class="cart-item__title">گوشی هوشمند مدل S25 ظرفیت ۲۵۶ گیگابایت رم ۸</h2>
+              <div class="cart-item__meta">
+                <span>رنگ: مشکی</span>
+                <span>تأمین‌کننده: فروشگاه مرکزی نمونه</span>
+              </div>
+              <div class="cart-item__actions">
+                <div class="qty-stepper" aria-label="تعداد">
+                  <button type="button" class="qty-stepper__btn" aria-label="افزایش تعداد">+</button>
+                  <span class="qty-stepper__val tnum">۱</span>
+                  <button type="button" class="qty-stepper__btn" aria-label="کاهش یا حذف">−</button>
+                </div>
+                <div class="cart-item__price tnum">۲۱۶,۹۹۹,۰۰۰ تومان</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="cart-item">
+            <div class="cart-item__media">
+              <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="تصویر ساعت هوشمند">
+                <rect x="24" y="6" width="16" height="52" rx="4" fill="#374151"></rect>
+                <circle cx="32" cy="32" r="14" fill="#111827"></circle>
+              </svg>
+            </div>
+            <div class="cart-item__body">
+              <h2 class="cart-item__title">ساعت هوشمند ورزشی مدل کلاسیک با بند سیلیکونی</h2>
+              <div class="cart-item__meta">
+                <span>رنگ: طوسی</span>
+                <span>تأمین‌کننده: فروشگاه مرکزی نمونه</span>
+              </div>
+              <div class="cart-item__actions">
+                <div class="qty-stepper" aria-label="تعداد">
+                  <button type="button" class="qty-stepper__btn" aria-label="افزایش تعداد">+</button>
+                  <span class="qty-stepper__val tnum">۱</span>
+                  <button type="button" class="qty-stepper__btn" aria-label="کاهش یا حذف">−</button>
+                </div>
+                <div class="cart-item__price tnum">۶,۴۱۵,۰۰۰ تومان</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- WP: WooCommerce Coupon Form -->
+          <form class="coupon-form" action="#">
+            <label for="coupon-code" class="sr-only">کد تخفیف</label>
+            <input id="coupon-code" type="text" class="coupon-form__input" placeholder="کد تخفیف خود را وارد کنید">
+            <button type="submit" class="btn btn--outline">اعمال کد</button>
+          </form>
+        </div>
+
+        <aside class="cart-summary" aria-label="خلاصه سبد خرید">
+          <div class="cart-summary__row">
+            <span>قیمت کالاها (۲)</span>
+            <span class="tnum">۲۲۳,۹۸۹,۰۰۰ تومان</span>
+          </div>
+          <div class="cart-summary__row cart-summary__row--discount">
+            <span>سود شما از خرید</span>
+            <span class="tnum">۵۷۵,۰۰۰ تومان</span>
+          </div>
+          <div class="cart-summary__row cart-summary__total">
+            <span>جمع سبد خرید</span>
+            <span class="tnum">۲۲۳,۴۱۴,۰۰۰ تومان</span>
+          </div>
+          <a href="checkout.html" class="btn btn--primary btn--lg btn--full">ادامه و ثبت سفارش</a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- WP: WooCommerce Empty Cart State -->
+    <section data-tab-panel="cart-state" data-tab-key="empty" hidden>
+      <div class="empty-state">
+        <div class="empty-state__icon" aria-hidden="true">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="9" cy="20" r="1.5"></circle><circle cx="17" cy="20" r="1.5"></circle><path d="M3 4h2l2.4 11h11l2-8H6.5"></path>
+          </svg>
+        </div>
+        <h2 class="empty-state__title">سبد خرید شما خالی است!</h2>
+        <p class="empty-state__desc">سفارش‌های خود را می‌توانید در این قسمت مشاهده و پیگیری کنید.</p>
+        <a href="category.html" class="btn btn--primary">افزودن کالا به سبد خرید</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__bottom">
+      <div class="site-footer__bottom-inner">
+        <a href="tel:02100000000" class="site-footer__phone tnum">تلفن واحد صدای مشتریان: ۰۲۱-۰۰۰۰۰۰۰۰</a>
+        <p class="site-footer__copy">تمامی حقوق برای فروشگاه دیجیتال نمونه محفوظ است.</p>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="bottom-nav" aria-label="منوی پایین موبایل">
+    <a href="index.html" class="bottom-nav__item"><span>صفحه اصلی</span></a>
+    <a href="category.html" class="bottom-nav__item"><span>دسته‌بندی</span></a>
+    <a href="category.html" class="bottom-nav__item"><span>خرید سریع</span></a>
+    <a href="account.html" class="bottom-nav__item"><span>سفارش‌ها</span></a>
+    <a href="account.html" class="bottom-nav__item"><span>حساب کاربر</span></a>
+  </nav>
+
+
+</body></html>

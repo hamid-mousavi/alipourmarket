@@ -50,6 +50,63 @@ function alipour_woocommerce_mobile_categories() {
 }
 add_action( 'woocommerce_before_main_content', 'alipour_woocommerce_mobile_categories', 12 );
 
+/** Optional area for the store owner's real WooCommerce filter widgets. */
+function alipour_register_shop_filters() {
+	if ( ! class_exists( 'WooCommerce' ) ) {
+		return;
+	}
+	register_sidebar(
+		array(
+			'name'          => __( 'فیلترهای فروشگاه', 'alipour-store' ),
+			'id'            => 'alipour-shop-filters',
+			'description'   => __( 'ابزارک‌های فیلتر ووکامرس را در این قسمت قرار دهید.', 'alipour-store' ),
+			'before_widget' => '<section id="%1$s" class="shop-filter-widget %2$s">',
+			'after_widget'  => '</section>',
+			'before_title'  => '<h2 class="shop-filter-widget__title">',
+			'after_title'   => '</h2>',
+		)
+	);
+}
+add_action( 'widgets_init', 'alipour_register_shop_filters' );
+
+/** Build a link that clears WooCommerce's native filters while keeping other query arguments. */
+function alipour_shop_filter_reset_url() {
+	$keys = array();
+	foreach ( array_keys( $_GET ) as $key ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only filter links do not change data.
+		$key = sanitize_key( $key );
+		if ( in_array( $key, array( 'min_price', 'max_price', 'rating_filter' ), true ) || 0 === strpos( $key, 'filter_' ) || 0 === strpos( $key, 'query_type_' ) ) {
+			$keys[] = $key;
+		}
+	}
+	return $keys ? remove_query_arg( $keys, get_pagenum_link( 1, false ) ) : '';
+}
+
+/** Render widgets and a clear link, including when the filters return no products. */
+function alipour_show_shop_filters() {
+	if ( ! is_active_sidebar( 'alipour-shop-filters' ) ) {
+		return;
+	}
+	ob_start();
+	dynamic_sidebar( 'alipour-shop-filters' );
+	$widgets   = ob_get_clean();
+	$reset_url = alipour_shop_filter_reset_url();
+	if ( '' === trim( $widgets ) && ! $reset_url ) {
+		return;
+	}
+	?>
+	<aside class="shop-filters" aria-label="<?php esc_attr_e( 'فیلتر محصولات', 'alipour-store' ); ?>">
+		<?php if ( '' !== trim( $widgets ) ) : ?>
+		<details>
+			<summary class="shop-filters__toggle"><?php esc_html_e( 'فیلتر محصولات', 'alipour-store' ); ?></summary>
+			<div class="shop-filters__widgets"><?php echo $widgets; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Registered widgets render their own output. ?></div>
+		</details>
+		<?php endif; ?>
+		<?php if ( $reset_url ) : ?><a class="shop-filters__reset" href="<?php echo esc_url( $reset_url ); ?>"><?php esc_html_e( 'پاک‌کردن فیلترهای ووکامرس', 'alipour-store' ); ?></a><?php endif; ?>
+	</aside>
+	<?php
+}
+add_action( 'woocommerce_shop_loop_header', 'alipour_show_shop_filters', 20 );
+
 /** Keep stock states factual while retaining WooCommerce's normal loop hooks. */
 function alipour_woocommerce_loop_stock() {
 	global $product;

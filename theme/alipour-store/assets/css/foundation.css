@@ -9,4 +9,6 @@
 .search-dropdown__status { padding: 1rem; }
 .site-footer__list { list-style: none; }
 .alipour-content { padding-block: 2rem; min-height: 35vh; }
+/* WooCommerce's off-screen autofill helper otherwise overflows the RTL document. */
+body .wc-block-components-address-form__address_2-hidden-input { left: auto; right: 0; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip: rect(0, 0, 0, 0); }
 @media (max-width: 1023px) { .mini-cart-wrap { display: none; } }

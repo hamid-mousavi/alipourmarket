@@ -201,6 +201,7 @@
 }
 
 .product-carousel__track > .product-card {
+  position: relative; /* Keep WooCommerce's absolute screen-reader text inside the scroll viewport. */
   scroll-snap-align: start;
 }
 

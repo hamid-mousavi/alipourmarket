@@ -20,6 +20,9 @@ function alipour_assets() {
 		$styles['product-card'] = 'components/product-card.css';
 		$styles['home']         = 'pages/home.css';
 	}
+	if ( function_exists( 'is_woocommerce' ) && ( is_woocommerce() || ( is_search() && 'product' === get_query_var( 'post_type' ) ) ) ) {
+		$styles['woo-products'] = 'pages/woo-products.css';
+	}
 	foreach ( $styles as $handle => $file ) {
 		$path = '/assets/css/' . $file;
 		wp_enqueue_style( 'alipour-' . $handle, get_theme_file_uri( $path ), array(), (string) filemtime( get_theme_file_path( $path ) ) );
@@ -29,6 +32,11 @@ function alipour_assets() {
 	if ( is_front_page() ) {
 		$home_script = '/assets/js/home.js';
 		wp_enqueue_script( 'alipour-home', get_theme_file_uri( $home_script ), array(), (string) filemtime( get_theme_file_path( $home_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	}
+	if ( function_exists( 'is_product' ) && is_product() ) {
+		$gallery_script = '/assets/js/woo-gallery.js';
+		wp_enqueue_script( 'alipour-woo-gallery', get_theme_file_uri( $gallery_script ), array(), (string) filemtime( get_theme_file_path( $gallery_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+		wp_add_inline_script( 'alipour-woo-gallery', 'window.alipourGallery = ' . wp_json_encode( array( 'thumbnailLabel' => __( 'نمایش تصویر', 'alipour-store' ) ) ) . ';', 'before' );
 	}
 }
 add_action( 'wp_enqueue_scripts', 'alipour_assets' );

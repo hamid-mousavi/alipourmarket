@@ -1,22 +1,55 @@
 (() => {
   'use strict';
-  const gallery = document.querySelector('.woocommerce-product-gallery');
+  let gallery = document.querySelector('.woocommerce-product-gallery');
   if (!gallery) return;
+  const product = gallery.closest('div.product');
+  if (!product) return;
   const label = window.alipourGallery?.thumbnailLabel || '';
+  let activeImage = null;
+  const revealActive = () => {
+    const track = activeImage?.closest('.flex-control-thumbs');
+    if (!track || !window.matchMedia('(max-width: 767px)').matches || track.scrollWidth <= track.clientWidth) return;
+    const image = activeImage.getBoundingClientRect();
+    const bounds = track.getBoundingClientRect();
+    const delta = image.left < bounds.left ? image.left - bounds.left : image.right > bounds.right ? image.right - bounds.right : 0;
+    if (delta) track.scrollBy({ left: delta, behavior: 'auto' });
+  };
   const update = () => {
+    const slides = gallery.querySelectorAll('.woocommerce-product-gallery__wrapper > .woocommerce-product-gallery__image');
     gallery.querySelectorAll('.flex-control-thumbs img').forEach((image, index) => {
+      const active = image.classList.contains('flex-active');
+      const description = slides[index]?.querySelector('img')?.alt || image.alt;
       image.setAttribute('role', 'button');
       image.setAttribute('tabindex', '0');
-      image.setAttribute('aria-pressed', String(image.classList.contains('flex-active')));
-      image.setAttribute('aria-label', `${label} ${index + 1}${image.alt ? `: ${image.alt}` : ''}`.trim());
+      image.setAttribute('aria-pressed', String(active));
+      image.setAttribute('aria-label', `${label} ${index + 1}${description ? `: ${description}` : ''}`.trim());
+      if (active && activeImage !== image) {
+        activeImage = image;
+        revealActive();
+      }
     });
   };
-  gallery.addEventListener('keydown', event => {
-    if (event.target.matches('.flex-control-thumbs img') && (event.key === 'Enter' || event.key === ' ')) {
+  window.addEventListener('resize', revealActive, { passive: true });
+  product.addEventListener('keydown', event => {
+    if (gallery.contains(event.target) && event.target.matches('.flex-control-thumbs img') && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
       event.target.click();
     }
   });
-  new MutationObserver(update).observe(gallery, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  update();
+  const galleryObserver = new MutationObserver(update);
+  const bindGallery = () => {
+    galleryObserver.disconnect();
+    activeImage = null;
+    galleryObserver.observe(gallery, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'alt'] });
+    update();
+  };
+  // WooCommerce can replace the entire gallery when a variation has its own images.
+  new MutationObserver(() => {
+    const current = product.querySelector('.woocommerce-product-gallery');
+    if (current && current !== gallery) {
+      gallery = current;
+      bindGallery();
+    }
+  }).observe(product, { childList: true, subtree: true });
+  bindGallery();
 })();

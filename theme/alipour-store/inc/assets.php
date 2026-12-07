@@ -37,6 +37,8 @@ function alipour_assets() {
 		wp_enqueue_script( 'alipour-home', get_theme_file_uri( $home_script ), array(), (string) filemtime( get_theme_file_path( $home_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	}
 	if ( function_exists( 'is_product' ) && is_product() ) {
+		// Keep touchscreen swipes RTL even when a phone starts in landscape and is then rotated.
+		wp_add_inline_script( 'wc-single-product', 'if (window.matchMedia("(max-width: 767px), (pointer: coarse)").matches && window.wc_single_product_params && wc_single_product_params.flexslider_enabled && wc_single_product_params.flexslider) { wc_single_product_params.flexslider.rtl = true; document.documentElement.classList.add("alipour-gallery-rtl"); }', 'before' );
 		$gallery_script = '/assets/js/woo-gallery.js';
 		wp_enqueue_script( 'alipour-woo-gallery', get_theme_file_uri( $gallery_script ), array(), (string) filemtime( get_theme_file_path( $gallery_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 		wp_add_inline_script( 'alipour-woo-gallery', 'window.alipourGallery = ' . wp_json_encode( array( 'thumbnailLabel' => __( 'نمایش تصویر', 'alipour-store' ) ) ) . ';', 'before' );

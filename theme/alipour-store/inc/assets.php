@@ -40,8 +40,13 @@ function alipour_assets() {
 		$gallery_script = '/assets/js/woo-gallery.js';
 		wp_enqueue_script( 'alipour-woo-gallery', get_theme_file_uri( $gallery_script ), array(), (string) filemtime( get_theme_file_path( $gallery_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 		wp_add_inline_script( 'alipour-woo-gallery', 'window.alipourGallery = ' . wp_json_encode( array( 'thumbnailLabel' => __( 'نمایش تصویر', 'alipour-store' ) ) ) . ';', 'before' );
+		$related_script = '/assets/js/woo-related.js';
+		wp_enqueue_script( 'alipour-woo-related', get_theme_file_uri( $related_script ), array(), (string) filemtime( get_theme_file_path( $related_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+		wp_add_inline_script( 'alipour-woo-related', 'window.alipourRelated = ' . wp_json_encode( array( 'previous' => __( 'محصولات قبلی', 'alipour-store' ), 'next' => __( 'محصولات بعدی', 'alipour-store' ), 'label' => __( 'محصولات مرتبط', 'alipour-store' ) ) ) . ';', 'before' );
 		$product = function_exists( 'wc_get_product' ) ? wc_get_product( get_queried_object_id() ) : false;
 		if ( $product instanceof WC_Product_Variable ) {
+			$buybox_script = '/assets/js/woo-buybox.js';
+			wp_enqueue_script( 'alipour-woo-buybox', get_theme_file_uri( $buybox_script ), array( 'wc-add-to-cart-variation' ), (string) filemtime( get_theme_file_path( $buybox_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 			$colour_script = '/assets/js/woo-colours.js';
 			wp_enqueue_script( 'alipour-woo-colours', get_theme_file_uri( $colour_script ), array( 'wc-add-to-cart-variation' ), (string) filemtime( get_theme_file_path( $colour_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 		}

@@ -131,9 +131,10 @@
 .alipour-related-controls__button:focus-visible, .related.products ul.products:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 .woocommerce.single-product .alipour-woocommerce-content .related.products ul.products { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: 70%; grid-template-columns: none; gap: var(--space-3); min-width: 0; margin: 0; padding: var(--space-1); overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x proximity; }
 .woocommerce.single-product .alipour-woocommerce-content .related.products ul.products li.product { display: flex; flex-direction: column; scroll-snap-align: start; border-radius: var(--radius-md); }
-.woocommerce.single-product .alipour-woocommerce-content .related.products ul.products li.product a.woocommerce-LoopProduct-link { display: block; }
+.woocommerce.single-product .alipour-woocommerce-content .related.products ul.products li.product a.woocommerce-LoopProduct-link { display: flex; flex: 1; flex-direction: column; }
 .woocommerce.single-product .alipour-woocommerce-content .related.products ul.products li.product a img { display: block; width: 100%; max-width: none; aspect-ratio: 1; object-fit: contain; margin: 0 auto var(--space-3); }
-.woocommerce.single-product .alipour-woocommerce-content .related.products ul.products li.product .button { align-self: start; margin-top: auto; }
+.woocommerce.single-product .alipour-woocommerce-content .related.products ul.products li.product .price { margin-top: auto; padding-top: var(--space-2); }
+.woocommerce.single-product .alipour-woocommerce-content .related.products ul.products li.product.outofstock .price { display: block; }
 @media (min-width: 768px) {
   .woocommerce.single-product .alipour-woocommerce-content .related.products ul.products { grid-auto-columns: 30%; }
 }

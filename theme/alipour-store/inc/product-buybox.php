@@ -40,3 +40,28 @@ function alipour_related_products_args( $args ) {
 	return $args;
 }
 add_filter( 'woocommerce_output_related_products_args', 'alipour_related_products_args' );
+
+/** Apply the card-only presentation while WooCommerce renders its related loop. */
+function alipour_setup_related_product_cards() {
+	if ( ! function_exists( 'is_product' ) || ! is_product() || 20 !== has_action( 'woocommerce_after_single_product_summary', 'woocommerce_output_related_products' ) ) {
+		return;
+	}
+	remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_output_related_products', 20 );
+	add_action( 'woocommerce_after_single_product_summary', 'alipour_output_related_product_cards', 20 );
+}
+add_action( 'wp', 'alipour_setup_related_product_cards', 20 );
+
+/** Hide only WooCommerce's standard loop button during the related-products output. */
+function alipour_output_related_product_cards() {
+	$priority = has_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart' );
+	if ( false !== $priority ) {
+		remove_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', $priority );
+	}
+	try {
+		woocommerce_output_related_products();
+	} finally {
+		if ( false !== $priority ) {
+			add_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', $priority );
+		}
+	}
+}

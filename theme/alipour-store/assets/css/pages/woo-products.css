@@ -72,6 +72,18 @@
 .woocommerce.single-product .alipour-woocommerce-content > div.product .summary { display: grid; min-width: 0; gap: var(--space-4); align-content: start; }
 .woocommerce.single-product .alipour-woocommerce-content > div.product .summary > * { min-width: 0; }
 .woocommerce.single-product .alipour-woocommerce-content > div.product .product_title { font-size: var(--fs-xl); line-height: var(--lh-base); overflow-wrap: anywhere; }
+/* Enhanced colour buttons mirror WooCommerce's original variation select. */
+.alipour-product-colours[hidden], .alipour-native-colour-hidden { display: none !important; }
+.alipour-product-colours__heading { margin-bottom: var(--space-2); font-size: var(--fs-sm); }
+.alipour-product-colours__options { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.alipour-product-colours__option { min-width: 40px; min-height: 40px; padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text-primary); cursor: pointer; font-size: var(--fs-sm); }
+.alipour-product-colours__option.has-colour { width: 40px; height: 40px; background: var(--alipour-swatch-colour); }
+.alipour-product-colours__option[aria-pressed="true"] { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.alipour-product-colours__option:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+.alipour-product-colours__option:disabled { opacity: .45; cursor: not-allowed; }
+.alipour-product-specifications { min-width: 0; overflow-wrap: anywhere; }
+.alipour-product-specifications h2 { margin-bottom: var(--space-3); font-size: var(--fs-sm); }
+.woocommerce.single-product .alipour-woocommerce-content .alipour-product-specifications table { margin: 0; font-size: var(--fs-sm); }
 .woocommerce.single-product .alipour-woocommerce-content > div.product p.price,
 .woocommerce.single-product .alipour-woocommerce-content > div.product span.price { color: var(--color-text-primary); font-weight: var(--fw-bold); }
 .woocommerce.single-product .alipour-woocommerce-content > div.product form.cart { margin: 0; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-subtle); }

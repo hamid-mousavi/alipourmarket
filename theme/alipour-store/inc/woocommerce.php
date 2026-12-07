@@ -107,6 +107,15 @@ function alipour_show_shop_filters() {
 }
 add_action( 'woocommerce_shop_loop_header', 'alipour_show_shop_filters', 20 );
 
+/** Match FlexSlider's movement to the LTR gallery viewport on product pages. */
+function alipour_woocommerce_gallery_carousel_options( $options ) {
+	if ( function_exists( 'is_product' ) && is_product() ) {
+		$options['rtl'] = false;
+	}
+	return $options;
+}
+add_filter( 'woocommerce_single_product_carousel_options', 'alipour_woocommerce_gallery_carousel_options' );
+
 /** Keep stock states factual while retaining WooCommerce's normal loop hooks. */
 function alipour_woocommerce_loop_stock() {
 	global $product;

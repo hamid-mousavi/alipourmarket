@@ -66,7 +66,7 @@
 .woocommerce.single-product .alipour-woocommerce-content > div.product .woocommerce-product-gallery,
 .woocommerce.single-product .alipour-woocommerce-content > div.product .summary { float: none; width: 100%; margin: 0; }
 .woocommerce.single-product .alipour-woocommerce-content > div.product .woocommerce-product-gallery { max-width: 420px; margin: 0 auto var(--space-6); }
-/* FlexSlider translates left-to-right even on the RTL site. */
+/* The gallery viewport and WooCommerce carousel options both use LTR; the rest of the page remains RTL. */
 .woocommerce.single-product .alipour-woocommerce-content .woocommerce-product-gallery .flex-viewport { direction: ltr; }
 .woocommerce.single-product .alipour-woocommerce-content > div.product .woocommerce-product-gallery img { width: 100%; aspect-ratio: 1; object-fit: contain; }
 .woocommerce.single-product .alipour-woocommerce-content > div.product .summary { display: grid; min-width: 0; gap: var(--space-4); align-content: start; }

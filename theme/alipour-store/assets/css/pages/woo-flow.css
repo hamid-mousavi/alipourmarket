@@ -35,6 +35,12 @@
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
+/* Keep native shipping/payment controls and their extension content intact. */
+.woocommerce-checkout .alipour-content .wc-block-checkout :is(.wc-block-components-text-input input, .wc-block-components-combobox .components-combobox-control__input) { border-radius: var(--radius-md); }
+.woocommerce-checkout .alipour-content .wc-block-checkout .wc-block-components-radio-control__option--checked-option-highlighted,
+.woocommerce-checkout .alipour-content .wc-block-checkout .wc-block-components-radio-control-accordion-option--checked-option-highlighted { border-color: var(--color-primary); border-radius: var(--radius-md); background: var(--color-primary-soft); }
+.woocommerce-checkout .alipour-content .wc-block-checkout .wc-block-components-radio-control__option { overflow-wrap: anywhere; }
+.woocommerce-checkout .alipour-content .wc-block-checkout .wc-block-components-radio-control__input { accent-color: var(--color-primary); }
 :is(.woocommerce-cart, .woocommerce-checkout) .alipour-content :is(.wc-block-cart__submit-button, .wc-block-components-checkout-place-order-button) {
   border-radius: var(--radius-md);
   background: var(--color-primary);

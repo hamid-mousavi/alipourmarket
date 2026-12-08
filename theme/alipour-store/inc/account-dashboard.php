@@ -32,6 +32,7 @@ function alipour_account_dashboard_summary() {
 	}
 	$user   = wp_get_current_user();
 	$phone  = get_user_meta( $user->ID, 'billing_phone', true );
+	$items  = wc_get_account_menu_items();
 	$orders = wc_get_orders( array( 'customer_id' => $user->ID, 'limit' => 3, 'orderby' => 'date', 'order' => 'DESC' ) );
 	?>
 	<section class="alipour-account-profile" aria-label="<?php esc_attr_e( 'پروفایل کاربری', 'alipour-store' ); ?>">
@@ -41,11 +42,23 @@ function alipour_account_dashboard_summary() {
 			<?php if ( is_string( $phone ) && '' !== trim( $phone ) ) : ?>
 				<span class="alipour-account-profile__phone" dir="auto"><?php echo esc_html( $phone ); ?></span>
 			<?php endif; ?>
-			<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-account' ) ); ?>"><?php esc_html_e( 'ویرایش اطلاعات حساب', 'alipour-store' ); ?></a>
+			<?php if ( isset( $items['edit-account'] ) ) : ?>
+				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-account' ) ); ?>"><?php esc_html_e( 'ویرایش اطلاعات حساب', 'alipour-store' ); ?></a>
+			<?php endif; ?>
 		</div>
 	</section>
+	<?php if ( isset( $items['edit-account'] ) || isset( $items['edit-address'] ) ) : ?>
+		<nav class="alipour-account-shortcuts" aria-label="<?php esc_attr_e( 'تنظیمات حساب', 'alipour-store' ); ?>">
+			<?php if ( isset( $items['edit-account'] ) ) : ?>
+				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-account' ) ); ?>"><span><?php esc_html_e( 'ویرایش حساب و تغییر رمز عبور', 'alipour-store' ); ?></span><span aria-hidden="true">&#8249;</span></a>
+			<?php endif; ?>
+			<?php if ( isset( $items['edit-address'] ) ) : ?>
+				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-address' ) ); ?>"><span><?php esc_html_e( 'مدیریت آدرس‌ها', 'alipour-store' ); ?></span><span aria-hidden="true">&#8249;</span></a>
+			<?php endif; ?>
+		</nav>
+	<?php endif; ?>
 	<section class="alipour-account-orders" aria-labelledby="alipour-account-orders-title">
-		<div class="alipour-account-orders__header"><h2 id="alipour-account-orders-title"><?php esc_html_e( 'سفارش‌های اخیر', 'alipour-store' ); ?></h2><a href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>"><?php esc_html_e( 'مشاهده سفارش‌ها', 'alipour-store' ); ?></a></div>
+		<div class="alipour-account-orders__header"><h2 id="alipour-account-orders-title"><?php esc_html_e( 'سفارش‌های اخیر', 'alipour-store' ); ?></h2><?php if ( isset( $items['orders'] ) ) : ?><a href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>"><?php esc_html_e( 'مشاهده سفارش‌ها', 'alipour-store' ); ?></a><?php endif; ?></div>
 		<?php if ( $orders ) : ?>
 			<ul class="alipour-account-orders__list">
 			<?php foreach ( $orders as $order ) : ?>

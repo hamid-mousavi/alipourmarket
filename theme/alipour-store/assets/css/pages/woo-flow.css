@@ -112,6 +112,11 @@
 .alipour-account-profile__avatar { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-primary); }
 .alipour-account-profile__phone, .alipour-account-profile a { display: block; margin-top: var(--space-1); }
 .alipour-account-profile__phone { color: var(--color-text-secondary); }
+.alipour-account-shortcuts { margin-block: var(--space-5); border-block: 1px solid var(--color-border); }
+.woocommerce-account .alipour-content .alipour-account-shortcuts a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-2); color: var(--color-text-primary); text-decoration: none; }
+.alipour-account-shortcuts a + a { border-top: 1px solid var(--color-border-subtle); }
+.alipour-account-shortcuts a:hover { background: var(--color-surface-subtle); }
+.alipour-account-shortcuts a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
 .alipour-account-orders { margin-block: var(--space-6); padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
 .alipour-account-orders__header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
 .alipour-account-orders__header h2 { font-size: var(--fs-md); }

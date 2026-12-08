@@ -5,17 +5,44 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+/** Add real endpoint links above the account content, without changing endpoint handlers. */
+function alipour_account_section_navigation() {
+	if ( ! is_user_logged_in() || ! function_exists( 'wc_get_account_menu_items' ) ) {
+		return;
+	}
+
+	$items = wc_get_account_menu_items();
+	if ( ! isset( $items['dashboard'], $items['orders'] ) || ( is_wc_endpoint_url() && ! is_wc_endpoint_url( 'orders' ) ) ) {
+		return;
+	}
+	$is_orders = is_wc_endpoint_url( 'orders' );
+	?>
+	<nav class="alipour-account-sections" aria-label="<?php esc_attr_e( 'بخش‌های حساب کاربری', 'alipour-store' ); ?>">
+		<a href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>"<?php if ( ! $is_orders ) : ?> aria-current="page"<?php endif; ?>><?php esc_html_e( 'پروفایل کاربری', 'alipour-store' ); ?></a>
+		<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>"<?php if ( $is_orders ) : ?> aria-current="page"<?php endif; ?>><?php esc_html_e( 'سفارش‌ها', 'alipour-store' ); ?></a>
+	</nav>
+	<?php
+}
+add_action( 'woocommerce_account_content', 'alipour_account_section_navigation', 5 );
+
 /** Add a profile summary and recent orders without removing WooCommerce or extension hooks. */
 function alipour_account_dashboard_summary() {
 	if ( ! is_user_logged_in() || ! function_exists( 'wc_get_orders' ) ) {
 		return;
 	}
 	$user   = wp_get_current_user();
+	$phone  = get_user_meta( $user->ID, 'billing_phone', true );
 	$orders = wc_get_orders( array( 'customer_id' => $user->ID, 'limit' => 3, 'orderby' => 'date', 'order' => 'DESC' ) );
 	?>
 	<section class="alipour-account-profile" aria-label="<?php esc_attr_e( 'پروفایل کاربری', 'alipour-store' ); ?>">
-		<div class="alipour-account-profile__avatar" aria-hidden="true">&#9679;</div>
-		<div><strong><?php echo esc_html( $user->display_name ); ?></strong><br><a href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-account' ) ); ?>"><?php esc_html_e( 'ویرایش اطلاعات حساب', 'alipour-store' ); ?></a></div>
+		<div class="alipour-account-profile__avatar" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg></div>
+		<div>
+			<strong><?php echo esc_html( $user->display_name ); ?></strong>
+			<?php if ( is_string( $phone ) && '' !== trim( $phone ) ) : ?>
+				<span class="alipour-account-profile__phone" dir="auto"><?php echo esc_html( $phone ); ?></span>
+			<?php endif; ?>
+			<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-account' ) ); ?>"><?php esc_html_e( 'ویرایش اطلاعات حساب', 'alipour-store' ); ?></a>
+		</div>
 	</section>
 	<section class="alipour-account-orders" aria-labelledby="alipour-account-orders-title">
 		<div class="alipour-account-orders__header"><h2 id="alipour-account-orders-title"><?php esc_html_e( 'سفارش‌های اخیر', 'alipour-store' ); ?></h2><a href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>"><?php esc_html_e( 'مشاهده سفارش‌ها', 'alipour-store' ); ?></a></div>

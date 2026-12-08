@@ -16,7 +16,10 @@ $block = $args['block'];
 	<?php if ( $block['image_id'] && wp_attachment_is_image( $block['image_id'] ) ) : ?>
 	<div class="hero-banner__visual">
 		<?php
-		$attributes = array( 'class' => 'hero-banner__img', 'decoding' => 'async', 'loading' => $args['priority'] ? 'eager' : 'lazy', 'sizes' => '(min-width: 768px) 340px, calc(100vw - 64px)' );
+		// Match the 340px cap on mobile as well as the narrower two-column
+		// layout immediately above 768px; otherwise srcset can overfetch.
+		$sizes      = apply_filters( 'alipour_hero_image_sizes', '(min-width: 900px) 340px, (min-width: 768px) calc(45vw - 64.8px), (min-width: 404px) 340px, calc(100vw - 64px)', $block['image_id'] );
+		$attributes = array( 'class' => 'hero-banner__img', 'decoding' => 'async', 'loading' => $args['priority'] ? 'eager' : 'lazy', 'sizes' => $sizes );
 		if ( $args['priority'] ) {
 			$attributes['fetchpriority'] = 'high';
 		}

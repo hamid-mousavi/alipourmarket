@@ -21,7 +21,14 @@ function alipour_assets() {
 		$styles['home']         = 'pages/home.css';
 	}
 	if ( function_exists( 'is_woocommerce' ) && ( is_woocommerce() || ( is_search() && 'product' === get_query_var( 'post_type' ) ) ) ) {
-		$styles['woo-products'] = 'pages/woo-products.css';
+		// Archives do not need the single-product rules. Preserve the existing
+		// handle and a child theme's override of the original full stylesheet.
+		$full_path       = '/assets/css/pages/woo-products.css';
+		$catalog_path    = '/assets/css/pages/woo-catalog.css';
+		$child_overrides = is_child_theme() && is_file( get_stylesheet_directory() . $full_path );
+		$use_catalog     = ! ( function_exists( 'is_product' ) && is_product() ) && ! $child_overrides && is_file( get_theme_file_path( $catalog_path ) );
+		$use_catalog     = $use_catalog && (bool) apply_filters( 'alipour_use_catalog_stylesheet', true );
+		$styles['woo-products'] = $use_catalog ? 'pages/woo-catalog.css' : 'pages/woo-products.css';
 	}
 	if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) {
 		$styles['woo-flow'] = 'pages/woo-flow.css';

@@ -116,6 +116,40 @@ function alipour_woocommerce_gallery_carousel_options( $options ) {
 }
 add_filter( 'woocommerce_single_product_carousel_options', 'alipour_woocommerce_gallery_carousel_options' );
 
+/**
+ * Reveal the unmodified WooCommerce gallery early only when it contains one
+ * ordinary image. A multi-image gallery must still wait for FlexSlider to
+ * arrange its slides, and custom gallery templates/filters keep their timing.
+ */
+function alipour_reveal_single_gallery_image() {
+	if ( ! function_exists( 'is_product' ) || ! is_product() || ! function_exists( 'wp_print_inline_script_tag' ) || 20 !== has_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_images' ) ) {
+		return;
+	}
+	if (
+		locate_template( array( 'woocommerce/single-product/product-image.php', 'single-product/product-image.php' ) ) ||
+		false !== has_filter( 'woocommerce_template_path' ) ||
+		false !== has_filter( 'woocommerce_locate_template' ) ||
+		false !== has_filter( 'wc_get_template' ) ||
+		false !== has_filter( 'woocommerce_single_product_image_gallery_classes' ) ||
+		false !== has_filter( 'woocommerce_single_product_image_thumbnail_html' ) ||
+		! apply_filters( 'alipour_early_single_gallery_image', true )
+	) {
+		return;
+	}
+	$script = <<<'JS'
+(function () {
+  var gallery = document.querySelector('.alipour-woocommerce-content > div.product > .woocommerce-product-gallery--with-images');
+  if (!gallery || gallery.style.opacity !== '0') return;
+  var wrapper = gallery.querySelector('.woocommerce-product-gallery__wrapper');
+  if (!wrapper || wrapper.parentElement !== gallery || wrapper.children.length !== 1) return;
+  var slide = wrapper.firstElementChild;
+  if (slide.classList.contains('woocommerce-product-gallery__image') && !slide.classList.contains('woocommerce-product-gallery__image--placeholder') && slide.querySelector('img.wp-post-image') && !slide.querySelector('video, iframe, object')) gallery.style.opacity = '1';
+}());
+JS;
+	wp_print_inline_script_tag( $script, array( 'id' => 'alipour-early-gallery-js' ) );
+}
+add_action( 'woocommerce_before_single_product_summary', 'alipour_reveal_single_gallery_image', 21 );
+
 /** Keep stock states factual while retaining WooCommerce's normal loop hooks. */
 function alipour_woocommerce_loop_stock() {
 	global $product;

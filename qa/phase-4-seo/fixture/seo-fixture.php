@@ -412,6 +412,25 @@ add_action(
 	99
 );
 
+/**
+ * The fixture changes WooCommerce's shop page after its post type was initially
+ * registered. On a later request, once WooCommerce knows the new slug, repair a
+ * stale archive rewrite in this disposable DB. WordPress defers earlier flushes
+ * until wp_loaded; doing it here also lets status checks see the repaired rule.
+ */
+add_action(
+	'wp_loaded',
+	static function () {
+		$rules   = get_option( 'rewrite_rules' );
+		$product = get_post_type_object( 'product' );
+		if ( ! get_option( 'alipour_seo_qa_setup' ) || ! $product || 'seo-qa-shop' !== $product->has_archive || ( is_array( $rules ) && 'index.php?post_type=product' === ( $rules['seo-qa-shop/?$'] ?? '' ) ) ) {
+			return;
+		}
+		flush_rewrite_rules( false );
+	},
+	20
+);
+
 // A real approved review checks ratings without creating invented review data.
 add_action(
 	'init',

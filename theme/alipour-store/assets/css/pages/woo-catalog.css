@@ -1,0 +1,64 @@
+/* Generated from woo-products.css; run qa/phase-5-performance/build-catalog-css.cjs after editing it. */
+/* Product archives and single products: WooCommerce's templates and hooks stay intact. */
+.cat-mobile-tabs { display: flex; gap: var(--space-2); overflow-x: auto; padding-block: var(--space-2) var(--space-4); scrollbar-width: none; }
+.cat-mobile-tabs::-webkit-scrollbar { display: none; }
+.cat-mobile-tabs__item { flex: 0 0 auto; min-width: 72px; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2); color: var(--color-text-secondary); font-size: var(--fs-xs); text-align: center; }
+.cat-mobile-tabs__item.is-active { color: var(--color-primary); font-weight: var(--fw-bold); }
+@media (min-width: 768px) { .cat-mobile-tabs { display: none; } }
+
+/* Owner-configured WooCommerce widgets; the disclosure works without JavaScript. */
+.shop-filters { clear: both; margin-bottom: var(--space-4); }
+.shop-filters__toggle { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text-primary); cursor: pointer; font-size: var(--fs-sm); }
+.shop-filters__toggle::after { content: '+'; color: var(--color-primary); font-size: var(--fs-md); }
+.shop-filters details[open] > .shop-filters__toggle::after { content: '−'; }
+.shop-filters__reset { display: inline-block; margin-top: var(--space-3); color: var(--color-primary); font-size: var(--fs-sm); text-decoration: underline; }
+.shop-filters__widgets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-4); margin-top: var(--space-3); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+.shop-filter-widget { min-width: 0; }
+.shop-filter-widget__title { margin-bottom: var(--space-3); font-size: var(--fs-sm); }
+.shop-filter-widget li { margin-block: var(--space-2); font-size: var(--fs-sm); }
+.shop-filter-widget a { color: var(--color-primary); }
+.shop-filter-widget a:hover { text-decoration: underline; }
+.shop-filter-widget select { max-width: 100%; }
+/* WooCommerce's slider handles have no accessible names; keep its labelled native inputs instead. */
+.shop-filter-widget .price_slider,
+.shop-filter-widget .price_label { display: none !important; }
+.shop-filter-widget .price_slider_amount label.screen-reader-text { position: static !important; display: block; width: auto !important; height: auto !important; margin: var(--space-2) 0 var(--space-1) !important; clip: auto !important; clip-path: none !important; overflow: visible !important; font-size: var(--fs-xs); }
+.shop-filter-widget .price_slider_amount input[type="text"] { display: block !important; width: 100%; min-height: 40px; padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.shop-filter-widget .price_slider_amount button { margin-top: var(--space-3); }
+
+.woocommerce .alipour-woocommerce-content .woocommerce-breadcrumb { margin-bottom: var(--space-4); color: var(--color-text-secondary); overflow-wrap: anywhere; }
+.woocommerce .alipour-woocommerce-content .woocommerce-products-header__title { font-size: var(--fs-xl); margin-block: var(--space-2) var(--space-4); }
+.woocommerce .alipour-woocommerce-content .woocommerce-result-count,
+.woocommerce .alipour-woocommerce-content .woocommerce-ordering { margin-bottom: var(--space-4); }
+.woocommerce .alipour-woocommerce-content .woocommerce-ordering select { max-width: 100%; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+
+/* Default WooCommerce loop markup is retained for third-party callbacks. */
+.woocommerce .alipour-woocommerce-content ul.products { clear: both; display: grid; grid-template-columns: 1fr; gap: 0; margin: 0 0 var(--space-6); padding: 0; }
+.woocommerce .alipour-woocommerce-content ul.products::before,
+.woocommerce .alipour-woocommerce-content ul.products::after { display: none; }
+.woocommerce .alipour-woocommerce-content ul.products li.product { float: none; width: auto; min-width: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--color-border); background: var(--color-surface); }
+.woocommerce .alipour-woocommerce-content ul.products li.product a.woocommerce-LoopProduct-link { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: start; column-gap: var(--space-3); }
+.woocommerce .alipour-woocommerce-content ul.products li.product a img { grid-column: 1; grid-row: 1 / span 5; width: 100%; max-width: 160px; aspect-ratio: 1; object-fit: contain; margin: 0 auto; }
+.woocommerce .alipour-woocommerce-content ul.products li.product .woocommerce-loop-product__title,
+.woocommerce .alipour-woocommerce-content ul.products li.product .woocommerce-loop-category__title { grid-column: 2; padding: 0; color: var(--color-text-primary); font-size: var(--fs-sm); line-height: var(--lh-base); font-weight: var(--fw-bold); overflow-wrap: anywhere; }
+.woocommerce .alipour-woocommerce-content ul.products li.product .price,
+.woocommerce .alipour-woocommerce-content ul.products li.product .star-rating,
+.woocommerce .alipour-woocommerce-content ul.products li.product .alipour-loop-stock { grid-column: 2; }
+.woocommerce .alipour-woocommerce-content ul.products li.product .price { margin: var(--space-2) 0; color: var(--color-text-primary); font-weight: var(--fw-bold); font-size: var(--fs-sm); }
+.woocommerce .alipour-woocommerce-content ul.products li.product .price del { color: var(--color-text-subtle); font-weight: var(--fw-regular); }
+.woocommerce .alipour-woocommerce-content ul.products li.product .price ins { text-decoration: none; }
+.woocommerce .alipour-woocommerce-content ul.products li.product.outofstock .price { display: none; }
+.woocommerce .alipour-woocommerce-content ul.products li.product .alipour-loop-stock { color: var(--color-text-secondary); font-size: var(--fs-xs); }
+.woocommerce .alipour-woocommerce-content ul.products li.product.outofstock img { opacity: .55; }
+.woocommerce .alipour-woocommerce-content ul.products li.product .button { margin-top: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); color: var(--color-primary); background: var(--color-primary-soft); font-size: var(--fs-xs); }
+.woocommerce .alipour-woocommerce-content ul.products li.product .onsale { top: var(--space-2); right: auto; left: var(--space-2); min-height: 0; min-width: 0; margin: 0; padding: var(--space-1) var(--space-2); border-radius: var(--radius-md); background: var(--color-accent); color: #fff; font-size: var(--fs-xs); line-height: var(--lh-base); }
+.woocommerce .alipour-woocommerce-content .woocommerce-pagination { margin-block: var(--space-6); }
+
+@media (min-width: 640px) {
+  .woocommerce .alipour-woocommerce-content ul.products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .woocommerce .alipour-woocommerce-content ul.products li.product a.woocommerce-LoopProduct-link { display: block; }
+  .woocommerce .alipour-woocommerce-content ul.products li.product a img { margin: var(--space-2) auto var(--space-4); }
+}
+@media (min-width: 1024px) {
+  .woocommerce .alipour-woocommerce-content ul.products { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}

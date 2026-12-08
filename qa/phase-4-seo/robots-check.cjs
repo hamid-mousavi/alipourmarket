@@ -128,6 +128,10 @@ async function request(label, path, expected = {}) {
     social[key] = tags(html, 'meta').filter(tag => (attribute(tag, 'property') || '').toLowerCase() === key).map(tag => attribute(tag, 'content'));
     assert.ok(social[key].length <= 1, `${label}: duplicate ${key}`);
   }
+  if (expected.productCards) {
+    const count = tags(html, 'li').filter(tag => (attribute(tag, 'class') || '').split(/\s+/).includes('product')).length;
+    assert.ok(count >= expected.productCards, `${label}: expected at least ${expected.productCards} actual product cards, got ${count}; check the fixture rewrite rules`);
+  }
   if (expected.editorMetadata) {
     const title = html.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i);
     assert.equal(decode(title?.[1] || '').trim(), 'QA Editor SEO Title', `${label}: editor SEO title`);
@@ -222,8 +226,8 @@ async function checkSitemaps(woocommerce) {
 
   await request('blog archive page 2', '/category/seo-qa-posts/page/2/', { canonical: '/category/seo-qa-posts/page/2/' });
   await request('multipage content page 2', '/seo-qa-multipage/2/', { canonicalCheck: urls => assert.ok(urls[0]?.includes('/2/'), 'multipage canonical lost page number') });
-  await request('shop', '/seo-qa-shop/', { canonical: '/seo-qa-shop/', breadcrumbs: 1 });
-  await request('shop page 2', '/seo-qa-shop/page/2/', { canonical: '/seo-qa-shop/page/2/', breadcrumbs: 1 });
+  await request('shop', '/seo-qa-shop/', { canonical: '/seo-qa-shop/', breadcrumbs: 1, productCards: 24 });
+  await request('shop page 2', '/seo-qa-shop/page/2/', { canonical: '/seo-qa-shop/page/2/', breadcrumbs: 1, productCards: 1 });
   await request('category', '/product-category/seo-qa-category/', { canonical: '/product-category/seo-qa-category/', breadcrumbs: 1 });
   await request('category page 2', '/product-category/seo-qa-category/page/2/', { canonical: '/product-category/seo-qa-category/page/2/', breadcrumbs: 1 });
   await request('brand', '/brand/seo-qa-brand/', { canonical: '/brand/seo-qa-brand/', breadcrumbs: 1 });

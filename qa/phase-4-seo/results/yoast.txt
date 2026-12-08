@@ -1,0 +1,67 @@
+PRECHECK {"fixture":true,"wordpress":"7.1.5","php":"8.2.36","woo":"11.3.1","yoast":"28.7","rank":null,"plugins":["woocommerce/woocommerce.php","wordpress-seo/wp-seo.php"]}
+PASS home | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/
+PASS general page | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-general/
+PASS search | robots=noindex, follow | canonical=none
+PASS private site | robots=noindex, nofollow | canonical=none
+WARN shop URL appears in both page and product sitemaps; inspect the real site and plugin settings
+PASS sitemap includes public content and excludes configured private Woo pages
+PASS earlier sitemap exclusions are preserved
+PASS blog archive page 2 | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/category/seo-qa-posts/page/2/
+PASS multipage content page 2 | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-multipage/2/
+PASS shop | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-shop/
+PASS shop page 2 | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-shop/page/2/
+PASS category | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/product-category/seo-qa-category/
+PASS category page 2 | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/product-category/seo-qa-category/page/2/
+PASS brand | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/brand/seo-qa-brand/
+PASS brand page 2 | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/brand/seo-qa-brand/page/2/
+PASS brand sort | robots=noindex, follow | canonical=none
+PASS tracking parameter | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-shop/
+PASS non-shop order parameter | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-general/
+PASS shop sort | robots=noindex, follow | canonical=none
+PASS shop minimum price | robots=noindex, follow | canonical=none
+PASS shop maximum price | robots=noindex, follow | canonical=none
+PASS shop rating | robots=noindex, follow | canonical=none
+PASS stock filter | robots=noindex, follow | canonical=none
+PASS attribute filter | robots=noindex, follow | canonical=none
+PASS filter relation | robots=noindex, follow | canonical=none
+PASS filtered page 2 | robots=noindex, follow | canonical=none
+PASS nofollow preserved on noindex | robots=noindex, nofollow | canonical=none
+PASS product search | robots=noindex, follow | canonical=none
+PASS cart | robots=noindex, follow | canonical=none
+PASS account | robots=noindex, follow | canonical=none
+PASS account orders endpoint | robots=noindex, follow | canonical=none
+PASS account password endpoint | robots=noindex, follow | canonical=none
+PASS checkout order-pay endpoint | robots=noindex, follow | canonical=none
+PASS checkout received endpoint | robots=noindex, follow | canonical=none
+PASS private site shop | robots=noindex, nofollow | canonical=none
+PASS private site product | robots=noindex, nofollow | canonical=none
+PASS simple product | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/product/seo-qa-product-01/
+OBSERVE plugin offer defaults (fixture has no sale end or condition): {"priceValidUntil":"2027-12-31","itemCondition":null,"priceSpecification":[{"@type":"UnitPriceSpecification","price":"1001.00","priceCurrency":"IRR","validThrough":"2027-12-31"}]}
+PASS fixture product image is served
+PASS unrelated product order parameter | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/product/seo-qa-product-01/
+PASS out-of-stock product | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/product/seo-qa-product-02/
+PASS variable product | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/product/seo-qa-variable-product/
+PASS selected variation | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/product/seo-qa-variable-product/
+PASS invalid variation | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/product/seo-qa-variable-product/
+PASS product with approved review | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/product/seo-qa-product-03/
+PASS unpriced product | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/product/seo-qa-unpriced-product/
+PASS checkout with populated cart | robots=noindex, follow | canonical=none
+PASS WooCommerce email Order schema
+PASS editor-selected noindex | robots=noindex, follow | canonical=none
+PASS editor canonical override | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-canonical-target/
+PASS editor SEO and social metadata | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-editor-meta/
+PASS editor shop canonical override | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-canonical-target/
+PASS editor shop page 2 canonical override | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-canonical-target/
+PASS noindex shop with editor canonical override | robots=noindex, follow | canonical=none
+PASS earlier Yoast canonical filter respected | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-external-override/
+PASS earlier Yoast canonical suppression respected | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=none
+PASS plugin unknown first-page parameter | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-shop/
+WARN plugin unknown first-page parameter: SEO plugin removed the synthetic custom_language query; verify real meaningful parameters on the site
+PASS plugin unknown archive parameter | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-shop/page/2/
+WARN plugin unknown archive parameter: SEO plugin removed the synthetic custom_language query; verify real meaningful parameters on the site
+PASS Yoast schema disabled shop | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-shop/
+PASS Yoast schema disabled product | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/product/seo-qa-product-01/
+PASS Yoast breadcrumb disabled | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-shop/
+PASS Yoast and Woo breadcrumb schema types disabled | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/product/seo-qa-product-01/
+PASS Website overlap fixture | robots=index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1 | canonical=http://127.0.0.1:9400/seo-qa-shop/
+ALL CHECKS PASSED: yoast

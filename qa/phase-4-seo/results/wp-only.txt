@@ -1,0 +1,7 @@
+PRECHECK {"fixture":true,"wordpress":"7.1.5","php":"8.2.36","woo":null,"yoast":null,"rank":null,"plugins":[]}
+PASS home | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/
+PASS general page | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/seo-qa-general/
+PASS search | robots=noindex, follow, max-image-preview:large | canonical=none
+PASS private site | robots=noindex, nofollow | canonical=http://127.0.0.1:9400/seo-qa-general/
+PASS WordPress sitemap without WooCommerce
+PASS WordPress-only, no WooCommerce or SEO plugin

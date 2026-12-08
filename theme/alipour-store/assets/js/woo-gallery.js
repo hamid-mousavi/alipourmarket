@@ -16,13 +16,38 @@
   };
   const update = () => {
     const slides = gallery.querySelectorAll('.woocommerce-product-gallery__wrapper > .woocommerce-product-gallery__image');
-    gallery.querySelectorAll('.flex-control-thumbs img').forEach((image, index) => {
+    const thumbs = gallery.querySelectorAll('.flex-control-thumbs img');
+    let dots = gallery.querySelector('.alipour-gallery-dots');
+    if (thumbs.length && !dots) {
+      dots = document.createElement('div');
+      dots.className = 'alipour-gallery-dots';
+      dots.setAttribute('role', 'group');
+      dots.setAttribute('aria-label', window.alipourGallery?.galleryLabel || label);
+      thumbs[0].closest('.flex-control-thumbs').before(dots);
+    }
+    if (dots && dots.children.length !== thumbs.length) {
+      dots.replaceChildren();
+      thumbs.forEach((image) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'alipour-gallery-dots__button';
+        button.addEventListener('click', () => image.click());
+        dots.appendChild(button);
+      });
+    }
+    thumbs.forEach((image, index) => {
       const active = image.classList.contains('flex-active');
       const description = slides[index]?.querySelector('img')?.alt || image.alt;
       image.setAttribute('role', 'button');
       image.setAttribute('tabindex', '0');
       image.setAttribute('aria-pressed', String(active));
-      image.setAttribute('aria-label', `${label} ${index + 1}${description ? `: ${description}` : ''}`.trim());
+      const imageLabel = `${label} ${index + 1}${description ? `: ${description}` : ''}`.trim();
+      image.setAttribute('aria-label', imageLabel);
+      const dot = dots?.children[index];
+      if (dot) {
+        dot.setAttribute('aria-label', imageLabel);
+        dot.setAttribute('aria-pressed', String(active));
+      }
       if (active && activeImage !== image) {
         activeImage = image;
         revealActive();

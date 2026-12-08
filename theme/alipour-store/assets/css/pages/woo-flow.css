@@ -95,3 +95,38 @@
   .woocommerce-account .alipour-content .woocommerce-MyAccount-navigation ul { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
   .woocommerce-account .alipour-content .woocommerce-MyAccount-navigation a { border: 0; border-radius: 0; border-bottom: 1px solid var(--color-border-subtle); }
 }
+
+/* Align the mobile line total under the quantity controls, not to the screen edge. */
+@media (max-width: 767px) {
+  .woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items .wc-block-cart-items__row .wc-block-cart-item__total { text-align: center; }
+}
+
+/* Account content and the actual WooCommerce endpoint navigation remain available. */
+.woocommerce-account .alipour-content .woocommerce-MyAccount-content { overflow-wrap: anywhere; }
+.woocommerce-account .alipour-content .woocommerce-MyAccount-content a { color: var(--color-primary); }
+.alipour-account-profile { display: flex; align-items: center; gap: var(--space-3); margin-block: var(--space-5); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.alipour-account-profile__avatar { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-primary); }
+.alipour-account-orders { margin-block: var(--space-6); padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.alipour-account-orders__header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.alipour-account-orders__header h2 { font-size: var(--fs-md); }
+.alipour-account-orders__list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
+@media (min-width: 1024px) {
+  .woocommerce-account .alipour-content .woocommerce:has(> .woocommerce-MyAccount-navigation)::before,
+  .woocommerce-account .alipour-content .woocommerce:has(> .woocommerce-MyAccount-navigation)::after { display: none; }
+  .woocommerce-account .alipour-content .woocommerce-MyAccount-navigation { grid-column: 1; grid-row: 1; }
+  .woocommerce-account .alipour-content .woocommerce-MyAccount-content { grid-column: 2; grid-row: 1; }
+}
+
+/* The native block coupon stays in its WooCommerce summary; style its real form. */
+.woocommerce-cart .alipour-content .wp-block-woocommerce-cart-order-summary-coupon-form-block { padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-subtle); }
+.woocommerce-cart .alipour-content .wc-block-components-totals-coupon__form { display: flex; align-items: stretch; gap: var(--space-2); }
+.woocommerce-cart .alipour-content .wc-block-components-totals-coupon__input { flex: 1 1 auto; min-width: 0; }
+.woocommerce-cart .alipour-content .wc-block-components-totals-coupon__button { flex: 0 0 auto; border: 1px solid var(--color-primary); border-radius: var(--radius-md); color: var(--color-primary); background: var(--color-surface); }
+.woocommerce-cart .alipour-content .woocommerce-cart-form .coupon { display: flex; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-subtle); }
+.woocommerce-cart .alipour-content .woocommerce-cart-form .coupon .input-text { flex: 1; width: auto; min-width: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+@media (max-width: 767px) {
+  .woocommerce-cart .alipour-content .wc-block-cart-item__total-price-and-sale-badge-wrapper { align-items: center; }
+}
+@media (max-width: 767px) {
+  .woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items .wc-block-cart-items__row .wc-block-cart-item__total { width: max-content; min-width: 108px; max-width: 100%; justify-self: start; }
+}

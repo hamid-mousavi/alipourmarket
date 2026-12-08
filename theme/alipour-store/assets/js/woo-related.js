@@ -27,8 +27,8 @@
       controls.appendChild(button);
       return button;
     };
-    const previous = createButton(labels.previous, -1, '›');
-    const next = createButton(labels.next, 1, '‹');
+    const previous = createButton(labels.previous, -1, '‹');
+    const next = createButton(labels.next, 1, '›');
     heading.insertAdjacentElement('afterend', controls);
     const update = () => {
       const cards = Array.from(track.querySelectorAll(':scope > li.product'));

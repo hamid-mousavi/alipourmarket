@@ -1,0 +1,11 @@
+WooCommerce 11.3.1; local WordPress Playground; simulated RTL.
+PASS Product at 320/390/768/1366: native length select, price/stock/quantity/reset, real and extension tabs, review form, RTL and no document overflow.
+PASS Existing colour enhancement and reset still mirror WooCommerce; grouped product quantity fits and adds the real item.
+PASS Native select remains labelled without JavaScript and returns to a native arrow in forced-colors mode; variable purchase without JS is not claimed.
+PASS Native Tab focus clears the mobile header and bottom nav at 320/390/768, with and without JavaScript and with reduced motion.
+PASS Mini-cart icon keeps the real cart link, keyboard disclosure, refreshed contents and Escape/focus behavior.
+PASS Block cart/checkout at 320/390/1366: quantity, invalid/valid/remove coupon, real summary placement, country selection and visible validation/focus.
+PASS Classic cart/checkout at 320/390/1366: quantity, invalid/valid coupon, Select2 search/country change and WooCommerce validation/focus.
+PASS Archive sort, labelled price fields, real price filtering and Select2 category selection are themed and usable at 320/1366.
+PASS Guest login/lost-password and authenticated account/address controls render in the disposable fixture.
+PASS Separate block and classic test orders reach order-received with the synthetic flat rate and offline cash-on-delivery gateway. No real payment.

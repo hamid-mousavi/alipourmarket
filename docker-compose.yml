@@ -20,7 +20,7 @@ services:
       - .wordpress-local.env
     volumes:
       - ./wordpress:/var/www/html
-      - ./theme/mobile-store:/var/www/html/wp-content/themes/mobile-store
+      - ./theme/alipour-store:/var/www/html/wp-content/themes/alipour-store
     networks:
       - default
 

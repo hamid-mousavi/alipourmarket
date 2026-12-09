@@ -1,0 +1,57 @@
+PRECHECK {"fixture":true,"wordpress":"7.1.5","php":"8.2.36","woo":"11.3.1","yoast":null,"rank":null,"plugins":["woocommerce/woocommerce.php"]}
+PASS home | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/
+PASS general page | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/seo-qa-general/
+PASS search | robots=noindex, follow, max-image-preview:large | canonical=none
+PASS private site | robots=noindex, nofollow | canonical=http://127.0.0.1:9400/seo-qa-general/
+PASS sitemap includes public content and excludes configured private Woo pages
+PASS earlier sitemap exclusions are preserved
+PASS private page removed from core sitemap allowlist without widening query
+PASS blog archive page 2 | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/category/seo-qa-posts/page/2/
+PASS multipage content page 2 | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/seo-qa-multipage/2/
+PASS shop | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/seo-qa-shop/
+PASS shop page 2 | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/seo-qa-shop/page/2/
+PASS category | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/product-category/seo-qa-category/
+PASS category page 2 | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/product-category/seo-qa-category/page/2/
+PASS brand | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/brand/seo-qa-brand/
+PASS brand page 2 | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/brand/seo-qa-brand/page/2/
+PASS brand sort | robots=max-image-preview:large, noindex | canonical=http://127.0.0.1:9400/brand/seo-qa-brand/?orderby=price
+PASS tracking parameter | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/seo-qa-shop/
+PASS non-shop order parameter | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/seo-qa-general/
+PASS shop sort | robots=max-image-preview:large, noindex | canonical=http://127.0.0.1:9400/seo-qa-shop/?orderby=price
+PASS shop minimum price | robots=max-image-preview:large, noindex | canonical=http://127.0.0.1:9400/seo-qa-shop/?min_price=0
+PASS shop maximum price | robots=max-image-preview:large, noindex | canonical=http://127.0.0.1:9400/seo-qa-shop/?max_price=5000
+PASS shop rating | robots=max-image-preview:large, noindex | canonical=http://127.0.0.1:9400/seo-qa-shop/?rating_filter=4
+PASS stock filter | robots=max-image-preview:large, noindex | canonical=http://127.0.0.1:9400/seo-qa-shop/?filter_stock_status=instock
+PASS attribute filter | robots=max-image-preview:large, noindex | canonical=http://127.0.0.1:9400/product-category/seo-qa-category/?filter_color=blue
+PASS filter relation | robots=max-image-preview:large, noindex | canonical=http://127.0.0.1:9400/seo-qa-shop/?query_type_color=or
+PASS filtered page 2 | robots=max-image-preview:large, noindex | canonical=http://127.0.0.1:9400/seo-qa-shop/page/2/?orderby=price
+PASS nofollow preserved on noindex | robots=max-image-preview:large, nofollow, noindex | canonical=http://127.0.0.1:9400/seo-qa-shop/?orderby=price&qa_nofollow=1
+PASS product search | robots=noindex, follow, max-image-preview:large | canonical=none
+PASS cart | robots=max-image-preview:large, noindex, follow | canonical=http://127.0.0.1:9400/seo-qa-cart/
+PASS account | robots=max-image-preview:large, noindex, follow | canonical=http://127.0.0.1:9400/seo-qa-myaccount/
+PASS account orders endpoint | robots=max-image-preview:large, noindex, follow | canonical=http://127.0.0.1:9400/seo-qa-myaccount/
+PASS account password endpoint | robots=max-image-preview:large, noindex, follow | canonical=http://127.0.0.1:9400/seo-qa-myaccount/
+PASS checkout order-pay endpoint | robots=max-image-preview:large, noindex, follow | canonical=http://127.0.0.1:9400/seo-qa-checkout/
+PASS checkout received endpoint | robots=max-image-preview:large, noindex, follow | canonical=http://127.0.0.1:9400/seo-qa-checkout/
+PASS private site shop | robots=noindex, nofollow | canonical=http://127.0.0.1:9400/seo-qa-shop/?qa_private=1
+PASS private site product | robots=noindex, nofollow | canonical=http://127.0.0.1:9400/product/seo-qa-product-01/
+PASS simple product | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/product/seo-qa-product-01/
+OBSERVE plugin offer defaults (fixture has no sale end or condition): {"priceValidUntil":"2027-12-31","itemCondition":null,"priceSpecification":[{"@type":"UnitPriceSpecification","price":"1001.00","priceCurrency":"IRR","validThrough":"2027-12-31"}]}
+PASS fixture product image is served
+PASS unrelated product order parameter | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/product/seo-qa-product-01/
+PASS out-of-stock product | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/product/seo-qa-product-02/
+PASS variable product | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/product/seo-qa-variable-product/
+PASS selected variation | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/product/seo-qa-variable-product/
+PASS invalid variation | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/product/seo-qa-variable-product/
+PASS product with approved review | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/product/seo-qa-product-03/
+PASS unpriced product | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/product/seo-qa-unpriced-product/
+PASS transient cart action excluded from canonical
+PASS checkout with populated cart | robots=max-image-preview:large, noindex, follow | canonical=http://127.0.0.1:9400/seo-qa-checkout/
+PASS WooCommerce email Order schema
+PASS Woo breadcrumb schema type disabled | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/product/seo-qa-product-01/
+PASS custom core canonical preserved | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/seo-qa-canonical-target/
+PASS unknown first-page parameter preserved | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/seo-qa-shop/?custom_language=fa
+PASS unknown archive parameter preserved | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/seo-qa-shop/page/2/?custom_language=fa
+PASS plain permalink page 2 | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/?post_type=product&qa_plain=1&custom_language=fa&paged=2
+PASS Website overlap fixture | robots=max-image-preview:large | canonical=http://127.0.0.1:9400/seo-qa-shop/?qa_force_wc_website=1
+ALL CHECKS PASSED: baseline

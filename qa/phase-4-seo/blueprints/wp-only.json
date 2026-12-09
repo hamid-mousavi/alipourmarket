@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; require_once ABSPATH . 'wp-admin/includes/plugin.php'; deactivate_plugins(array('woocommerce/woocommerce.php', 'wordpress-seo/wp-seo.php', 'seo-by-rank-math/rank-math.php'));"
+    },
+    { "step": "activateTheme", "themeFolderName": "alipour-store" }
+  ]
+}

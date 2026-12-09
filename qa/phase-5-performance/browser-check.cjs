@@ -12,11 +12,17 @@ const target = new URL(process.env.QA_ORIGIN || 'http://127.0.0.1:9400');
 assert(target.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(target.hostname) && !target.username && !target.password && target.pathname === '/' && !target.search && !target.hash, 'Only a loopback fixture is allowed');
 assert(process.env.CHROME_PATH, 'Set CHROME_PATH');
 const origin = target.origin;
+// Optional private-server token; host-only cookies are not port-scoped, so
+// the fixture still requires an isolated machine and network.
+const token = process.env.QA_LOOPBACK_TOKEN;
+assert(!token || /^[a-f0-9]{64}$/.test(token), 'QA_LOOPBACK_TOKEN must be 64 lowercase hex characters.');
+const localHeaders = token ? { 'x-alipour-local-qa-token': token } : {};
 const checks = [];
 let browser;
 function pass(message) { checks.push(`PASS ${message}`); console.log(`PASS ${message}`); }
 function warn(message) { checks.push(`WARN ${message}`); console.warn(`WARN ${message}`); }
 async function open(context, url, options = {}) {
+  if (token) await context.addCookies([{ name: 'alipour_local_qa_token', value: token, url: origin, httpOnly: true, sameSite: 'Strict' }]);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -38,7 +44,7 @@ async function galleryState(page) {
 }
 
 (async () => {
-  const markerResponse = await fetch(`${origin}/?qa_performance_status=1`, { headers: { Connection: 'close' }, signal: AbortSignal.timeout(30000) });
+  const markerResponse = await fetch(`${origin}/?qa_performance_status=1`, { headers: { Connection: 'close', ...localHeaders }, redirect: 'manual', signal: AbortSignal.timeout(30000) });
   assert.equal(markerResponse.status, 200);
   const marker = await markerResponse.json();
   assert(marker.fixture && marker.wordpress === '7.1.5' && marker.php === '8.2.36' && marker.woo === '11.3.1' && marker.products === 32 && marker.related === 8, 'Wrong fixture or versions');
@@ -218,14 +224,16 @@ async function galleryState(page) {
     await page.locator('ul.products li.product img').first().waitFor({ state: 'visible' });
     await page.screenshot({ path: full, animations: 'disabled' });
     assert(intercepted, 'full CSS response must be substituted');
-    const diff = spawnSync('compare', ['-metric', 'AE', short, full, 'null:'], { encoding: 'utf8' });
+    // Ignore sub-1% colour rounding in antialiased borders, but still limit
+    // meaningfully changed pixels to 0.01% of the viewport.
+    const diff = spawnSync('compare', ['-metric', 'AE', '-fuzz', '1%', short, full, 'null:'], { encoding: 'utf8' });
     assert([0, 1].includes(diff.status), `ImageMagick failed: ${diff.stderr}`);
     const changedPixels = Number(diff.stderr.trim());
     assert(Number.isFinite(changedPixels) && changedPixels <= width * 900 * 0.0001, `Archive screenshot differs at ${width}px: ${diff.stderr}`);
     pixelDiffs.push(`${width}px: ${changedPixels}/${width * 900}`);
     await checkedClose(context, errors);
   }
-  pass(`Archive viewport comparison, catalog versus original full CSS (changed pixels ${pixelDiffs.join(', ')}; each <=0.01%). This is not prototype acceptance.`);
+  pass(`Archive viewport comparison, catalog versus original full CSS (changed pixels ${pixelDiffs.join(', ')} with 1% colour fuzz; each <=0.01%). This is not prototype acceptance.`);
 
   {
     const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, reducedMotion: 'reduce' });
@@ -291,9 +299,9 @@ async function galleryState(page) {
     pass('Without JavaScript: hero, standard product search, single-image gallery and normal add-to-cart/cart fallback work.');
   }
 
-  // Unlike the manual-scroll test above, keyboard focus can leave a control
-  // within the viewport but behind the fixed bottom nav. Report this existing
-  // accessibility issue rather than treating a centered click as a fix.
+  // Exercise native Tab scrolling, not the manually centered click above.
+  // Smooth scrolling may still be in progress when focus first moves, so wait
+  // briefly for it to settle before checking the entire button and hit target.
   {
     const obscured = [];
     for (const javaScriptEnabled of [true, false]) {
@@ -304,13 +312,22 @@ async function galleryState(page) {
         await page.keyboard.press('Tab');
         if (await page.evaluate(() => document.activeElement.matches('form.cart .single_add_to_cart_button'))) {
           focused = true;
-          const blocked = await page.evaluate(() => {
+          const focusClear = () => {
             const button = document.activeElement;
+            if (!button.matches('form.cart .single_add_to_cart_button')) return false;
             const box = button.getBoundingClientRect();
+            const header = document.querySelector('.site-header').getBoundingClientRect();
+            const nav = document.querySelector('.bottom-nav').getBoundingClientRect();
             const hit = document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2);
-            return hit !== button && !button.contains(hit);
-          });
-          if (blocked) obscured.push(javaScriptEnabled ? 'JS on' : 'JS off');
+            return box.top >= header.bottom && box.bottom <= nav.top && (hit === button || button.contains(hit));
+          };
+          // RAF polling is unavailable without JS. Allow native smooth scrolling
+          // to finish, then sample; no scroll is performed by the test.
+          if (!javaScriptEnabled) await page.waitForTimeout(1200);
+          const visible = javaScriptEnabled
+            ? await page.waitForFunction(focusClear, null, { timeout: 3000 }).then(() => true, () => false)
+            : await page.evaluate(focusClear);
+          if (!visible) obscured.push(javaScriptEnabled ? 'JS on' : 'JS off');
           break;
         }
       }

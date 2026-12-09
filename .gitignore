@@ -1,3 +1,4 @@
 /.wordpress-local.env
 /.db-local.env
+/docker-compose.local.yml
 /wordpress/

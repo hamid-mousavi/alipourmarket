@@ -78,7 +78,7 @@ if ( $menu_items ) {
 			<div class="mini-cart-wrap">
 				<a class="site-header__action-link" href="<?php echo esc_url( $cart_url ); ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11h11l2-8H6.5"/></svg><span><?php esc_html_e( 'سبد خرید', 'alipour-store' ); ?></span></a>
 				<?php if ( class_exists( 'WC_AJAX' ) ) : ?>
-				<button type="button" class="mini-cart-toggle" aria-expanded="false" aria-controls="mini-cart" data-cart-url="<?php echo esc_url( WC_AJAX::get_endpoint( 'get_refreshed_fragments' ) ); ?>" aria-label="<?php esc_attr_e( 'نمایش محتویات سبد خرید', 'alipour-store' ); ?>">▾</button>
+				<button type="button" class="mini-cart-toggle" aria-expanded="false" aria-controls="mini-cart" data-cart-url="<?php echo esc_url( WC_AJAX::get_endpoint( 'get_refreshed_fragments' ) ); ?>" aria-label="<?php esc_attr_e( 'نمایش محتویات سبد خرید', 'alipour-store' ); ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>
 				<div id="mini-cart" class="mini-cart" hidden><div class="widget_shopping_cart_content" aria-live="polite"></div><a href="<?php echo esc_url( $cart_url ); ?>"><?php esc_html_e( 'مشاهده سبد خرید', 'alipour-store' ); ?></a></div>
 				<?php endif; ?>
 			</div><span class="site-header__divider" aria-hidden="true"></span>

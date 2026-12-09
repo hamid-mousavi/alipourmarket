@@ -1,0 +1,115 @@
+name: Deploy WordPress theme via FTP
+
+on:
+  push:
+    branches:
+      - arena/c5a33047-alipourmarket
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Prevent two uploads from changing the same theme directory at once.
+concurrency:
+  group: ftp-deploy-alipour-store
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # A marked head commit lets a push update GitHub without touching the FTP host.
+    # Manual runs still require the branch and repository opt-in below.
+    if: >-
+      github.ref == 'refs/heads/arena/c5a33047-alipourmarket' &&
+      vars.ALIPOUR_FTP_DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && github.event.head_commit.message != '' &&
+        !contains(github.event.head_commit.message, '[skip-theme-deploy]')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validate FTP settings
+        shell: bash
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}
+          FTP_PORT: ${{ vars.FTP_PORT || '21' }}
+          FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftp' }}
+          FTP_SECURITY: ${{ vars.FTP_SECURITY || 'strict' }}
+          FTP_DRY_RUN: ${{ vars.FTP_DRY_RUN || 'false' }}
+          FTP_ALLOW_ROOT: ${{ vars.FTP_ALLOW_ROOT || 'false' }}
+        run: |
+          set -euo pipefail
+          for name in FTP_SERVER FTP_USERNAME FTP_PASSWORD FTP_SERVER_DIR; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Missing $name. Configure the repository's Actions secrets and variables; see DEPLOYMENT.md."
+              exit 1
+            fi
+          done
+          if [[ "$FTP_SERVER" == *://* || "$FTP_SERVER" == */* || "$FTP_SERVER" == *[[:space:]]* ]]; then
+            echo '::error::FTP_SERVER must be a hostname or IP address, without a protocol, path or spaces.'
+            exit 1
+          fi
+          if [[ "$FTP_SERVER_DIR" != */ || "$FTP_SERVER_DIR" == *$'\n'* || "$FTP_SERVER_DIR" == *$'\r'* ]]; then
+            echo '::error::FTP_SERVER_DIR must be a single directory path ending in /.'
+            exit 1
+          fi
+          case "$FTP_ALLOW_ROOT" in true|false) ;; *) echo '::error::FTP_ALLOW_ROOT must be true or false.'; exit 1 ;; esac
+          root_only=true
+          IFS='/' read -r -a segments <<< "$FTP_SERVER_DIR"
+          for segment in "${segments[@]}"; do
+            case "$segment" in
+              ''|.) ;;
+              ..) echo '::error::FTP_SERVER_DIR must not contain parent-directory (..) segments.'; exit 1 ;;
+              *) root_only=false ;;
+            esac
+          done
+          if [[ "$root_only" == 'true' && "$FTP_ALLOW_ROOT" != 'true' ]]; then
+            echo '::error::Refusing an FTP root directory. Set FTP_ALLOW_ROOT=true only if the FTP account root is restricted to the theme directory.'
+            exit 1
+          fi
+          if [[ ! "$FTP_PORT" =~ ^[0-9]{1,5}$ ]] || (( 10#$FTP_PORT < 1 || 10#$FTP_PORT > 65535 )); then
+            echo '::error::FTP_PORT must be a port number from 1 to 65535.'
+            exit 1
+          fi
+          case "$FTP_PROTOCOL" in ftp|ftps|ftps-legacy) ;; *) echo '::error::FTP_PROTOCOL must be ftp, ftps or ftps-legacy.'; exit 1 ;; esac
+          case "$FTP_SECURITY" in strict|loose) ;; *) echo '::error::FTP_SECURITY must be strict or loose.'; exit 1 ;; esac
+          case "$FTP_DRY_RUN" in true|false) ;; *) echo '::error::FTP_DRY_RUN must be true or false.'; exit 1 ;; esac
+          if [[ "$FTP_DRY_RUN" == 'true' ]]; then
+            echo '::notice::FTP_DRY_RUN=true: this run will not upload, replace or delete files.'
+          fi
+          if [[ "$FTP_PROTOCOL" == 'ftp' ]]; then
+            echo '::warning::Plain FTP sends credentials and files without encryption. Use FTPS if the host supports it.'
+          elif [[ "$FTP_SECURITY" == 'loose' ]]; then
+            echo '::warning::FTPS certificate verification is disabled; use strict with a valid certificate.'
+          fi
+
+      - name: Check out the selected commit
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Upload theme via FTP or FTPS
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ vars.FTP_PORT || '21' }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftp' }}
+          security: ${{ vars.FTP_SECURITY || 'strict' }}
+          local-dir: ./theme/alipour-store/
+          server-dir: ${{ vars.FTP_SERVER_DIR }}
+          dry-run: ${{ vars.FTP_DRY_RUN || 'false' }}
+          dangerous-clean-slate: 'false'
+          timeout: 60000
+          log-level: minimal
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/.env
+            **/.env.*
+            **/*.log
+            **/.DS_Store

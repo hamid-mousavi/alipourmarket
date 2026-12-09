@@ -1,5 +1,6 @@
 /* Generated from woo-products.css; run qa/phase-5-performance/build-catalog-css.cjs after editing it. */
 /* Product archives and single products: WooCommerce's templates and hooks stay intact. */
+.woocommerce .alipour-woocommerce-content { --alipour-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b5563' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
 .cat-mobile-tabs { display: flex; gap: var(--space-2); overflow-x: auto; padding-block: var(--space-2) var(--space-4); scrollbar-width: none; }
 .cat-mobile-tabs::-webkit-scrollbar { display: none; }
 .cat-mobile-tabs__item { flex: 0 0 auto; min-width: 72px; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2); color: var(--color-text-secondary); font-size: var(--fs-xs); text-align: center; }
@@ -18,19 +19,36 @@
 .shop-filter-widget li { margin-block: var(--space-2); font-size: var(--fs-sm); }
 .shop-filter-widget a { color: var(--color-primary); }
 .shop-filter-widget a:hover { text-decoration: underline; }
-.shop-filter-widget select { max-width: 100%; }
+.shop-filter-widget select:not(.select2-hidden-accessible) { max-width: 100%; min-height: 42px; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-primary); }
 /* WooCommerce's slider handles have no accessible names; keep its labelled native inputs instead. */
 .shop-filter-widget .price_slider,
 .shop-filter-widget .price_label { display: none !important; }
 .shop-filter-widget .price_slider_amount label.screen-reader-text { position: static !important; display: block; width: auto !important; height: auto !important; margin: var(--space-2) 0 var(--space-1) !important; clip: auto !important; clip-path: none !important; overflow: visible !important; font-size: var(--fs-xs); }
-.shop-filter-widget .price_slider_amount input[type="text"] { display: block !important; width: 100%; min-height: 40px; padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.shop-filter-widget .price_slider_amount input[type="text"] { display: block !important; width: 100%; min-height: 42px; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); }
 .shop-filter-widget .price_slider_amount button { margin-top: var(--space-3); }
+.shop-filter-widget :is(select, .price_slider_amount input[type="text"]):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
 .woocommerce .alipour-woocommerce-content .woocommerce-breadcrumb { margin-bottom: var(--space-4); color: var(--color-text-secondary); overflow-wrap: anywhere; }
 .woocommerce .alipour-woocommerce-content .woocommerce-products-header__title { font-size: var(--fs-xl); margin-block: var(--space-2) var(--space-4); }
 .woocommerce .alipour-woocommerce-content .woocommerce-result-count,
 .woocommerce .alipour-woocommerce-content .woocommerce-ordering { margin-bottom: var(--space-4); }
-.woocommerce .alipour-woocommerce-content .woocommerce-ordering select { max-width: 100%; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.woocommerce .alipour-woocommerce-content .woocommerce-ordering select { max-width: 100%; min-height: 42px; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-primary); }
+.woocommerce .alipour-woocommerce-content .woocommerce-ordering select:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+/* Keep the native select interaction; place its visible chevron away from RTL text. */
+.woocommerce .alipour-woocommerce-content :is(.shop-filter-widget, .woocommerce-ordering) select:not([multiple], .select2-hidden-accessible) { appearance: none; padding-inline-end: 2.5rem; background-image: var(--alipour-select-arrow); background-repeat: no-repeat; background-position: left 12px center; background-size: 16px; }
+html[dir="ltr"] .woocommerce .alipour-woocommerce-content :is(.shop-filter-widget, .woocommerce-ordering) select:not([multiple], .select2-hidden-accessible) { background-position: right 12px center; }
+@media (forced-colors: active) {
+  .woocommerce .alipour-woocommerce-content :is(.shop-filter-widget, .woocommerce-ordering) select:not([multiple], .select2-hidden-accessible) { appearance: auto; background-image: none; }
+}
+/* Category widgets may enhance the original select with Select2. */
+.woocommerce .alipour-woocommerce-content .shop-filter-widget .select2-container--default .select2-selection--single { display: flex; align-items: center; min-height: 42px; height: auto; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); }
+.woocommerce .alipour-woocommerce-content .shop-filter-widget .select2-container--default .select2-selection__rendered { width: 100%; padding: var(--space-2); padding-inline-start: var(--space-3); padding-inline-end: 2.25rem; color: var(--color-text-primary); line-height: var(--lh-base); }
+.woocommerce .alipour-woocommerce-content .shop-filter-widget .select2-container--default .select2-selection__arrow { top: 0; inset-inline-start: auto; inset-inline-end: 0; width: 36px; height: 100%; }
+.woocommerce .alipour-woocommerce-content .shop-filter-widget .select2-container--default :is(.select2-selection--single:focus-visible, .select2-selection--single[aria-expanded="true"]) { border-color: var(--color-primary); outline: 2px solid var(--color-primary); outline-offset: 2px; }
+body.woocommerce:has(.shop-filter-widget .select2-container--open) .select2-container--default .select2-dropdown { border-color: var(--color-border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
+body.woocommerce:has(.shop-filter-widget .select2-container--open) .select2-container--default .select2-search__field { min-height: 40px; padding: var(--space-2); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); }
+body.woocommerce:has(.shop-filter-widget .select2-container--open) .select2-container--default .select2-search__field:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+body.woocommerce:has(.shop-filter-widget .select2-container--open) .select2-container--default .select2-results__option--highlighted[aria-selected] { background: var(--color-primary); color: var(--color-text-inverse); }
 
 /* Default WooCommerce loop markup is retained for third-party callbacks. */
 .woocommerce .alipour-woocommerce-content ul.products { clear: both; display: grid; grid-template-columns: 1fr; gap: 0; margin: 0 0 var(--space-6); padding: 0; }

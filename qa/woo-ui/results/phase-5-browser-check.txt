@@ -1,0 +1,14 @@
+WordPress 7.1.5, PHP 8.2.36 WASM, WooCommerce 11.3.1, Chromium /tmp/chromium
+PASS Responsive hero chooses the expected real variant at 320/1x, 600/2x, 767/2x, 768/1x and 1366/2x; first image eager/high, hidden second lazy.
+PASS Hero sizes opt-out hook and keyboard slide selection work.
+PASS With WC gallery JS blocked, only one ordinary default image is revealed; placeholders, multi-image, filtered, opted-out and child-template galleries retain WC timing.
+PASS WooCommerce placeholder image remains visible with and without JavaScript.
+PASS WooCommerce no-JavaScript gallery fallback still exposes its images.
+PASS Three-image WooCommerce/FlexSlider gallery: mobile keyboard selection, active viewport and resize.
+PASS A variation replaces the one-image gallery with two images; keyboard navigation and resetting the original gallery still work.
+PASS Catalog/full CSS share the original handle; inline extension styles, WooCommerce jQuery dependency, opt-out and child CSS override work.
+PASS Archive viewport comparison, catalog versus original full CSS (changed pixels 390px: 0/351000, 1366px: 0/1229400 with 1% colour fuzz; each <=0.01%). This is not prototype acceptance.
+PASS Keyboard menu and live search; simple form and archive AJAX add-to-cart, mini-cart, variation price/cart, classic cart coupon and checkout render. No order submitted.
+PASS Without JavaScript: hero, standard product search, single-image gallery and normal add-to-cart/cart fallback work.
+PASS Mobile add-to-cart keyboard focus is not obscured by the fixed bottom nav.
+PASS WooCommerce block cart and checkout render with an added item; the one block coupon remains in the totals area. No order submitted.

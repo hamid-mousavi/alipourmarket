@@ -13,6 +13,9 @@ html {
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  /* Keep focused controls and anchor targets clear of the sticky header and mobile navigation. */
+  scroll-padding-top: calc(var(--header-height-mobile) + var(--space-4));
+  scroll-padding-bottom: calc(var(--bottom-nav-height) + var(--space-4));
 }
 
 body {
@@ -30,6 +33,11 @@ body {
 }
 
 @media (min-width: 1024px) {
+  html {
+    scroll-padding-top: calc(var(--header-height-desktop) + var(--space-4));
+    scroll-padding-bottom: var(--space-4);
+  }
+
   body {
     padding-bottom: 0;
   }

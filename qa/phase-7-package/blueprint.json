@@ -1,0 +1,7 @@
+{
+  "steps": [
+    { "step": "runPHP", "code": "<?php require '/phase7-input/install-smoke.php';" },
+    { "step": "runPHP", "code": "<?php require '/phase7-input/verify-smoke.php';" },
+    { "step": "runPHP", "code": "<?php require '/phase7-input/front-smoke.php';" }
+  ]
+}

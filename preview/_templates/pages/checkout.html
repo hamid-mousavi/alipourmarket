@@ -1,0 +1,42 @@
+{{> partials/head.html }}
+<main id="main-content" class="container alipour-content">
+	<article><h1>تسویه حساب</h1>
+		<div class="woocommerce">
+			<form class="wc-block-components-form wc-block-checkout" method="post">
+				<div class="wc-block-checkout__main">
+					<div class="wc-block-components-checkout-step">
+						<h2 class="wc-block-components-checkout-step__title">۱. اطلاعات تماس</h2>
+						<div class="wc-block-components-text-input"><input type="email" id="co-email" placeholder=" " value=""><label for="co-email">ایمیل</label></div>
+						<div class="wc-block-components-text-input"><input type="tel" id="co-phone" placeholder=" " value="۰۹۱۲۱۲۳۴۵۶۷"><label for="co-phone">شماره موبایل</label></div>
+					</div>
+					<div class="wc-block-components-checkout-step">
+						<h2 class="wc-block-components-checkout-step__title">۲. آدرس تحویل</h2>
+						<div class="wc-block-components-text-input"><input type="text" id="co-first" placeholder=" " value="مریم"><label for="co-first">نام</label></div>
+						<div class="wc-block-components-text-input"><input type="text" id="co-last" placeholder=" " value="احمدی"><label for="co-last">نام خانوادگی</label></div>
+						<div class="wc-block-components-text-input"><input type="text" id="co-addr" placeholder=" " value=""><label for="co-addr">نشانی</label></div>
+						<div class="wc-block-components-text-input wc-block-components-text-input--has-error"><input type="text" id="co-city" placeholder=" " value="" aria-invalid="true"><label for="co-city">شهر</label><small class="wc-block-components-validation-error">این فیلد الزامی است.</small></div>
+						<div class="wc-blocks-components-select"><select class="wc-blocks-components-select__select" id="co-state"><option>تهران</option><option>اصفهان</option><option>مشهد</option></select><label class="wc-blocks-components-select__label" for="co-state">استان</label><span class="wc-blocks-components-select__expand">⌄</span></div>
+					</div>
+					<div class="wc-block-components-checkout-step">
+						<h2 class="wc-block-components-checkout-step__title">۳. روش ارسال</h2>
+						<div class="wc-block-components-radio-control">
+							<div class="wc-block-components-radio-control__option wc-block-components-radio-control__option--checked-option-highlighted"><input class="wc-block-components-radio-control__input" type="radio" checked><label>پست پیشتاز — ۴۵٬۰۰۰ تومان</label></div>
+							<div class="wc-block-components-radio-control__option"><input class="wc-block-components-radio-control__input" type="radio"><label>پیک موتوری تهران — ۹۰٬۰۰۰ تومان</label></div>
+						</div>
+					</div>
+					<div class="wc-block-components-checkout-step">
+						<h2 class="wc-block-components-checkout-step__title">۴. پرداخت</h2>
+						<div class="wc-block-components-radio-control"><div class="wc-block-components-radio-control__option wc-block-components-radio-control__option--checked-option-highlighted"><input class="wc-block-components-radio-control__input" type="radio" checked><label>پرداخت در محل</label></div><div class="wc-block-components-radio-control__option"><input class="wc-block-components-radio-control__input" type="radio"><label>درگاه پرداخت اینترنتی</label></div></div>
+					</div>
+					<button type="submit" class="wc-block-components-button wc-block-components-checkout-place-order-button">ثبت سفارش</button>
+				</div>
+				<div class="wc-block-checkout__sidebar wc-block-components-sidebar">
+					<div class="wc-block-components-totals-wrapper"><div class="wc-block-components-totals-item"><span class="wc-block-components-totals-item__label">جمع سبد</span><span class="wc-block-components-totals-item__value"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol">تومان</span>۵۰٬۳۰۰٬۰۰۰</bdi></span></span></div></div>
+					<div class="wc-block-components-totals-wrapper"><div class="wc-block-components-totals-item"><span class="wc-block-components-totals-item__label">حمل و نقل</span><span class="wc-block-components-totals-item__value"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol">تومان</span>۴۵٬۰۰۰</bdi></span></span></div></div>
+					<div class="wc-block-components-totals-wrapper"><div class="wc-block-components-totals-item wc-block-components-totals-footer-item"><span class="wc-block-components-totals-item__label">مجموع</span><span class="wc-block-components-totals-item__value"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol">تومان</span>۵۰٬۳۴۵٬۰۰۰</bdi></span></span></div></div>
+				</div>
+			</form>
+		</div>
+	</article>
+</main>
+{{> partials/footer.html }}

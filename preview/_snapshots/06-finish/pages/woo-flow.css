@@ -1,0 +1,287 @@
+/* WooCommerce cart, checkout and account: visual layer only, for blocks and classic forms. */
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content > article > h1 {
+  margin-bottom: var(--space-6);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-black);
+  letter-spacing: var(--ls-heading);
+  color: var(--color-text-primary);
+}
+@media (min-width: 768px) {
+  :is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content > article > h1 { font-size: var(--fs-3xl); }
+}
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content :is(.woocommerce-message, .woocommerce-info, .woocommerce-error) { margin-bottom: var(--space-4); }
+/* Step 5: notices read as inline banners with an accent edge, never as raw boxes. */
+.woocommerce .alipour-woocommerce-content :is(.woocommerce-message, .woocommerce-info, .woocommerce-error),
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content :is(.woocommerce-message, .woocommerce-info, .woocommerce-error) {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  padding-inline-start: var(--space-5);
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  color: var(--color-text-primary);
+  font-size: var(--fs-sm);
+  box-shadow: var(--shadow-xs);
+}
+.woocommerce .alipour-woocommerce-content :is(.woocommerce-message, .woocommerce-info, .woocommerce-error)::before,
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content :is(.woocommerce-message, .woocommerce-info, .woocommerce-error)::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 4px;
+  border-start-start-radius: var(--radius-md);
+  border-end-start-radius: var(--radius-md);
+  background: var(--color-primary);
+}
+.woocommerce .alipour-woocommerce-content .woocommerce-error,
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .woocommerce-error {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-soft);
+}
+.woocommerce .alipour-woocommerce-content .woocommerce-error::before,
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .woocommerce-error::before { background: var(--color-danger); }
+.woocommerce .alipour-woocommerce-content :is(.woocommerce-message, .woocommerce-info, .woocommerce-error) .button,
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content :is(.woocommerce-message, .woocommerce-info, .woocommerce-error) .button {
+  margin-inline-start: auto;
+  min-height: 34px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: 1px solid var(--color-primary-border);
+  color: var(--color-primary);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+/* Native WooCommerce block markup remains responsible for state, payment and validation. */
+.woocommerce-cart .alipour-content .wc-block-cart__sidebar,
+.woocommerce-checkout .alipour-content .wc-block-checkout__sidebar {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+/* Totals rows inside the summary get breathing room and a clear grand total. */
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-totals-wrapper {
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border-subtle);
+}
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-totals-item { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); font-size: var(--fs-sm); }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-totals-footer-item { font-size: var(--fs-md); font-weight: var(--fw-black); letter-spacing: var(--ls-heading); }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-totals-footer-item .wc-block-components-totals-item__label,
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-totals-footer-item .wc-block-components-totals-item__value { color: var(--color-text-primary); }
+/* Separate real cart rows into cards without replacing WooCommerce controls. */
+.woocommerce-cart .alipour-content table.wc-block-cart-items { border-collapse: separate; border-spacing: 0 var(--space-3); }
+.woocommerce-cart .alipour-content .wc-block-cart-items__row td { border-block: 1px solid var(--color-border); background: var(--color-surface); }
+.woocommerce-cart .alipour-content .wc-block-cart-items__row .wc-block-cart-item__image { border-inline-start: 1px solid var(--color-border); border-start-start-radius: var(--radius-lg); border-end-start-radius: var(--radius-lg); padding-inline-start: var(--space-4); }
+.woocommerce-cart .alipour-content .wc-block-cart-items__row .wc-block-cart-item__total { display: table-cell; border-inline-end: 1px solid var(--color-border); border-start-end-radius: var(--radius-lg); border-end-end-radius: var(--radius-lg); padding-inline-end: var(--space-4); }
+.woocommerce-cart .alipour-content .wc-block-cart-item__image img { border-radius: var(--radius-md); background: var(--color-surface-subtle); }
+.woocommerce-cart .alipour-content .wc-block-cart-item__product .wc-block-components-product-name { color: var(--color-text-primary); font-weight: var(--fw-bold); overflow-wrap: anywhere; }
+/* WooCommerce uses grid rows whenever its own cart container is not large. */
+.woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items { border-spacing: 0; }
+.woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items .wc-block-cart-items__row { grid-template-columns: 76px minmax(0, 1fr); gap: var(--space-4); margin-bottom: var(--space-3); padding: var(--space-4); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-xs); }
+.woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items .wc-block-cart-items__row td { border: 0; border-radius: 0; padding: 0; }
+.woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items .wc-block-cart-items__row .wc-block-cart-item__image { grid-column: 1 / 2; grid-row: 1 / span 2; }
+.woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items .wc-block-cart-items__row .wc-block-cart-item__product { grid-column: 2 / 3; grid-row: 1; min-width: 0; }
+.woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items .wc-block-cart-items__row .wc-block-cart-item__total { display: block; grid-column: 2 / 3; grid-row: 2; text-align: start; }
+.woocommerce-checkout .alipour-content .wc-block-checkout__main .wc-block-components-checkout-step {
+  margin-bottom: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+/* Keep native shipping/payment controls and their extension content intact. */
+.woocommerce-checkout .alipour-content .wc-block-checkout :is(.wc-block-components-text-input input, .wc-block-components-combobox .components-combobox-control__input) { border-radius: var(--radius-md); }
+.woocommerce-checkout .alipour-content .wc-block-checkout .wc-block-components-radio-control__option--checked-option-highlighted,
+.woocommerce-checkout .alipour-content .wc-block-checkout .wc-block-components-radio-control-accordion-option--checked-option-highlighted { border-color: var(--color-primary); border-radius: var(--radius-md); background: var(--color-primary-soft); }
+.woocommerce-checkout .alipour-content .wc-block-checkout .wc-block-components-radio-control__option { overflow-wrap: anywhere; }
+.woocommerce-checkout .alipour-content .wc-block-checkout .wc-block-components-radio-control__input { accent-color: var(--color-primary); }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content :is(.wc-block-cart__submit-button, .wc-block-components-checkout-place-order-button) {
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-weight: var(--fw-bold);
+}
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content :is(.wc-block-cart__submit-button, .wc-block-components-checkout-place-order-button):hover { filter: brightness(.93); }
+
+/* The classic cart/checkout templates continue to process all fields and hooks. */
+.woocommerce-cart .alipour-content .cart_totals,
+.woocommerce-checkout .alipour-content #order_review {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+.woocommerce-cart .alipour-content .cart_totals { width: 100%; }
+.woocommerce-cart .alipour-content .woocommerce-cart-form__contents,
+.woocommerce-cart .alipour-content .cart_totals .shop_table { border-color: var(--color-border-subtle); }
+.woocommerce-cart .alipour-content .woocommerce-cart-form__contents { border-collapse: separate; border-spacing: 0 var(--space-2); border: 0; }
+.woocommerce-cart .alipour-content .woocommerce-cart-form__contents tbody tr { background: var(--color-surface); }
+.woocommerce-cart .alipour-content .woocommerce-cart-form__contents tbody tr td { border-block: 1px solid var(--color-border-subtle); padding-block: var(--space-4); }
+.woocommerce-cart .alipour-content .woocommerce-cart-form__contents tbody tr td:first-child { border-inline-start: 1px solid var(--color-border-subtle); border-start-start-radius: var(--radius-lg); border-end-start-radius: var(--radius-lg); }
+.woocommerce-cart .alipour-content .woocommerce-cart-form__contents tbody tr td:last-child { border-inline-end: 1px solid var(--color-border-subtle); border-start-end-radius: var(--radius-lg); border-end-end-radius: var(--radius-lg); }
+.woocommerce-cart .alipour-content .woocommerce-cart-form__contents thead th { border-bottom: 1px solid var(--color-border); color: var(--color-text-muted); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+.woocommerce-cart .alipour-content .woocommerce-cart-form__contents img { width: 72px; border-radius: var(--radius-md); }
+.woocommerce-cart .alipour-content .woocommerce-cart-form__contents .product-name { overflow-wrap: anywhere; }
+@media (max-width: 768px) {
+  .woocommerce-cart .alipour-content .woocommerce-cart-form__contents tr td.product-name::before { display: block; float: none; margin-bottom: var(--space-1); text-align: start; }
+}
+.woocommerce-cart .alipour-content .cart_totals h2,
+.woocommerce-checkout .alipour-content :is(#order_review_heading, .woocommerce-billing-fields h3, .woocommerce-additional-fields h3) { margin-bottom: var(--space-4); font-size: var(--fs-md); }
+.woocommerce-checkout .alipour-content #customer_details .col-1,
+.woocommerce-checkout .alipour-content #customer_details .col-2 { float: none; width: 100%; }
+.woocommerce-checkout .alipour-content :is(.woocommerce-billing-fields, .woocommerce-shipping-fields, .woocommerce-additional-fields) { margin-bottom: var(--space-4); }
+.woocommerce-checkout .alipour-content :is(.woocommerce-billing-fields, .woocommerce-additional-fields) { padding: var(--space-5); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-xs); }
+.woocommerce-checkout .alipour-content #payment { border-radius: var(--radius-md); background: var(--color-surface-subtle); }
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .woocommerce :is(.button, button.button, a.button) { border-radius: var(--radius-md); }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .woocommerce :is(.button.alt, a.checkout-button) { min-height: 46px; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-text-inverse); font-weight: var(--fw-bold); box-shadow: var(--shadow-brand); transition: background-color var(--transition-fast), box-shadow var(--transition-fast); }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .woocommerce :is(.button.alt, a.checkout-button):hover { background: var(--color-primary-hover); box-shadow: var(--shadow-md), var(--shadow-brand); }
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .woocommerce form .form-row :is(input.input-text, textarea.input-text, select) { min-height: 44px; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .woocommerce form .form-row :is(input.input-text, textarea.input-text, select):hover { border-color: var(--color-text-subtle); }
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .woocommerce form .form-row :is(input.input-text, textarea.input-text, select):focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft); outline: none; }
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .woocommerce form .form-row textarea.input-text { min-height: 84px; resize: vertical; }
+:is(.woocommerce-checkout, .woocommerce-account) .alipour-content .woocommerce form .form-row label { margin-bottom: var(--space-1); }
+
+/* Keep all real account endpoints visible on mobile rather than hiding navigation. */
+.woocommerce-account .alipour-content .woocommerce-MyAccount-navigation { float: none; width: 100%; margin-bottom: var(--space-5); }
+.woocommerce-account .alipour-content .woocommerce-MyAccount-navigation ul { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.woocommerce-account .alipour-content .woocommerce-MyAccount-navigation a { display: block; padding: var(--space-3); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-pill); color: var(--color-text-secondary); transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast); }
+.woocommerce-account .alipour-content .woocommerce-MyAccount-navigation a:hover { background: var(--color-surface-subtle); border-color: var(--color-border); color: var(--color-text-primary); }
+.woocommerce-account .alipour-content .woocommerce-MyAccount-navigation .is-active a { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-text-inverse); font-weight: var(--fw-bold); box-shadow: var(--shadow-brand); }
+.woocommerce-account .alipour-content .woocommerce-MyAccount-content { float: none; width: 100%; min-width: 0; line-height: var(--lh-base); }
+.woocommerce-account .alipour-content .woocommerce-MyAccount-content p { margin-bottom: var(--space-4); }
+.woocommerce-account .alipour-content .woocommerce form.login,
+.woocommerce-account .alipour-content .woocommerce form.register { max-width: 520px; border-color: var(--color-border); border-radius: var(--radius-lg); }
+
+@media (min-width: 1024px) {
+  .woocommerce-cart .alipour-content .woocommerce-cart-form { float: right; width: calc(100% - 364px); }
+  .woocommerce-cart .alipour-content .cart-collaterals { float: left; clear: none; width: 340px; }
+  .woocommerce-cart .alipour-content .woocommerce::after { content: ''; display: block; clear: both; }
+  .woocommerce-checkout .alipour-content form.checkout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto 1fr; gap: var(--space-4) var(--space-6); align-items: start; }
+  .woocommerce-checkout .alipour-content form.checkout #customer_details { grid-column: 1; grid-row: 1 / span 2; }
+  .woocommerce-checkout .alipour-content form.checkout #order_review_heading { grid-column: 2; grid-row: 1; margin: 0; }
+  .woocommerce-checkout .alipour-content form.checkout #order_review { grid-column: 2; grid-row: 2; }
+  .woocommerce-account .alipour-content .woocommerce:has(> .woocommerce-MyAccount-navigation) { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+  .woocommerce-account .alipour-content .woocommerce-MyAccount-navigation { margin-bottom: 0; }
+  .woocommerce-account .alipour-content .woocommerce-MyAccount-navigation ul { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+  .woocommerce-account .alipour-content .woocommerce-MyAccount-navigation a { border: 0; border-radius: 0; border-bottom: 1px solid var(--color-border-subtle); }
+}
+
+/* Align the mobile line total under the quantity controls, not to the screen edge. */
+@media (max-width: 767px) {
+  .woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items .wc-block-cart-items__row .wc-block-cart-item__total { text-align: center; }
+}
+
+/* Account content and the actual WooCommerce endpoint navigation remain available. */
+.alipour-account-sections { display: flex; flex-wrap: wrap; gap: var(--space-6); margin-bottom: var(--space-5); border-bottom: 1px solid var(--color-border); }
+.alipour-account-sections a { display: block; padding: var(--space-3) 0; border-bottom: 2px solid transparent; color: var(--color-text-secondary); text-decoration: none; }
+.woocommerce-account .alipour-content .alipour-account-sections a[aria-current="page"] { border-bottom-color: var(--color-primary); color: var(--color-primary); font-weight: var(--fw-bold); }
+.alipour-account-sections a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.woocommerce-account .alipour-content .woocommerce-MyAccount-content { overflow-wrap: anywhere; }
+.woocommerce-account .alipour-content .woocommerce-MyAccount-content a { color: var(--color-primary); }
+.alipour-account-profile { display: flex; align-items: center; gap: var(--space-3); margin-block: var(--space-5); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.alipour-account-profile__avatar { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-primary); }
+.alipour-account-profile__phone, .alipour-account-profile a { display: block; margin-top: var(--space-1); }
+.alipour-account-profile__phone { color: var(--color-text-secondary); }
+.alipour-account-shortcuts { margin-block: var(--space-5); border-block: 1px solid var(--color-border); }
+.woocommerce-account .alipour-content .alipour-account-shortcuts a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-2); color: var(--color-text-primary); text-decoration: none; }
+.alipour-account-shortcuts a + a { border-top: 1px solid var(--color-border-subtle); }
+.alipour-account-shortcuts a:hover { background: var(--color-surface-subtle); }
+.alipour-account-shortcuts a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.alipour-account-orders { margin-block: var(--space-6); padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.alipour-account-orders__header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.alipour-account-orders__header h2 { font-size: var(--fs-md); }
+.alipour-account-orders__list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
+@media (min-width: 1024px) {
+  .woocommerce-account .alipour-content .woocommerce:has(> .woocommerce-MyAccount-navigation)::before,
+  .woocommerce-account .alipour-content .woocommerce:has(> .woocommerce-MyAccount-navigation)::after { display: none; }
+  .woocommerce-account .alipour-content .woocommerce-MyAccount-navigation { grid-column: 1; grid-row: 1; }
+  .woocommerce-account .alipour-content .woocommerce-MyAccount-content { grid-column: 2; grid-row: 1; }
+}
+
+/* The native block coupon stays in its WooCommerce summary; style its real form. */
+.woocommerce-cart .alipour-content .wp-block-woocommerce-cart-order-summary-coupon-form-block { padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-subtle); }
+.woocommerce-cart .alipour-content .wc-block-components-totals-coupon__form { display: flex; align-items: stretch; gap: var(--space-2); }
+.woocommerce-cart .alipour-content .wc-block-components-totals-coupon__input { flex: 1 1 auto; min-width: 0; }
+.woocommerce-cart .alipour-content .wc-block-components-totals-coupon__button { flex: 0 0 auto; border: 1px solid var(--color-primary); border-radius: var(--radius-md); color: var(--color-primary); background: var(--color-surface); }
+.woocommerce-cart .alipour-content .woocommerce-cart-form .coupon { display: flex; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-subtle); }
+.woocommerce-cart .alipour-content .woocommerce-cart-form .coupon .input-text { flex: 1; width: auto; min-width: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+@media (max-width: 767px) {
+  .woocommerce-cart .alipour-content .wc-block-cart-item__total-price-and-sale-badge-wrapper { align-items: center; }
+}
+@media (max-width: 767px) {
+  .woocommerce-cart .alipour-content .wc-block-cart:is(.is-mobile, .is-small, .is-medium) table.wc-block-cart-items .wc-block-cart-items__row .wc-block-cart-item__total { width: max-content; min-width: 108px; max-width: 100%; justify-self: start; }
+}
+
+/* Shared field states. Keep WooCommerce's real controls, labels and validation. */
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .woocommerce form .form-row :is(input.input-text, textarea.input-text, select):focus-visible,
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .woocommerce-cart-form :is(.coupon .input-text, .quantity .qty):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .woocommerce form .form-row.woocommerce-invalid :is(input.input-text, textarea.input-text, select, .select2-selection),
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .woocommerce form .form-row :is(input.input-text, textarea.input-text, select)[aria-invalid="true"] { border-color: var(--color-danger); }
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .woocommerce form .form-row.woocommerce-invalid :is(input.input-text, textarea.input-text, select, .select2-selection):focus-visible,
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .woocommerce form .form-row :is(input.input-text, textarea.input-text, select)[aria-invalid="true"]:focus-visible { outline-color: var(--color-danger); }
+
+/* WooCommerce Blocks: preserve its floating labels, select arrows and error text. */
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-text-input input:not([type="hidden"]),
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-blocks-components-select .wc-blocks-components-select__select,
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-combobox .components-input-control__backdrop,
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-textarea { border-color: var(--color-border-strong); border-radius: var(--radius-md); }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-text-input input:not([type="hidden"]):focus,
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-blocks-components-select .wc-blocks-components-select__select:focus,
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-textarea:focus { border-color: var(--color-primary); outline: 2px solid var(--color-primary); outline-offset: 2px; }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-text-input.has-error input,
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-text-input input[aria-invalid="true"],
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-blocks-components-select .wc-blocks-components-select__select[aria-invalid="true"],
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .has-error .wc-blocks-components-select__select { border-color: var(--color-danger); }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-text-input.has-error input:focus,
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-text-input input[aria-invalid="true"]:focus,
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-blocks-components-select .wc-blocks-components-select__select[aria-invalid="true"]:focus,
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .has-error .wc-blocks-components-select__select:focus { border-color: var(--color-danger); outline-color: var(--color-danger); }
+/* Logical positioning also works if the site uses RTL layout with an LTR locale. */
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-text-input label { inset-inline-start: 10px; inset-inline-end: auto; transform-origin: top right; }
+[dir="ltr"] :is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-text-input label { transform-origin: top left; }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-blocks-components-select .wc-blocks-components-select__label { inset-inline-start: 10px; inset-inline-end: auto; }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-blocks-components-select .wc-blocks-components-select__expand { inset-inline-start: auto; inset-inline-end: 12px; }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-blocks-components-select .wc-blocks-components-select__select,
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-blocks-components-select .wc-blocks-components-select__select:focus { padding-inline-start: var(--space-3); padding-inline-end: 2.5rem; }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-textarea { min-height: 84px; resize: vertical; }
+
+/* The block coupon remains in the existing summary in both cart and checkout. */
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-totals-coupon__form { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-2); }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-totals-coupon__input { flex: 1 1 120px; min-width: 0; }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-totals-coupon__button,
+.woocommerce-cart .alipour-content .woocommerce-cart-form .coupon .button,
+.woocommerce-checkout .alipour-content .woocommerce form.checkout_coupon .button { min-height: 42px; padding: var(--space-2) var(--space-4); border: 1px solid var(--color-primary); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-primary); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-totals-coupon__button:not(:disabled):hover,
+.woocommerce-cart .alipour-content .woocommerce-cart-form .coupon .button:not(:disabled):hover,
+.woocommerce-checkout .alipour-content .woocommerce form.checkout_coupon .button:not(:disabled):hover { background: var(--color-primary-soft); color: var(--color-primary); }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content .wc-block-components-totals-coupon__button:disabled { border-color: var(--color-border-strong); background: var(--color-surface-subtle); color: var(--color-text-muted); cursor: not-allowed; opacity: 1; }
+:is(.woocommerce-cart, .woocommerce-checkout) .alipour-content :is(.wc-block-components-totals-coupon__button, .wc-block-components-panel__button):focus-visible,
+.woocommerce-cart .alipour-content .woocommerce-cart-form .coupon .button:focus-visible,
+.woocommerce-checkout .alipour-content .woocommerce form.checkout_coupon .button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.woocommerce-cart .alipour-content .woocommerce-cart-form .coupon { flex-wrap: wrap; align-items: stretch; }
+.woocommerce-cart .alipour-content .woocommerce-cart-form .coupon .input-text { flex: 1 1 120px; min-height: 42px; border-color: var(--color-border-strong); }
+
+/* Native cart quantity steppers and classic number fields retain WC behavior. */
+.woocommerce-cart .alipour-content .wc-block-components-quantity-selector { min-height: 40px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); }
+.woocommerce-cart .alipour-content .wc-block-components-quantity-selector .wc-block-components-quantity-selector__button { min-width: 36px; color: var(--color-primary); font-weight: var(--fw-semibold); }
+.woocommerce-cart .alipour-content .wc-block-components-quantity-selector :is(input, button):focus-visible { outline: 2px solid var(--color-primary); outline-offset: -3px; }
+.woocommerce-cart .alipour-content .woocommerce-cart-form .quantity .qty { width: 5.5rem; max-width: 100%; min-height: 42px; padding: var(--space-2); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-primary); text-align: center; }
+
+/* Select2 is the actual country/state control on classic checkout and account. */
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .select2-container--default .select2-selection--single { display: flex; align-items: center; min-height: 42px; height: auto; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); }
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .select2-container--default .select2-selection--single .select2-selection__rendered { width: 100%; padding: var(--space-2); padding-inline-start: var(--space-3); padding-inline-end: 2.25rem; color: var(--color-text-primary); line-height: var(--lh-base); }
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .select2-container--default .select2-selection--single .select2-selection__arrow { top: 0; inset-inline-start: auto; inset-inline-end: 0; width: 36px; height: 100%; }
+:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .alipour-content .select2-container--default :is(.select2-selection--single:focus-visible, .select2-selection--single[aria-expanded="true"]) { border-color: var(--color-primary); outline: 2px solid var(--color-primary); outline-offset: 2px; }
+body:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .select2-container--default .select2-dropdown { border-color: var(--color-border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
+body:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .select2-container--default .select2-search--dropdown .select2-search__field { min-height: 40px; padding: var(--space-2); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); }
+body:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .select2-container--default .select2-search--dropdown .select2-search__field:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+body:is(.woocommerce-cart, .woocommerce-checkout, .woocommerce-account) .select2-container--default .select2-results__option--highlighted[aria-selected] { background: var(--color-primary); color: var(--color-text-inverse); }

@@ -1,5 +1,8 @@
 /* ==========================================================================
    Component: Mobile Bottom Navigation & Floating Chat Button (BEM)
+
+   Step 2: the bar is now a floating rounded dock with a soft shadow, the
+   active item gets a filled icon chip, and every item keeps a 44px+ target.
    ========================================================================== */
 
 .bottom-nav {
@@ -8,10 +11,19 @@
   inset-inline: 0;
   z-index: var(--z-header);
   height: var(--bottom-nav-height);
-  background-color: var(--color-surface);
+  background-color: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
   border-top: 1px solid var(--color-border);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .bottom-nav {
+    background-color: var(--color-surface);
+  }
 }
 
 @media (min-width: 1024px) {
@@ -41,6 +53,18 @@
 .bottom-nav__icon-wrap {
   position: relative;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.bottom-nav__item.is-active .bottom-nav__icon-wrap {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-brand);
 }
 
 .bottom-nav__dot {

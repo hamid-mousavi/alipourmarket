@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fa-IR" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گام ۴ — آرشیو و صفحه محصول — پیش‌نمایش زنده</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Vazirmatn, Tahoma, sans-serif; background:#eef1f4; color:#1a1d20; }
+  .hub { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; padding:12px 18px; background:#184242; color:#fff; }
+  .hub__title { font-weight:700; font-size:14px; }
+  .hub__note { font-size:12px; color:#c9dcdc; flex:1 1 220px; }
+  .hub__home { color:#ffcf5c; font-size:12px; text-decoration:none; }
+  .hub__home:hover { text-decoration:underline; }
+  .hub-pages { display:flex; flex-wrap:wrap; gap:8px; padding:12px 18px; background:#fff; border-bottom:1px solid #e3e7ea; }
+  .hub-page { padding:7px 14px; border:1px solid #d8dee3; border-radius:999px; background:#f7f9fa; font:500 12.5px/1 Vazirmatn,Tahoma,sans-serif; color:#1a1d20; cursor:pointer; }
+  .hub-page:hover { border-color:#184242; color:#184242; }
+  .hub-page.is-active { background:#184242; border-color:#184242; color:#fff; }
+  .hub-view { background:#fff; }
+  iframe { display:block; width:100%; height:calc(100vh - 112px); border:0; background:#fff; }
+  @media (max-width:640px){ iframe { height:calc(100vh - 150px); } }
+</style>
+</head>
+<body>
+<div class="hub">
+  <span class="hub__title">گام ۴ — آرشیو و صفحه محصول</span>
+  <span class="hub__note">آرشیو با فاصله بین کارت‌ها، نوار مرتب‌سازی/شمارش منظم، دکمه‌های واضح و صفحه‌بندی استایل‌دار؛ صفحه محصول با گالری قاب‌دار، تب‌ها و نتایج خواناتر.</span>
+  <a class="hub__home" href="../../index.html">همه گام‌ها</a>
+</div>
+<div class="hub-pages" role="tablist" aria-label="صفحات پیش‌نمایش">
+<button type="button" class="hub-page" data-page="pages/home.html">خانه</button>
+<button type="button" class="hub-page" data-page="pages/shop.html">دسته‌بندی</button>
+<button type="button" class="hub-page" data-page="pages/product.html">محصول</button>
+<button type="button" class="hub-page" data-page="pages/cart.html">سبد خرید</button>
+<button type="button" class="hub-page" data-page="pages/checkout.html">تسویه حساب</button>
+<button type="button" class="hub-page" data-page="pages/account.html">حساب کاربری</button>
+<button type="button" class="hub-page" data-page="pages/login.html">ورود</button>
+</div>
+<div class="hub-view"><iframe id="hub-frame" title="پیش‌نمایش صفحه" src="pages/home.html"></iframe></div>
+<script>
+  const frame = document.getElementById('hub-frame');
+  const buttons = document.querySelectorAll('.hub-page');
+  buttons.forEach((button, index) => {
+    if (index === 0) button.classList.add('is-active');
+    button.addEventListener('click', () => {
+      buttons.forEach(other => other.classList.remove('is-active'));
+      button.classList.add('is-active');
+      frame.src = button.dataset.page;
+    });
+  });
+</script>
+</body>
+</html>

@@ -50,32 +50,177 @@ body.woocommerce:has(.shop-filter-widget .select2-container--open) .select2-cont
 body.woocommerce:has(.shop-filter-widget .select2-container--open) .select2-container--default .select2-search__field:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 body.woocommerce:has(.shop-filter-widget .select2-container--open) .select2-container--default .select2-results__option--highlighted[aria-selected] { background: var(--color-primary); color: var(--color-text-inverse); }
 
-/* Default WooCommerce loop markup is retained for third-party callbacks. */
-.woocommerce .alipour-woocommerce-content ul.products { clear: both; display: grid; grid-template-columns: 1fr; gap: 0; margin: 0 0 var(--space-6); padding: 0; }
+/* Default WooCommerce loop markup is retained for third-party callbacks.
+   Step 4: items became real cards (spacing, radius, hover lift), the archive
+   toolbar reads as one row, and the sale badge/shelf buttons match the home
+   product card language. */
+.woocommerce .alipour-woocommerce-content ul.products {
+  clear: both;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-8);
+  padding: 0;
+  list-style: none;
+}
 .woocommerce .alipour-woocommerce-content ul.products::before,
 .woocommerce .alipour-woocommerce-content ul.products::after { display: none; }
-.woocommerce .alipour-woocommerce-content ul.products li.product { float: none; width: auto; min-width: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--color-border); background: var(--color-surface); }
-.woocommerce .alipour-woocommerce-content ul.products li.product a.woocommerce-LoopProduct-link { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: start; column-gap: var(--space-3); }
-.woocommerce .alipour-woocommerce-content ul.products li.product a img { grid-column: 1; grid-row: 1 / span 5; width: 100%; max-width: 160px; aspect-ratio: 1; object-fit: contain; margin: 0 auto; }
+.woocommerce .alipour-woocommerce-content ul.products li.product {
+  position: relative;
+  float: none;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-base);
+}
+.woocommerce .alipour-woocommerce-content ul.products li.product:hover,
+.woocommerce .alipour-woocommerce-content ul.products li.product:focus-within {
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.woocommerce .alipour-woocommerce-content ul.products li.product a.woocommerce-LoopProduct-link {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--space-3);
+}
+.woocommerce .alipour-woocommerce-content ul.products li.product a img {
+  grid-column: 1;
+  grid-row: 1 / span 5;
+  width: 100%;
+  max-width: 160px;
+  aspect-ratio: 1;
+  object-fit: contain;
+  margin: 0 auto;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: radial-gradient(120% 120% at 50% 0%, #ffffff 0%, var(--color-surface-subtle) 75%);
+  transition: transform var(--transition-slow);
+}
+.woocommerce .alipour-woocommerce-content ul.products li.product:hover a img { transform: scale(1.03); }
 .woocommerce .alipour-woocommerce-content ul.products li.product .woocommerce-loop-product__title,
-.woocommerce .alipour-woocommerce-content ul.products li.product .woocommerce-loop-category__title { grid-column: 2; padding: 0; color: var(--color-text-primary); font-size: var(--fs-sm); line-height: var(--lh-base); font-weight: var(--fw-bold); overflow-wrap: anywhere; }
+.woocommerce .alipour-woocommerce-content ul.products li.product .woocommerce-loop-category__title {
+  grid-column: 2;
+  padding: 0;
+  color: var(--color-text-primary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+  transition: color var(--transition-fast);
+}
+.woocommerce .alipour-woocommerce-content ul.products li.product:hover .woocommerce-loop-product__title { color: var(--color-primary); }
 .woocommerce .alipour-woocommerce-content ul.products li.product .price,
 .woocommerce .alipour-woocommerce-content ul.products li.product .star-rating,
 .woocommerce .alipour-woocommerce-content ul.products li.product .alipour-loop-stock { grid-column: 2; }
-.woocommerce .alipour-woocommerce-content ul.products li.product .price { margin: var(--space-2) 0; color: var(--color-text-primary); font-weight: var(--fw-bold); font-size: var(--fs-sm); }
-.woocommerce .alipour-woocommerce-content ul.products li.product .price del { color: var(--color-text-subtle); font-weight: var(--fw-regular); }
+.woocommerce .alipour-woocommerce-content ul.products li.product .price {
+  margin: var(--space-2) 0;
+  color: var(--color-text-primary);
+  font-weight: var(--fw-black);
+  font-size: var(--fs-md);
+  letter-spacing: var(--ls-heading);
+}
+.woocommerce .alipour-woocommerce-content ul.products li.product .price del { color: var(--color-text-subtle); font-weight: var(--fw-regular); font-size: var(--fs-xs); }
 .woocommerce .alipour-woocommerce-content ul.products li.product .price ins { text-decoration: none; }
 .woocommerce .alipour-woocommerce-content ul.products li.product.outofstock .price { display: none; }
-.woocommerce .alipour-woocommerce-content ul.products li.product .alipour-loop-stock { color: var(--color-text-secondary); font-size: var(--fs-xs); }
-.woocommerce .alipour-woocommerce-content ul.products li.product.outofstock img { opacity: .55; }
-.woocommerce .alipour-woocommerce-content ul.products li.product .button { margin-top: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); color: var(--color-primary); background: var(--color-primary-soft); font-size: var(--fs-xs); }
-.woocommerce .alipour-woocommerce-content ul.products li.product .onsale { top: var(--space-2); right: auto; left: var(--space-2); min-height: 0; min-width: 0; margin: 0; padding: var(--space-1) var(--space-2); border-radius: var(--radius-md); background: var(--color-accent); color: #fff; font-size: var(--fs-xs); line-height: var(--lh-base); }
-.woocommerce .alipour-woocommerce-content .woocommerce-pagination { margin-block: var(--space-6); }
+.woocommerce .alipour-woocommerce-content ul.products li.product .alipour-loop-stock {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  justify-self: start;
+}
+.woocommerce .alipour-woocommerce-content ul.products li.product.outofstock img { filter: grayscale(.85); opacity: .6; }
+.woocommerce .alipour-woocommerce-content ul.products li.product .button {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  text-align: center;
+  white-space: normal;
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.woocommerce .alipour-woocommerce-content ul.products li.product .button:hover {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-brand);
+}
+/* The sale badge sits inside the tinted image well, not on the card edge. */
+.woocommerce .alipour-woocommerce-content ul.products li.product .onsale {
+  top: var(--space-4);
+  right: auto;
+  left: var(--space-4);
+  z-index: var(--z-base);
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--color-accent-strong) 0%, var(--color-accent-strong-hover) 100%);
+  color: #fff;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
+  line-height: 1.5;
+  box-shadow: 0 2px 6px var(--color-accent-glow);
+}
+
+/* Archive toolbar: result count + ordering + filters on one calm line. */
+.woocommerce .alipour-woocommerce-content .woocommerce-result-count {
+  margin-bottom: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+}
+.woocommerce .alipour-woocommerce-content .woocommerce-ordering select { min-width: 220px; }
+
+/* Pagination as pill buttons. */
+.woocommerce .alipour-woocommerce-content .woocommerce-pagination { margin-block: var(--space-8); text-align: center; }
+.woocommerce .alipour-woocommerce-content .woocommerce-pagination ul { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); border: 0; margin: 0; }
+.woocommerce .alipour-woocommerce-content .woocommerce-pagination ul li { border: 0; margin: 0; overflow: visible; }
+.woocommerce .alipour-woocommerce-content .woocommerce-pagination ul li a,
+.woocommerce .alipour-woocommerce-content .woocommerce-pagination ul li span {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+}
+.woocommerce .alipour-woocommerce-content .woocommerce-pagination ul li a:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.woocommerce .alipour-woocommerce-content .woocommerce-pagination ul li span.current {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-brand);
+}
+.woocommerce .alipour-woocommerce-content .woocommerce-pagination ul li a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
 @media (min-width: 640px) {
-  .woocommerce .alipour-woocommerce-content ul.products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .woocommerce .alipour-woocommerce-content ul.products { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
   .woocommerce .alipour-woocommerce-content ul.products li.product a.woocommerce-LoopProduct-link { display: block; }
-  .woocommerce .alipour-woocommerce-content ul.products li.product a img { margin: var(--space-2) auto var(--space-4); }
+  .woocommerce .alipour-woocommerce-content ul.products li.product a img { margin: var(--space-1) auto var(--space-3); }
 }
 @media (min-width: 1024px) {
   .woocommerce .alipour-woocommerce-content ul.products { grid-template-columns: repeat(6, minmax(0, 1fr)); }

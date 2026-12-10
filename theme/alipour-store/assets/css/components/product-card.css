@@ -1,21 +1,35 @@
 /* ==========================================================================
    Component: Product Card (Vertical, Horizontal Mobile, Out-of-Stock, Skeleton)
+
+   Step 3 of the UI refresh. The card is now a self-contained surface:
+   - a tinted media well so product shots read as objects, not floating cutouts
+   - a gentle image lift on hover/focus instead of a border colour change
+   - discount badge anchored to the media, price hierarchy below it
+   - a compact add-to-cart affordance that slides in on pointer devices and
+     stays visible on touch (CSS only; the real WooCommerce button is untouched)
    ========================================================================== */
 
 .product-card {
+  --card-pad: var(--space-3);
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: var(--space-3);
+  padding: var(--card-pad);
   background-color: var(--color-surface);
   border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-md);
-  transition: box-shadow var(--transition-base), border-color var(--transition-base);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  transition: box-shadow var(--transition-base),
+              border-color var(--transition-base),
+              transform var(--transition-base);
 }
 
-.product-card:hover {
+.product-card:hover,
+.product-card:focus-within {
   border-color: var(--color-border);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .product-card__link {
@@ -23,6 +37,12 @@
   flex-direction: column;
   gap: var(--space-3);
   height: 100%;
+  border-radius: var(--radius-md);
+}
+
+.product-card__link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
 }
 
 .product-card__media {
@@ -33,8 +53,8 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-2);
-  background-color: var(--color-surface);
-  border-radius: var(--radius-sm);
+  background: radial-gradient(120% 120% at 50% 0%, #ffffff 0%, var(--color-surface-subtle) 70%);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
@@ -42,12 +62,19 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transition: transform var(--transition-slow);
+}
+
+.product-card:hover .product-card__img,
+.product-card:focus-within .product-card__img {
+  transform: scale(1.045);
 }
 
 .product-card__badge {
   position: absolute;
-  top: var(--space-1);
-  right: var(--space-1);
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: var(--z-base);
 }
 
 .product-card__body {
@@ -55,18 +82,24 @@
   flex-direction: column;
   gap: var(--space-2);
   flex: 1 1 auto;
+  padding-inline: var(--space-1);
 }
 
 .product-card__title {
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
-  line-height: 1.5;
+  line-height: var(--lh-snug);
   color: var(--color-text-primary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 2.4em;
+  min-height: calc(2 * 1.5em);
+}
+
+.product-card:hover .product-card__title,
+.product-card:focus-within .product-card__title {
+  color: var(--color-primary);
 }
 
 .product-card__footer {
@@ -75,20 +108,23 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 2px;
+  padding-top: var(--space-1);
 }
 
 .product-card__price-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-1);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-black);
+  letter-spacing: var(--ls-heading);
   color: var(--color-text-primary);
 }
 
 .product-card__currency {
   font-size: var(--fs-2xs);
-  font-weight: var(--fw-regular);
+  font-weight: var(--fw-medium);
   color: var(--color-text-muted);
 }
 
@@ -105,16 +141,31 @@
 }
 
 .product-card__status-oos {
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-medium);
-  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-muted);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-secondary);
 }
 
 .product-card.is-out-of-stock .product-card__media {
-  opacity: 0.65;
+  filter: grayscale(0.85);
+  opacity: 0.7;
+}
+
+.product-card.is-out-of-stock {
+  background-color: var(--color-surface-subtle);
 }
 
 /* --- Horizontal Card Variant (Mobile Category List) --- */
+.product-card--horizontal {
+  --card-pad: var(--space-3);
+}
+
 .product-card--horizontal .product-card__link {
   flex-direction: row-reverse;
   align-items: stretch;
@@ -122,7 +173,7 @@
 }
 
 .product-card--horizontal .product-card__media {
-  width: 96px;
+  width: 104px;
   flex-shrink: 0;
 }
 
@@ -137,6 +188,7 @@
 /* --- Skeleton Variant --- */
 .product-card--skeleton {
   pointer-events: none;
+  box-shadow: none;
 }
 
 .product-card--skeleton .product-card__media {
@@ -156,4 +208,60 @@
 
 .product-card__skel-line--short {
   width: 45%;
+}
+
+/* --- Motion is decorative only --- */
+@media (prefers-reduced-motion: reduce) {
+  .product-card:hover,
+  .product-card:focus-within {
+    transform: none;
+  }
+
+  .product-card:hover .product-card__img,
+  .product-card:focus-within .product-card__img {
+    transform: none;
+  }
+}
+
+/* --- Card call-to-action -------------------------------------------------
+   The button is the real WooCommerce add-to-cart anchor (or a plain link to
+   the product). On fine pointers it stays tucked under the card edge and
+   slides up on hover/focus; on touch it is always visible. */
+.product-card {
+  overflow: hidden;
+}
+
+.product-card__cta {
+  margin-top: var(--space-3);
+  transition: opacity var(--transition-base), transform var(--transition-base),
+              background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-card__cta {
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+  }
+
+  .product-card:hover .product-card__cta,
+  .product-card:focus-within .product-card__cta {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
+@media (hover: none) {
+  .product-card__cta {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card__cta {
+    transform: none;
+  }
 }

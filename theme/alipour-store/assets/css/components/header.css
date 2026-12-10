@@ -1,13 +1,26 @@
 /* ==========================================================================
    Component: Site Header, Live Search Dropdown & Megamenu (BEM)
+
+   Step 2 of the UI refresh. Layout is unchanged (same DOM, same order and the
+   same breakpoints); what changed is the finish: a hairline-sticky header with
+   a soft blur, a properly outlined search field, a quieter category trigger,
+   an equal-weight action group and a calmer megamenu.
    ========================================================================== */
 
 .site-header {
   position: sticky;
   top: 0;
   z-index: var(--z-header);
-  background-color: var(--color-surface);
+  background-color: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
   border-bottom: 1px solid var(--color-border-subtle);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .site-header {
+    background-color: var(--color-surface);
+  }
 }
 
 .site-header__inner {
@@ -30,7 +43,8 @@
   gap: var(--space-2);
   flex-shrink: 0;
   font-size: var(--fs-md);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-black);
+  letter-spacing: var(--ls-heading);
   color: var(--color-primary);
 }
 
@@ -57,16 +71,29 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   font-size: var(--fs-xs);
   font-weight: var(--fw-medium);
   color: var(--color-text-primary);
-  transition: background-color var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .site-header__action-link:hover {
-  background-color: var(--color-surface-subtle);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.site-header__mobile-cart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
 }
 
 .site-header__desktop-only {
@@ -99,7 +126,7 @@
   .site-header__inner {
     flex-direction: row;
     align-items: center;
-    gap: var(--space-5);
+    gap: var(--space-4);
     min-height: var(--header-height-desktop);
     padding-block: var(--space-3);
   }
@@ -107,14 +134,16 @@
   .site-header__top {
     flex: 0 0 auto;
     order: 1;
+    gap: var(--space-4);
   }
 
   .site-header__cat-trigger {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
+    min-height: 40px;
     padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-pill);
     font-size: var(--fs-sm);
     font-weight: var(--fw-medium);
     color: var(--color-text-primary);
@@ -130,13 +159,13 @@
   .site-header__search-wrap {
     order: 2;
     flex: 1 1 360px;
-    max-width: 520px;
+    max-width: 540px;
   }
 
   .site-header__actions {
     order: 3;
     margin-inline-start: auto;
-    gap: var(--space-3);
+    gap: var(--space-2);
   }
 
   .site-header__desktop-only {
@@ -159,27 +188,37 @@
   align-items: center;
   width: 100%;
   background-color: var(--color-surface-subtle);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-md);
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.search-box:hover {
+  border-color: var(--color-border-strong);
 }
 
 .search-box:focus-within,
 .search-box.is-open {
   background-color: var(--color-surface);
   border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
 }
 
 .search-box__icon {
-  margin-inline-start: var(--space-3);
+  margin-inline-start: var(--space-4);
   color: var(--color-text-muted);
   flex-shrink: 0;
+  transition: color var(--transition-fast);
+}
+
+.search-box:focus-within .search-box__icon {
+  color: var(--color-primary);
 }
 
 .search-box__input {
   width: 100%;
-  height: 40px;
-  padding-inline: var(--space-2) var(--space-3);
+  height: 42px;
+  padding-inline: var(--space-2) var(--space-4);
   border: 0;
   background: transparent;
   font-size: var(--fs-sm);
@@ -196,7 +235,7 @@
 
 .search-dropdown {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 8px);
   inset-inline: 0;
   z-index: var(--z-dropdown);
   background-color: var(--color-surface);
@@ -228,7 +267,7 @@
   height: 44px;
   object-fit: contain;
   flex-shrink: 0;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background-color: var(--color-surface-subtle);
 }
 
@@ -328,7 +367,7 @@
 .megamenu__brand-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .megamenu__brand-card {
@@ -342,12 +381,13 @@
   font-size: var(--fs-xs);
   font-weight: var(--fw-medium);
   text-align: center;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), color var(--transition-fast);
 }
 
 .megamenu__brand-card:hover {
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-border);
   box-shadow: var(--shadow-xs);
+  color: var(--color-primary);
 }
 
 .megamenu__brand-logo {

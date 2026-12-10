@@ -1,11 +1,16 @@
 /* ==========================================================================
-   Page: Home (index.html) — Hero Banner, Category Strip & Product Shelves
+   Page: Home — Hero Banner, Category Strip & Product Shelves
    Mobile-First | BEM | Uses tokens.css
+
+   Step 3 of the UI refresh: the hero moved from a heavy brown gradient to a
+   soft brand wash (teal tint → warm sand), the category strip became a row of
+   pill tiles with crops, and shelves got a light band so they read as
+   separate aisles instead of one long column.
    ========================================================================== */
 
 /* --- Hero Banner --- */
 .hero-section {
-  padding-top: var(--space-3);
+  padding-top: var(--space-4);
 }
 
 .hero-banner {
@@ -15,17 +20,32 @@
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-6) var(--space-4) var(--space-8);
-  border-radius: var(--radius-xl);
-  background: linear-gradient(125deg, #f3dec9 0%, #e7c29f 55%, #d6a982 100%);
+  border-radius: var(--radius-2xl);
+  /* Brand wash: a cool teal corner fading into a warm sand field. */
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(24, 66, 66, 0.16) 0%, rgba(24, 66, 66, 0) 55%),
+    radial-gradient(120% 120% at 0% 100%, rgba(242, 122, 26, 0.14) 0%, rgba(242, 122, 26, 0) 60%),
+    linear-gradient(120deg, #f9f4ee 0%, #f3ece2 55%, #efe6da 100%);
   overflow: hidden;
   min-height: 220px;
+  isolation: isolate;
+}
+
+/* A hairline ring keeps the banner crisp on white pages. */
+.hero-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(24, 66, 66, 0.08);
+  pointer-events: none;
 }
 
 @media (min-width: 768px) {
   .hero-banner {
-    grid-template-columns: 1.1fr 0.9fr;
-    padding: var(--space-8) var(--space-10);
-    min-height: 280px;
+    grid-template-columns: 1.05fr 0.95fr;
+    padding: var(--space-10) var(--space-12);
+    min-height: 320px;
   }
 }
 
@@ -38,22 +58,26 @@
 }
 
 .hero-banner__title {
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-bold);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-black);
   line-height: var(--lh-tight);
-  color: var(--color-text-primary);
+  letter-spacing: var(--ls-heading);
+  color: var(--color-primary);
+  max-width: 22ch;
 }
 
 @media (min-width: 768px) {
   .hero-banner__title {
-    font-size: var(--fs-3xl);
+    font-size: var(--fs-4xl);
   }
 }
 
 .hero-banner__subtitle {
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
+  line-height: var(--lh-snug);
   color: var(--color-text-secondary);
+  max-width: 36ch;
 }
 
 @media (min-width: 768px) {
@@ -70,31 +94,39 @@
 
 .hero-banner__img {
   width: 100%;
-  max-width: 340px;
-  aspect-ratio: 16 / 9;
+  max-width: 420px;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
 }
 
 .hero-banner__dots {
   position: absolute;
-  bottom: var(--space-3);
+  bottom: var(--space-4);
   inset-inline: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+  z-index: var(--z-base);
 }
 
 .hero-banner__dot {
-  width: 28px;
-  height: 3px;
+  width: 9px;
+  height: 9px;
   border-radius: var(--radius-pill);
-  background-color: rgba(26, 29, 32, 0.25);
+  background-color: rgba(24, 66, 66, 0.22);
+  transition: width var(--transition-base), background-color var(--transition-base);
+}
+
+.hero-banner__dot:hover {
+  background-color: rgba(24, 66, 66, 0.42);
 }
 
 .hero-banner__dot.is-active {
-  background-color: var(--color-text-primary);
+  width: 26px;
+  background-color: var(--color-primary);
 }
 
 /* --- Category Icon Strip --- */
@@ -112,7 +144,7 @@
 .category-strip__track {
   display: flex;
   align-items: stretch;
-  gap: var(--space-3);
+  gap: var(--space-2);
   overflow-x: auto;
   scrollbar-width: none;
   padding-block: var(--space-1);
@@ -125,32 +157,44 @@
 
 .category-strip__item {
   flex: 0 0 auto;
-  min-width: 76px;
+  min-width: 84px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2);
-  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
   font-size: var(--fs-2xs);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-semibold);
   color: var(--color-text-secondary);
   text-align: center;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+              border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .category-strip__item:hover {
-  background-color: var(--color-primary-soft);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
   color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
 }
 
 .category-strip__icon {
-  width: 36px;
-  height: 36px;
+  width: 52px;
+  height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-soft);
   color: var(--color-primary);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.category-strip__item:hover .category-strip__icon {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
 }
 
 /* --- Product Carousel Shelves --- */
@@ -164,7 +208,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
 .product-section__title-group {
@@ -230,14 +274,21 @@
 }
 
 /* Added for real WooCommerce price markup and category thumbnails. */
-.category-strip__icon img { width: 36px; height: 36px; object-fit: contain; }
-.product-card__price-row { display: block; text-align: end; }
-.product-card__price-row del { display: block; font-size: var(--fs-2xs); color: var(--color-text-subtle); font-weight: var(--fw-regular); }
-.product-card__price-row ins { text-decoration: none; }
+.category-strip__icon img { width: 32px; height: 32px; object-fit: contain; border-radius: var(--radius-sm); }
+.product-card__price-row { display: flex; gap: var(--space-1) var(--space-2); align-items: baseline; flex-wrap: wrap; text-align: end; }
+.product-card__price-row del { font-size: var(--fs-2xs); color: var(--color-text-subtle); font-weight: var(--fw-regular); text-decoration: line-through; }
+.product-card__price-row ins { text-decoration: none; font-size: inherit; font-weight: inherit; }
 /* The HTML hidden state must win over the prototype's grid display. */
 .hero-section { position: relative; }
 .hero-banner[hidden] { display: none; }
 .hero-banner__dot { cursor: pointer; }
 /* Initial and deliberately empty states: no sample products or prices. */
 .home-empty { padding-block: var(--space-8); }
-.home-empty-products { padding: var(--space-5); color: var(--color-text-secondary); background: var(--color-surface-subtle); border-radius: var(--radius-md); }
+.home-empty-products {
+  padding: var(--space-6);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-subtle);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}

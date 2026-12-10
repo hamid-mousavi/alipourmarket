@@ -13,13 +13,23 @@ $account_url = $account_url ? $account_url : wp_login_url();
 $orders_url  = function_exists( 'wc_get_account_endpoint_url' ) ? wc_get_account_endpoint_url( 'orders' ) : $account_url;
 ?>
 <footer class="site-footer">
-	<?php if ( has_nav_menu( 'footer' ) ) : ?>
-	<div class="container site-footer__main"><nav class="site-footer__nav-groups" aria-label="<?php esc_attr_e( 'منوی فوتر', 'alipour-store' ); ?>">
-		<?php wp_nav_menu( array( 'theme_location' => 'footer', 'container' => false, 'menu_class' => 'site-footer__list', 'fallback_cb' => false, 'walker' => new Alipour_Menu_Walker() ) ); ?>
-	</nav></div>
-	<?php endif; ?>
+	<div class="container site-footer__main">
+		<?php if ( has_nav_menu( 'footer' ) ) : ?>
+			<nav class="site-footer__nav-groups" aria-label="<?php esc_attr_e( 'منوی فوتر', 'alipour-store' ); ?>">
+				<?php wp_nav_menu( array( 'theme_location' => 'footer', 'container' => false, 'menu_class' => 'site-footer__list', 'fallback_cb' => false, 'walker' => new Alipour_Menu_Walker() ) ); ?>
+			</nav>
+		<?php endif; ?>
+		<?php if ( $phone && $phone_href ) : ?>
+			<div class="site-footer__trust">
+				<a href="<?php echo esc_url( 'tel:' . $phone_href ); ?>" class="site-footer__trust-badge tnum" aria-label="<?php esc_attr_e( 'تماس با پشتیبانی', 'alipour-store' ); ?>">
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+					<span class="sr-only"><?php esc_html_e( 'پشتیبانی تلفنی', 'alipour-store' ); ?></span>
+				</a>
+			</div>
+		<?php endif; ?>
+	</div>
 	<div class="site-footer__bottom"><div class="container site-footer__bottom-inner">
-		<?php if ( $phone && $phone_href ) : ?><a href="<?php echo esc_url( 'tel:' . $phone_href ); ?>" class="site-footer__phone tnum"><?php echo esc_html( $phone ); ?></a><?php endif; ?>
+		<?php if ( $phone && $phone_href ) : ?><a href="<?php echo esc_url( 'tel:' . $phone_href ); ?>" class="site-footer__phone tnum"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><?php echo esc_html( $phone ); ?></a><?php endif; ?>
 		<p class="site-footer__copy"><?php printf( esc_html__( 'تمامی حقوق برای %s محفوظ است.', 'alipour-store' ), esc_html( get_bloginfo( 'name' ) ) ); ?></p>
 	</div></div>
 </footer>

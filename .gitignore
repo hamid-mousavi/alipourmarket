@@ -2,3 +2,6 @@
 /.db-local.env
 /docker-compose.local.yml
 /wordpress/
+
+# Preview helper state
+preview/_snapshots/.cache

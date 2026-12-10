@@ -1,5 +1,8 @@
 /* ==========================================================================
    Component: Buttons, Badges & Color Swatches (BEM)
+
+   Step 2: buttons gained a clear press state and a soft brand lift on hover;
+   badges moved to the new radius ladder so pills stay pills.
    ========================================================================== */
 
 .btn {
@@ -18,7 +21,12 @@
   transition: background-color var(--transition-fast),
               border-color var(--transition-fast),
               color var(--transition-fast),
-              box-shadow var(--transition-fast);
+              box-shadow var(--transition-fast),
+              transform var(--transition-fast);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .btn--sm {
@@ -28,7 +36,7 @@
 }
 
 .btn--lg {
-  min-height: 46px;
+  min-height: 48px;
   padding: var(--space-3) var(--space-6);
   font-size: var(--fs-base);
 }
@@ -40,24 +48,29 @@
 .btn--primary {
   background-color: var(--color-primary);
   color: var(--color-text-inverse);
+  box-shadow: var(--shadow-brand);
 }
 
 .btn--primary:hover:not(:disabled) {
   background-color: var(--color-primary-hover);
+  box-shadow: var(--shadow-md), var(--shadow-brand);
 }
 
 .btn--primary:active:not(:disabled) {
   background-color: var(--color-primary-active);
+  box-shadow: var(--shadow-xs);
 }
 
 .btn--accent {
-  background-color: var(--color-accent);
+  background-color: var(--color-accent-strong);
   color: var(--color-text-inverse);
   border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-accent);
 }
 
 .btn--accent:hover:not(:disabled) {
-  background-color: var(--color-accent-hover);
+  background-color: var(--color-accent-strong-hover);
+  box-shadow: var(--shadow-md), var(--shadow-accent);
 }
 
 .btn--outline {
@@ -95,25 +108,28 @@
 }
 
 .btn--icon-circle {
-  width: 36px;
-  height: 36px;
-  min-height: 36px;
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
   padding: 0;
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-border);
   background-color: var(--color-surface);
   color: var(--color-text-primary);
+  transition: border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
 }
 
 .btn--icon-circle:hover:not(:disabled) {
   border-color: var(--color-primary);
   color: var(--color-primary);
+  background-color: var(--color-primary-soft);
 }
 
 .btn:disabled,
 .btn.is-disabled {
   opacity: 0.45;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 /* --- Badges --- */
@@ -125,34 +141,36 @@
   border-radius: var(--radius-pill);
   font-size: var(--fs-2xs);
   font-weight: var(--fw-semibold);
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 .badge--discount {
-  border: 1px solid var(--color-accent);
-  color: var(--color-accent);
-  background-color: var(--color-accent-soft);
+  border: 1px solid transparent;
+  color: var(--color-text-inverse);
+  background: linear-gradient(135deg, var(--color-accent-strong) 0%, var(--color-accent-strong-hover) 100%);
+  box-shadow: 0 2px 6px var(--color-accent-glow);
 }
 
 .badge--bundle {
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background-color: var(--color-primary);
   color: var(--color-text-inverse);
 }
 
 .badge--warning {
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background-color: var(--color-warning-soft);
   color: var(--color-warning);
   border: 1px solid var(--color-warning-border);
 }
 
 .badge--available {
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
-  color: var(--color-accent);
-  border: 1px dashed var(--color-accent);
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.82);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary-border);
   padding: var(--space-1) var(--space-3);
+  font-weight: var(--fw-bold);
 }
 
 /* --- Color Swatches --- */
@@ -164,8 +182,8 @@
 }
 
 .color-swatch {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(0, 0, 0, 0.16);
   background-color: var(--swatch-color, #111111);

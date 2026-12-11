@@ -41,12 +41,24 @@
       image.setAttribute('role', 'button');
       image.setAttribute('tabindex', '0');
       image.setAttribute('aria-pressed', String(active));
+      // On phones these thumbs are restyled into plain dots, so the pressed
+      // state carries the meaning instead of a half-visible thumbnail.
+      if (active) {
+        image.setAttribute('aria-current', 'true');
+      } else {
+        image.removeAttribute('aria-current');
+      }
       const imageLabel = `${label} ${index + 1}${description ? `: ${description}` : ''}`.trim();
       image.setAttribute('aria-label', imageLabel);
       const dot = dots?.children[index];
       if (dot) {
         dot.setAttribute('aria-label', imageLabel);
         dot.setAttribute('aria-pressed', String(active));
+        if (active) {
+          dot.setAttribute('aria-current', 'true');
+        } else {
+          dot.removeAttribute('aria-current');
+        }
       }
       if (active && activeImage !== image) {
         activeImage = image;

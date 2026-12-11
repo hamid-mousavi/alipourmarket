@@ -39,9 +39,36 @@ function alipour_woocommerce_mobile_categories() {
 	?>
 	<nav class="cat-mobile-tabs" aria-label="<?php esc_attr_e( 'دسته‌بندی محصولات', 'alipour-store' ); ?>">
 		<?php foreach ( $terms as $term ) : ?>
-			<?php $url = get_term_link( $term ); if ( is_wp_error( $url ) ) { continue; } ?>
-			<a class="cat-mobile-tabs__item<?php echo is_product_category( $term->term_id ) ? ' is-active' : ''; ?>" href="<?php echo esc_url( $url ); ?>" <?php echo is_product_category( $term->term_id ) ? 'aria-current="page"' : ''; ?>>
-				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+			<?php
+			$url = get_term_link( $term );
+			if ( is_wp_error( $url ) ) {
+				continue;
+			}
+			// The tile shows the category image the owner set in WooCommerce;
+			// there is deliberately no generic icon when a category has none.
+			$thumbnail_id = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
+			// A 56px tile does not need the 300px loop image; the square thumbnail
+			// size keeps the strip light on a phone connection.
+			$term_image   = $thumbnail_id ? wp_get_attachment_image(
+				$thumbnail_id,
+				'thumbnail',
+				false,
+				array(
+					'class'    => 'cat-mobile-tabs__image',
+					'alt'      => '',
+					'loading'  => 'lazy',
+					'decoding' => 'async',
+					'sizes'    => '56px',
+				)
+			) : '';
+			// mbstring is not guaranteed; substr() is safe for the first letter.
+			$initial      = function_exists( 'mb_substr' ) ? mb_substr( $term->name, 0, 1 ) : substr( $term->name, 0, 1 );
+			$is_current   = is_product_category( $term->term_id );
+			?>
+			<a class="cat-mobile-tabs__item<?php echo $is_current ? ' is-active' : ''; ?>" href="<?php echo esc_url( $url ); ?>"<?php echo $is_current ? ' aria-current="page"' : ''; ?>>
+				<span class="cat-mobile-tabs__thumb" aria-hidden="true">
+					<?php echo $term_image ? wp_kses_post( $term_image ) : '<span class="cat-mobile-tabs__initial">' . esc_html( $initial ) . '</span>'; ?>
+				</span>
 				<span><?php echo esc_html( $term->name ); ?></span>
 			</a>
 		<?php endforeach; ?>
@@ -107,14 +134,54 @@ function alipour_show_shop_filters() {
 }
 add_action( 'woocommerce_shop_loop_header', 'alipour_show_shop_filters', 20 );
 
-/** Match FlexSlider's movement to the LTR gallery viewport on product pages. */
+/**
+ * Match FlexSlider's movement to the LTR gallery viewport on product pages and
+ * make swiping feel immediate on touch screens.
+ *
+ * `smoothHeight` is the main source of jank here: it re-measures the slide on
+ * every transition. The gallery images are locked to a 1:1 box, so the height
+ * never changes and the measurement can safely go. `useCSS` swaps jQuery's
+ * per-frame animation for a GPU-friendly CSS transform, and a shorter duration
+ * makes a swipe feel like it followed the finger.
+ */
 function alipour_woocommerce_gallery_carousel_options( $options ) {
 	if ( function_exists( 'is_product' ) && is_product() ) {
-		$options['rtl'] = false;
+		$options['rtl']            = false;
+		$options['useCSS']         = true;
+		$options['smoothHeight']   = false;
+		$options['animation']      = 'slide';
+		$options['animationSpeed'] = 240;
+		$options['touch']          = true;
+		$options['swipe']          = true;
+		$options['animationLoop']  = true;
 	}
 	return $options;
 }
 add_filter( 'woocommerce_single_product_carousel_options', 'alipour_woocommerce_gallery_carousel_options' );
+
+/**
+ * Open no image when the main product photo is clicked.
+ *
+ * WooCommerce wraps every gallery image in an anchor to the full-size file.
+ * Without the lightbox script that anchor navigates to a bare image, which is
+ * never useful on a product page. The anchor is unwrapped while the image
+ * markup itself stays exactly as WooCommerce rendered it.
+ */
+function alipour_remove_gallery_image_link( $html ) {
+	if ( ! is_string( $html ) ) {
+		return $html;
+	}
+	// Only rewrite the predictable shape WooCommerce prints for a photo: one
+	// wrapper div, one anchor, one image. A video thumbnail or a third-party
+	// customisation keeps whatever markup it shipped.
+	if ( false === strpos( $html, 'woocommerce-product-gallery__image' ) || 1 !== substr_count( $html, '<a ' ) || 1 !== substr_count( $html, '</a>' ) ) {
+		return $html;
+	}
+	$unwrapped = preg_replace( '#<a\s[^>]*>#', '', $html, 1 );
+	$unwrapped = null === $unwrapped ? $html : str_replace( '</a>', '', $unwrapped );
+	return $unwrapped;
+}
+add_filter( 'woocommerce_single_product_image_thumbnail_html', 'alipour_remove_gallery_image_link' );
 
 /**
  * Reveal the unmodified WooCommerce gallery early only when it contains one

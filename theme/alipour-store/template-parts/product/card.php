@@ -49,9 +49,14 @@ if ( $is_simple && $product->is_on_sale() ) {
 			'btn--sm',
 			'btn--full',
 		) ) );
+		// Swapping the label to "adding" would resize the button mid-tap, so the
+		// busy state is a separate span plus a spinner, shown by CSS. Nothing is
+		// measured in JS and the button keeps one stable width.
+		$cart_button_label = $product->add_to_cart_text();
 		?>
-		<a href="<?php echo esc_url( $product->add_to_cart_url() ); ?>" data-quantity="1" class="<?php echo esc_attr( $cart_button_class ); ?>" data-product_id="<?php echo esc_attr( $product->get_id() ); ?>" data-product_sku="<?php echo esc_attr( $product->get_sku() ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'افزودن «%s» به سبد خرید', 'alipour-store' ), $product->get_name() ) ); ?>" rel="nofollow"><?php echo esc_html( $product->add_to_cart_text() ); ?></a>
+		<a href="<?php echo esc_url( $product->add_to_cart_url() ); ?>" data-quantity="1" class="<?php echo esc_attr( $cart_button_class ); ?>" data-product_id="<?php echo esc_attr( $product->get_id() ); ?>" data-product_sku="<?php echo esc_attr( $product->get_sku() ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'افزودن «%s» به سبد خرید', 'alipour-store' ), $product->get_name() ) ); ?>" rel="nofollow"><span class="product-card__cta-spinner" aria-hidden="true"></span><span class="product-card__cta-label"><?php echo esc_html( $cart_button_label ); ?></span><span class="product-card__cta-busy" aria-hidden="true"><?php esc_html_e( 'در حال افزودن…', 'alipour-store' ); ?></span></a>
 	<?php elseif ( $product->is_in_stock() ) : ?>
 		<a href="<?php echo esc_url( get_permalink( $product->get_id() ) ); ?>" class="btn btn--subtle btn--sm btn--full product-card__cta"><?php esc_html_e( 'مشاهده محصول', 'alipour-store' ); ?></a>
 	<?php endif; ?>
+	<p class="sr-only" role="status" aria-live="polite" data-product-cart-status></p>
 </article>

@@ -18,9 +18,12 @@ $blocks = alipour_get_home_blocks();
 		if ( 'hero' === $block['type'] ) {
 			$slides = array();
 			while ( $index < $count && 'hero' === $blocks[ $index ]['type'] ) {
-				$slide = $blocks[ $index ];
-				if ( $slide['title'] || $slide['placeholder'] || ( $slide['image_id'] && wp_attachment_is_image( $slide['image_id'] ) ) ) {
-					$slides[] = $slide;
+				// Consecutive banner blocks form one carousel; a block may hold
+				// several images, and those expand into their own slides.
+				foreach ( alipour_home_hero_slides( $blocks[ $index ] ) as $slide ) {
+					if ( $slide['title'] || $slide['subtitle'] || $slide['badge'] || $slide['placeholder'] || ( $slide['image_id'] && wp_attachment_is_image( $slide['image_id'] ) ) ) {
+						$slides[] = $slide;
+					}
 				}
 				++$index;
 			}

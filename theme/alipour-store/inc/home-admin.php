@@ -16,7 +16,14 @@ function alipour_home_admin_assets( $hook ) {
 	}
 	wp_enqueue_media();
 	$path = '/assets/js/home-admin.js';
-	wp_enqueue_script( 'alipour-home-admin', get_theme_file_uri( $path ), array(), (string) filemtime( get_theme_file_path( $path ) ), true );
+	wp_enqueue_script( 'alipour-home-admin', get_theme_file_uri( $path ), array( 'media-editor' ), (string) filemtime( get_theme_file_path( $path ) ), true );
+	wp_add_inline_script( 'alipour-home-admin', 'window.alipourHomeAdmin = ' . wp_json_encode( array(
+		'choose'  => __( 'انتخاب تصویر بنر', 'alipour-store' ),
+		'button'  => __( 'افزودن به بنر', 'alipour-store' ),
+		'back'    => __( 'جابه‌جایی عقب‌تر', 'alipour-store' ),
+		'forward' => __( 'جابه‌جایی جلوتر', 'alipour-store' ),
+		'remove'  => __( 'حذف تصویر', 'alipour-store' ),
+	) ) . ';', 'before' );
 }
 add_action( 'admin_enqueue_scripts', 'alipour_home_admin_assets' );
 
@@ -48,7 +55,32 @@ function alipour_home_admin_row( $block, $index ) {
 		<?php if ( 'hero' === $type ) : ?>
 		<p><label><?php esc_html_e( 'زیرعنوان', 'alipour-store' ); ?><br><input class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[subtitle]" value="<?php echo esc_attr( $block['subtitle'] ); ?>"></label></p>
 		<p><label><?php esc_html_e( 'نشان کوچک', 'alipour-store' ); ?><br><input class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[badge]" value="<?php echo esc_attr( $block['badge'] ); ?>"></label></p>
-		<p><label><?php esc_html_e( 'شناسه تصویر کتابخانه رسانه', 'alipour-store' ); ?><br><input type="number" min="0" class="small-text alipour-image-id" name="<?php echo esc_attr( $prefix ); ?>[image_id]" value="<?php echo esc_attr( $block['image_id'] ); ?>"></label> <button type="button" class="button alipour-select-image"><?php esc_html_e( 'انتخاب تصویر', 'alipour-store' ); ?></button></p>
+		<?php
+		// Images are listed in render order: one image is a plain banner, several
+		// images turn the slot into a slider. The CSV hidden field is the
+		// canonical value; the picker is only an editing surface for it.
+		$banner_images = alipour_home_banner_images( $block );
+		?>
+		<div class="alipour-media" data-alipour-media>
+			<p><strong><?php esc_html_e( 'تصاویر بنر', 'alipour-store' ); ?></strong><br><span class="description"><?php esc_html_e( 'ترتیب تصاویر همان ترتیب نمایش اسلایدهاست؛ با دو تصویر یا بیشتر اسلایدر ساخته می‌شود. عنوان و دکمه به همهٔ اسلایدهای همین بلوک تعلق دارد.', 'alipour-store' ); ?></span></p>
+			<input type="hidden" class="alipour-media__value" name="<?php echo esc_attr( $prefix ); ?>[image_ids]" value="<?php echo esc_attr( implode( ',', $banner_images ) ); ?>">
+			<ul class="alipour-media__list" style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;padding:0;list-style:none">
+				<?php foreach ( $banner_images as $attachment_id ) : ?>
+					<?php $thumb_html = wp_get_attachment_image( $attachment_id, 'thumbnail', false, array( 'alt' => '', 'style' => 'display:block;width:90px;height:90px;object-fit:cover' ) ); ?>
+					<?php if ( ! $thumb_html ) { continue; } ?>
+					<li class="alipour-media__item" data-id="<?php echo esc_attr( $attachment_id ); ?>" style="width:110px;border:1px solid #c3c4c7;border-radius:4px;padding:4px;background:#fff">
+						<?php echo wp_kses_post( $thumb_html ); ?>
+						<div style="display:flex;justify-content:space-between;gap:2px;margin-top:4px">
+							<button type="button" class="button button-small alipour-media__move" data-direction="-1" aria-label="<?php esc_attr_e( 'جابه‌جایی عقب‌تر', 'alipour-store' ); ?>">‹</button>
+							<button type="button" class="button button-small alipour-media__move" data-direction="1" aria-label="<?php esc_attr_e( 'جابه‌جایی جلوتر', 'alipour-store' ); ?>">›</button>
+							<button type="button" class="button button-small alipour-media__remove" aria-label="<?php esc_attr_e( 'حذف تصویر', 'alipour-store' ); ?>">×</button>
+						</div>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+			<p class="alipour-media__empty"<?php echo $banner_images ? ' hidden' : ''; ?>><em><?php esc_html_e( 'هنوز تصویری انتخاب نشده است.', 'alipour-store' ); ?></em></p>
+			<p><button type="button" class="button alipour-media__add"><?php esc_html_e( 'افزودن تصویر', 'alipour-store' ); ?></button> <button type="button" class="button-link alipour-media__clear" style="color:#b32d2e"><?php esc_html_e( 'حذف همه تصاویر', 'alipour-store' ); ?></button></p>
+		</div>
 		<p><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[placeholder]" value="1" <?php checked( $block['placeholder'] ); ?>> <?php esc_html_e( 'اگر تصویری انتخاب نشده، تصویر جایگزین نمایش داده شود.', 'alipour-store' ); ?></label></p>
 		<?php endif; ?>
 		<?php if ( 'hero' === $type || 'products' === $type ) : ?>
@@ -82,7 +114,7 @@ function alipour_home_admin_page() {
 	?>
 	<div class="wrap" dir="rtl">
 		<h1><?php esc_html_e( 'صفحه اول فروشگاه', 'alipour-store' ); ?></h1>
-		<p><?php esc_html_e( 'بلوک‌ها را اضافه کنید، ترتیب دهید و ذخیره کنید. قبل از اولین ذخیره، نمونه‌های اولیه زیر نمایش داده می‌شوند؛ حذف همه و ذخیره، صفحه را عمداً خالی می‌کند. شناسه دسته در صفحه ویرایش دسته ووکامرس قابل مشاهده است. تنظیمات ذخیره‌شده ACF Pro اولویت دارند.', 'alipour-store' ); ?></p>
+		<p><?php esc_html_e( 'بلوک‌ها را اضافه کنید، ترتیب دهید و ذخیره کنید. قبل از اولین ذخیره، نمونه‌های اولیه زیر نمایش داده می‌شوند؛ حذف همه و ذخیره، صفحه را عمداً خالی می‌کند. برای بنر، چند تصویر را به ترتیب انتخاب کنید تا اسلایدر ساخته شود. شناسه دسته در صفحه ویرایش دسته ووکامرس قابل مشاهده است. تنظیمات ذخیره‌شده ACF Pro اولویت دارند.', 'alipour-store' ); ?></p>
 		<?php if ( isset( $_GET['updated'] ) && '1' === $_GET['updated'] ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- informational flag only. ?><div class="notice notice-success"><p><?php esc_html_e( 'تنظیمات ذخیره شد.', 'alipour-store' ); ?></p></div><?php endif; ?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="alipour_save_home_blocks">

@@ -5,3 +5,7 @@
 
 # Preview helper state
 preview/_snapshots/.cache
+
+# Python bytecode from the packaging tests
+__pycache__/
+*.pyc

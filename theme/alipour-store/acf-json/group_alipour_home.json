@@ -47,6 +47,28 @@
               "library": "all"
             },
             {
+              "key": "field_alipour_hero_image_ids",
+              "label": "تصاویر بنر (اسلایدر)",
+              "name": "image_ids",
+              "aria-label": "",
+              "type": "gallery",
+              "instructions": "ترتیب تصاویر همان ترتیب اسلایدهاست. با دو تصویر یا بیشتر، این بنر اسلایدر می‌شود و عنوان و دکمه روی اسلایدها تکرار نمی‌شوند. اگر تصویری اینجا انتخاب نشود، تصویر تک بالا به کار می‌رود.",
+              "required": 0,
+              "conditional_logic": 0,
+              "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+              },
+              "return_format": "id",
+              "library": "all",
+              "min": 0,
+              "max": 12,
+              "insert": "append",
+              "preview_size": "medium",
+              "mime_types": "jpg,jpeg,png,webp,avif,gif"
+            },
+            {
               "key": "field_alipour_hero_placeholder",
               "label": "نمایش تصویر جایگزین در صورت نبود تصویر",
               "name": "placeholder",

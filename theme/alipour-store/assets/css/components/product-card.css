@@ -1,8 +1,8 @@
 /* ==========================================================================
    Component: Product Card (Vertical, Horizontal Mobile, Out-of-Stock, Skeleton)
 
-   Step 3 of the UI refresh. The card is now a self-contained surface:
-   - a tinted media well so product shots read as objects, not floating cutouts
+   The card is a self-contained surface:
+   - the photo bleeds to the card edge (no tinted panel, no inner shadow)
    - a gentle image lift on hover/focus instead of a border colour change
    - discount badge anchored to the media, price hierarchy below it
    - a compact add-to-cart affordance that slides in on pointer devices and
@@ -15,7 +15,9 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: var(--card-pad);
+  /* No outer padding: the media bleeds to the card edge, the text gets its own
+     inset below. */
+  padding: 0;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-lg);
@@ -52,10 +54,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-2);
-  background: radial-gradient(120% 120% at 50% 0%, #ffffff 0%, var(--color-surface-subtle) 70%);
-  border-radius: var(--radius-md);
+  padding: 0;
+  /* The photo sits inside the card itself: no tinted panel, no inner shadow. */
+  background: none;
+  border-radius: 0;
   overflow: hidden;
+  /* Clip the top corners to the card so the photo fills the header. */
+  border-start-start-radius: calc(var(--radius-lg) - 1px);
+  border-start-end-radius: calc(var(--radius-lg) - 1px);
 }
 
 .product-card__img {
@@ -82,7 +88,7 @@
   flex-direction: column;
   gap: var(--space-2);
   flex: 1 1 auto;
-  padding-inline: var(--space-1);
+  padding: var(--space-3) var(--card-pad) var(--card-pad);
 }
 
 .product-card__title {
@@ -106,8 +112,9 @@
   margin-top: auto;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: stretch;
   gap: 2px;
+  width: 100%;
   padding-top: var(--space-1);
 }
 
@@ -115,11 +122,19 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  justify-content: flex-end;
   gap: var(--space-1) var(--space-2);
+  width: 100%;
   font-size: var(--fs-md);
   font-weight: var(--fw-black);
   letter-spacing: var(--ls-heading);
   color: var(--color-text-primary);
+  text-align: end;
+}
+
+/* A long "del + ins" pair must still end at the same edge on desktop. */
+.product-card__price-row > * {
+  margin-inline-start: 0;
 }
 
 .product-card__currency {
@@ -232,7 +247,7 @@
 }
 
 .product-card__cta {
-  margin-top: var(--space-3);
+  margin: 0 var(--card-pad) var(--card-pad);
   transition: opacity var(--transition-base), transform var(--transition-base),
               background-color var(--transition-fast), box-shadow var(--transition-fast);
 }
@@ -242,6 +257,13 @@
     opacity: 0;
     transform: translateY(6px);
     pointer-events: none;
+  }
+
+  /* Feedback must stay on screen: the pointer may already have moved away. */
+  .product-card__cta.is-loading,
+  .product-card__cta.is-added {
+    opacity: 1;
+    transform: translateY(0);
   }
 
   .product-card:hover .product-card__cta,
@@ -263,5 +285,96 @@
 @media (prefers-reduced-motion: reduce) {
   .product-card__cta {
     transform: none;
+  }
+}
+
+/* --- Add-to-cart waiting state ------------------------------------------- */
+
+/* The label is the only visible text; the busy label is swapped in with the
+   spinner so the button keeps one stable width and no layout shift. */
+.product-card__cta-spinner,
+.product-card__cta-busy {
+  display: none;
+}
+
+/* WooCommerce marks the anchor `.loading`/`.added` itself and prints its own
+   icon via ::after inside `.woocommerce`. The card supplies its own spinner,
+   so those decorations are switched off here rather than fought with. */
+.product-card__cta.loading::after,
+.product-card__cta.added::after {
+  content: none;
+  display: none;
+}
+
+.product-card__cta.loading,
+.product-card__cta.added {
+  opacity: 1;
+}
+
+.product-card__cta.is-loading,
+.product-card__cta.loading {
+  cursor: progress;
+  /* A second tap during the request would queue another cart line. */
+  pointer-events: none;
+}
+
+/* The card's own "view cart" link WooCommerce appends after the button. */
+.product-card > .added_to_cart {
+  display: block;
+  margin: 0 var(--card-pad) var(--card-pad);
+  padding: var(--space-2) 0;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  text-align: center;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.product-card__cta.is-loading .product-card__cta-label {
+  /* Keep the text for screen readers: the live region speaks the state too. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.product-card__cta.is-loading .product-card__cta-busy {
+  display: inline;
+}
+
+.product-card__cta.is-loading .product-card__cta-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.15em;
+  animation: product-card-spin 700ms linear infinite;
+}
+
+.product-card__cta.is-added {
+  background-color: var(--color-success);
+}
+
+.product-card__cta.is-added .product-card__cta-spinner {
+  display: none;
+}
+
+@keyframes product-card-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card__cta.is-loading .product-card__cta-spinner {
+    animation: none;
+    /* Without the spin, a visible ring plus the text still reads as progress. */
+    border-inline-end-color: currentColor;
+    opacity: 0.6;
   }
 }

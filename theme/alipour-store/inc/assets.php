@@ -42,6 +42,16 @@ function alipour_assets() {
 	if ( is_front_page() ) {
 		$home_script = '/assets/js/home.js';
 		wp_enqueue_script( 'alipour-home', get_theme_file_uri( $home_script ), array(), (string) filemtime( get_theme_file_path( $home_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+		// The card's own add-to-cart button lives on the front page; the script
+		// only reacts to WooCommerce's events, so it depends on its handler.
+		if ( function_exists( 'is_woocommerce' ) ) {
+			$cart_script = '/assets/js/cart-feedback.js';
+			wp_enqueue_script( 'alipour-cart-feedback', get_theme_file_uri( $cart_script ), array( 'jquery', 'wc-add-to-cart' ), (string) filemtime( get_theme_file_path( $cart_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+			wp_add_inline_script( 'alipour-cart-feedback', 'window.alipourCartFeedback = ' . wp_json_encode( array(
+				'adding' => __( 'در حال افزودن…', 'alipour-store' ),
+				'added'  => __( 'به سبد اضافه شد', 'alipour-store' ),
+			) ) . ';', 'before' );
+		}
 	}
 	if ( function_exists( 'is_cart' ) && is_cart() ) {
 		$cart_script = '/assets/js/woo-cart-coupon.js';

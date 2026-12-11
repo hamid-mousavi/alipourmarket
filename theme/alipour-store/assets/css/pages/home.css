@@ -8,65 +8,180 @@
    separate aisles instead of one long column.
    ========================================================================== */
 
-/* --- Hero Banner --- */
+/* --- Hero Banner (full-bleed slider) ---
+   The banner now spans the whole viewport width instead of the container. It is
+   page-first: the slide shows the owner's image at whatever ratio it was
+   uploaded, capped by a responsive max-height so a square upload cannot push
+   the shelves off screen. Text is optional and, when present, is placed over a
+   legibility scrim. */
 .hero-section {
-  padding-top: var(--space-4);
+  position: relative;
+  width: 100%;
+}
+
+.hero-banner__track {
+  position: relative;
+  width: 100%;
 }
 
 .hero-banner {
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-6) var(--space-4) var(--space-8);
-  border-radius: var(--radius-2xl);
-  /* Brand wash: a cool teal corner fading into a warm sand field. */
-  background:
-    radial-gradient(120% 140% at 100% 0%, rgba(24, 66, 66, 0.16) 0%, rgba(24, 66, 66, 0) 55%),
-    radial-gradient(120% 120% at 0% 100%, rgba(242, 122, 26, 0.14) 0%, rgba(242, 122, 26, 0) 60%),
-    linear-gradient(120deg, #f9f4ee 0%, #f3ece2 55%, #efe6da 100%);
+  width: 100%;
+  max-height: var(--hero-max, 62vh);
   overflow: hidden;
-  min-height: 220px;
+  background: var(--color-surface-subtle);
   isolation: isolate;
 }
 
-/* A hairline ring keeps the banner crisp on white pages. */
-.hero-banner::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 1px solid rgba(24, 66, 66, 0.08);
-  pointer-events: none;
+/* Single-banner pages keep a pleasant rounded card; sliders are edge-to-edge. */
+.hero-section:not(.is-slider) .hero-banner {
+  max-width: var(--container-max);
+  margin-inline: auto;
+  border-radius: var(--radius-2xl);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .hero-banner {
-    grid-template-columns: 1.05fr 0.95fr;
-    padding: var(--space-10) var(--space-12);
-    min-height: 320px;
+    --hero-max: 74vh;
   }
 }
 
+.hero-banner[hidden] {
+  display: none;
+}
+
+/* The JS adds `is-entering` for one frame when a slide swaps in, so the change
+   is a short directional fade instead of a hard cut. The enter direction
+   follows the document direction the banner already reads in. */
+.hero-banner.is-entering {
+  animation: hero-slide-in 420ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes hero-slide-in {
+  from {
+    opacity: 0.35;
+    transform: translateX(-3%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+html[dir="ltr"] .hero-banner.is-entering {
+  animation-name: hero-slide-in-ltr;
+}
+
+@keyframes hero-slide-in-ltr {
+  from {
+    opacity: 0.35;
+    transform: translateX(3%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Touch users often rest a finger on the banner while scrolling; the slider's
+   own gesture handling stays horizontal-only, so vertical scroll is preserved. */
+.hero-section.is-slider {
+  touch-action: pan-y;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-banner.is-entering {
+    animation: none;
+  }
+}
+
+.hero-banner__inner {
+  display: block;
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+}
+
+.hero-banner__visual {
+  display: block;
+  width: 100%;
+}
+
+.hero-banner__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: var(--hero-max, 62vh);
+  object-fit: cover;
+}
+
+/* Text over the photo: a soft gradient from the brand corner keeps contrast
+   predictable no matter what the owner uploads. */
+.hero-banner--overlay .hero-banner__visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(9, 30, 30, 0.78) 0%,
+    rgba(9, 30, 30, 0.55) 38%,
+    rgba(9, 30, 30, 0.12) 62%,
+    rgba(9, 30, 30, 0) 82%
+  );
+  pointer-events: none;
+}
+
+html[dir="ltr"] .hero-banner--overlay .hero-banner__visual::after {
+  background: linear-gradient(
+    270deg,
+    rgba(9, 30, 30, 0.78) 0%,
+    rgba(9, 30, 30, 0.55) 38%,
+    rgba(9, 30, 30, 0.12) 62%,
+    rgba(9, 30, 30, 0) 82%
+  );
+}
+
 .hero-banner__content {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: var(--z-base);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   gap: var(--space-3);
-  z-index: var(--z-base);
+  width: min(560px, 88%);
+  padding: var(--space-5) var(--container-pad);
+}
+
+/* Image-only slides have no overlay content. */
+.hero-banner--image-only .hero-banner__content,
+.hero-banner:not(.hero-banner--overlay) .hero-banner__content {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
 }
 
 .hero-banner__title {
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
   font-weight: var(--fw-black);
   line-height: var(--lh-tight);
   letter-spacing: var(--ls-heading);
-  color: var(--color-primary);
-  max-width: 22ch;
+  color: inherit;
+  text-wrap: balance;
+  max-width: 24ch;
 }
 
 @media (min-width: 768px) {
+  .hero-banner__title {
+    font-size: var(--fs-3xl);
+  }
+}
+
+@media (min-width: 1280px) {
   .hero-banner__title {
     font-size: var(--fs-4xl);
   }
@@ -76,57 +191,76 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
   line-height: var(--lh-snug);
-  color: var(--color-text-secondary);
-  max-width: 36ch;
+  color: inherit;
+  opacity: 0.88;
+  max-width: 34ch;
 }
 
 @media (min-width: 768px) {
   .hero-banner__subtitle {
-    font-size: var(--fs-lg);
+    font-size: var(--fs-md);
   }
 }
 
-.hero-banner__visual {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+/* On very small screens the copy shrinks so it never covers the product shot. */
+@media (max-width: 479px) {
+  .hero-banner__content {
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+  }
 
-.hero-banner__img {
-  width: 100%;
-  max-width: 420px;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
+  .hero-banner__title {
+    font-size: var(--fs-lg);
+  }
+
+  .hero-banner__subtitle {
+    display: none;
+  }
 }
 
 .hero-banner__dots {
   position: absolute;
   bottom: var(--space-4);
   inset-inline: 0;
+  z-index: var(--z-base);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  z-index: var(--z-base);
+  pointer-events: none;
 }
 
 .hero-banner__dot {
+  pointer-events: auto;
   width: 9px;
   height: 9px;
+  padding: 0;
   border-radius: var(--radius-pill);
-  background-color: rgba(24, 66, 66, 0.22);
+  background-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
   transition: width var(--transition-base), background-color var(--transition-base);
 }
 
 .hero-banner__dot:hover {
-  background-color: rgba(24, 66, 66, 0.42);
+  background-color: rgba(255, 255, 255, 0.82);
 }
 
 .hero-banner__dot.is-active {
   width: 26px;
-  background-color: var(--color-primary);
+  background-color: #ffffff;
+}
+
+.hero-banner__dot:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Text-only banner (no image chosen yet). */
+.hero-banner:not(.hero-banner--overlay):not(.hero-banner--image-only) .hero-banner__content {
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(242, 122, 26, 0.18) 0%, rgba(242, 122, 26, 0) 58%),
+    var(--color-primary);
 }
 
 /* --- Category Icon Strip --- */

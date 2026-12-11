@@ -24,10 +24,15 @@ function alipour_normalize_home_blocks( $rows ) {
 			$block[ $field ] = sanitize_text_field( is_scalar( $row[ $field ] ?? null ) ? (string) $row[ $field ] : '' );
 		}
 		$block['link']     = esc_url_raw( is_scalar( $row['link'] ?? null ) ? (string) $row['link'] : '', array( 'http', 'https' ) );
-		$block['image_id'] = absint( $row['image_id'] ?? 0 );
-		$block['source']   = in_array( $row['source'] ?? '', array( 'sale', 'category', 'latest' ), true ) ? $row['source'] : 'latest';
-		$block['category'] = absint( $row['category'] ?? 0 );
-		$block['limit']    = max( 1, min( 12, absint( $row['limit'] ?? 8 ) ) );
+		// Legacy single image (ACF fields and saved options keep using it).
+		$legacy_image      = alipour_home_attachment_ids( $row['image_id'] ?? 0, 1 );
+		$block['image_id'] = $legacy_image ? $legacy_image[0] : 0;
+		// Ordered banner images; a banner slot with more than one becomes a
+		// slider, so this CSV field mirrors the categories field above.
+		$block['image_ids'] = alipour_home_attachment_ids( $row['image_ids'] ?? array(), 12 );
+		$block['source']    = in_array( $row['source'] ?? '', array( 'sale', 'category', 'latest' ), true ) ? $row['source'] : 'latest';
+		$block['category']  = absint( $row['category'] ?? 0 );
+		$block['limit']     = max( 1, min( 12, absint( $row['limit'] ?? 8 ) ) );
 		foreach ( array( 'placeholder', 'automatic', 'show_empty' ) as $flag ) {
 			$block[ $flag ] = in_array( $row[ $flag ] ?? false, array( true, 1, '1' ), true );
 		}
@@ -36,6 +41,81 @@ function alipour_normalize_home_blocks( $rows ) {
 		$blocks[] = $block;
 	}
 	return $blocks;
+}
+
+/**
+ * Turn any saved shape into a list of attachment IDs.
+ *
+ * ACF galleries return plain IDs, ACF image fields may return an array or an
+ * attachment array, and the built-in editor posts a CSV string. All three end
+ * up here so one code path owns the parsing.
+ */
+function alipour_home_attachment_ids( $value, $max = 24 ) {
+	if ( is_scalar( $value ) ) {
+		$value = explode( ',', (string) $value );
+	} elseif ( is_array( $value ) && isset( $value['ID'] ) ) {
+		$value = array( $value['ID'] );
+	}
+	if ( ! is_array( $value ) ) {
+		return array();
+	}
+	$ids = array();
+	foreach ( $value as $item ) {
+		if ( is_array( $item ) ) {
+			$item = $item['ID'] ?? ( $item['id'] ?? 0 );
+		}
+		$id = absint( $item );
+		if ( $id ) {
+			$ids[] = $id;
+		}
+	}
+	return array_slice( array_values( array_unique( $ids ) ), 0, $max );
+}
+
+/** Ordered banner images of one block; the legacy single image is included. */
+function alipour_home_banner_images( $block ) {
+	$images = isset( $block['image_ids'] ) && is_array( $block['image_ids'] ) ? $block['image_ids'] : array();
+	if ( ! empty( $block['image_id'] ) && ! in_array( (int) $block['image_id'], $images, true ) ) {
+		array_unshift( $images, (int) $block['image_id'] );
+	}
+	$valid = array();
+	foreach ( $images as $image_id ) {
+		if ( $image_id && wp_attachment_is_image( $image_id ) ) {
+			$valid[] = (int) $image_id;
+		}
+	}
+	return array_slice( $valid, 0, 12 );
+}
+
+/**
+ * Expand one banner block into carousel slides.
+ *
+ * Overlay copy belongs to a single banner: repeating one headline over several
+ * photos reads as a mistake, so a block with two or more images renders them
+ * as image-only slides that share the block's link. Per-slide text stays
+ * available by adding one banner block per slide.
+ */
+function alipour_home_hero_slides( $block ) {
+	$images = alipour_home_banner_images( $block );
+	if ( count( $images ) < 2 ) {
+		$single             = $block;
+		$single['image_id'] = $images ? $images[0] : 0;
+		return array( $single );
+	}
+	$slides = array();
+	foreach ( $images as $image_id ) {
+		$slides[] = array_merge(
+			$block,
+			array(
+				'image_id'    => $image_id,
+				'title'       => '',
+				'subtitle'    => '',
+				'badge'       => '',
+				'placeholder' => false,
+			)
+		);
+	}
+	return $slides;
 }
 
 /** Defaults are only used before the owner saves the built-in editor. */

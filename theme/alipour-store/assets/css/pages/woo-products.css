@@ -1,9 +1,16 @@
 /* Product archives and single products: WooCommerce's templates and hooks stay intact. */
 .woocommerce .alipour-woocommerce-content { --alipour-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b5563' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
-.cat-mobile-tabs { display: flex; gap: var(--space-2); overflow-x: auto; padding-block: var(--space-2) var(--space-4); scrollbar-width: none; }
+/* Category strip: the tile art comes from the live category image, so the row
+   matches the storefront instead of repeating one generic glyph per tile. */
+.cat-mobile-tabs { display: flex; gap: var(--space-2); overflow-x: auto; padding-block: var(--space-2) var(--space-4); scrollbar-width: none; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
 .cat-mobile-tabs::-webkit-scrollbar { display: none; }
-.cat-mobile-tabs__item { flex: 0 0 auto; min-width: 72px; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2); color: var(--color-text-secondary); font-size: var(--fs-xs); text-align: center; }
+.cat-mobile-tabs__item { flex: 0 0 auto; min-width: 76px; max-width: 96px; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) var(--space-2); border-radius: var(--radius-lg); color: var(--color-text-secondary); font-size: var(--fs-xs); line-height: 1.35; text-align: center; scroll-snap-align: start; transition: color var(--transition-fast); }
+.cat-mobile-tabs__item > span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.cat-mobile-tabs__thumb { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-border); transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }
+.cat-mobile-tabs__image { width: 100%; height: 100%; object-fit: cover; }
+.cat-mobile-tabs__initial { display: grid; place-items: center; width: 100%; height: 100%; font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--color-primary); background: var(--color-primary-soft); }
 .cat-mobile-tabs__item.is-active { color: var(--color-primary); font-weight: var(--fw-bold); }
+.cat-mobile-tabs__item.is-active .cat-mobile-tabs__thumb { border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary-soft); }
 @media (min-width: 768px) { .cat-mobile-tabs { display: none; } }
 
 /* Owner-configured WooCommerce widgets; the disclosure works without JavaScript. */
@@ -27,8 +34,36 @@
 .shop-filter-widget .price_slider_amount button { margin-top: var(--space-3); }
 .shop-filter-widget :is(select, .price_slider_amount input[type="text"]):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
-.woocommerce .alipour-woocommerce-content .woocommerce-breadcrumb { margin-bottom: var(--space-4); color: var(--color-text-secondary); overflow-wrap: anywhere; }
-.woocommerce .alipour-woocommerce-content .woocommerce-products-header__title { font-size: var(--fs-xl); margin-block: var(--space-2) var(--space-4); }
+/* Archive header: breadcrumb, title and toolbar read as one calm band, the
+   same rhythm the home page uses between its sections. */
+.woocommerce .alipour-woocommerce-content .woocommerce-breadcrumb {
+  margin-bottom: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+.woocommerce .alipour-woocommerce-content .woocommerce-breadcrumb a { color: var(--color-text-secondary); }
+.woocommerce .alipour-woocommerce-content .woocommerce-breadcrumb a:hover { color: var(--color-primary); text-decoration: underline; }
+.woocommerce .alipour-woocommerce-content .woocommerce-products-header {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.woocommerce .alipour-woocommerce-content .woocommerce-products-header__title {
+  margin-block: var(--space-1) var(--space-2);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-black);
+  letter-spacing: var(--ls-heading);
+  line-height: var(--lh-tight);
+  color: var(--color-primary);
+}
+.woocommerce .alipour-woocommerce-content .term-description {
+  max-width: 68ch;
+  margin-bottom: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+}
+.woocommerce .alipour-woocommerce-content .term-description :is(p, ul, ol) { margin-block: 0 var(--space-2); }
 .woocommerce .alipour-woocommerce-content .woocommerce-result-count,
 .woocommerce .alipour-woocommerce-content .woocommerce-ordering { margin-bottom: var(--space-4); }
 .woocommerce .alipour-woocommerce-content .woocommerce-ordering select { max-width: 100%; min-height: 42px; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-primary); }
@@ -89,6 +124,8 @@ body.woocommerce:has(.shop-filter-widget .select2-container--open) .select2-cont
   align-items: start;
   column-gap: var(--space-3);
 }
+/* The photo sits directly on the card: no tinted well, no inset padding, so an
+   archive tile reads like the home product card instead of a framed thumbnail. */
 .woocommerce .alipour-woocommerce-content ul.products li.product a img {
   grid-column: 1;
   grid-row: 1 / span 5;
@@ -97,9 +134,9 @@ body.woocommerce:has(.shop-filter-widget .select2-container--open) .select2-cont
   aspect-ratio: 1;
   object-fit: contain;
   margin: 0 auto;
-  padding: var(--space-1);
+  padding: 0;
   border-radius: var(--radius-md);
-  background: radial-gradient(120% 120% at 50% 0%, #ffffff 0%, var(--color-surface-subtle) 75%);
+  background: transparent;
   transition: transform var(--transition-slow);
 }
 .woocommerce .alipour-woocommerce-content ul.products li.product:hover a img { transform: scale(1.03); }
@@ -216,13 +253,38 @@ body.woocommerce:has(.shop-filter-widget .select2-container--open) .select2-cont
 }
 .woocommerce .alipour-woocommerce-content .woocommerce-pagination ul li a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
+/* Phones get the same 2-up tiles as the home shelves. The compact photo+text
+   row layout only works when a tile is wide enough, so on small screens the
+   tile stacks: photo on top, title and price underneath. */
+@media (max-width: 479px) {
+  .woocommerce .alipour-woocommerce-content ul.products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  .woocommerce .alipour-woocommerce-content ul.products li.product { padding: 0 0 var(--space-2); overflow: hidden; }
+  .woocommerce .alipour-woocommerce-content ul.products li.product a.woocommerce-LoopProduct-link { display: block; }
+  .woocommerce .alipour-woocommerce-content ul.products li.product a img {
+    max-width: none;
+    margin: 0 0 var(--space-2);
+    border-radius: 0;
+  }
+  .woocommerce .alipour-woocommerce-content ul.products li.product .woocommerce-loop-product__title { padding: 0 var(--space-2); font-size: var(--fs-xs); }
+  .woocommerce .alipour-woocommerce-content ul.products li.product .price { margin: var(--space-1) 0 0; padding: 0 var(--space-2); font-size: var(--fs-sm); }
+  .woocommerce .alipour-woocommerce-content ul.products li.product .star-rating,
+  .woocommerce .alipour-woocommerce-content ul.products li.product .alipour-loop-stock { margin-inline: var(--space-2); }
+  .woocommerce .alipour-woocommerce-content ul.products li.product .button { margin: var(--space-2); width: calc(100% - (var(--space-2) * 2)); }
+  .woocommerce .alipour-woocommerce-content ul.products li.product .onsale { top: var(--space-2); left: var(--space-2); }
+}
+@media (min-width: 480px) {
+  .woocommerce .alipour-woocommerce-content ul.products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+}
 @media (min-width: 640px) {
   .woocommerce .alipour-woocommerce-content ul.products { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
   .woocommerce .alipour-woocommerce-content ul.products li.product a.woocommerce-LoopProduct-link { display: block; }
   .woocommerce .alipour-woocommerce-content ul.products li.product a img { margin: var(--space-1) auto var(--space-3); }
 }
 @media (min-width: 1024px) {
-  .woocommerce .alipour-woocommerce-content ul.products { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .woocommerce .alipour-woocommerce-content ul.products { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .woocommerce .alipour-woocommerce-content ul.products { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 /* Product details, variation controls and purchase form are generated by WooCommerce. */
@@ -238,9 +300,72 @@ body.woocommerce:has(.shop-filter-widget .select2-container--open) .select2-cont
   box-shadow: var(--shadow-sm);
 }
 /* The viewport follows the FlexSlider direction selected at initialisation. */
-.woocommerce.single-product .alipour-woocommerce-content .woocommerce-product-gallery .flex-viewport { direction: ltr; }
+.woocommerce.single-product .alipour-woocommerce-content .woocommerce-product-gallery .flex-viewport {
+  direction: ltr;
+  /* Hardware-accelerated slide transition; matching the carousel animationSpeed
+     (240ms) keeps the dots and the swipe in step. */
+  transition: height 0ms;
+  touch-action: pan-y pinch-zoom;
+}
+.woocommerce.single-product .alipour-woocommerce-content .woocommerce-product-gallery .slides,
+.woocommerce.single-product .alipour-woocommerce-content .woocommerce-product-gallery .slides > li {
+  will-change: transform;
+  backface-visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .woocommerce.single-product .alipour-woocommerce-content .woocommerce-product-gallery .slides { transition-duration: 0s !important; }
+}
+
+/* --- Mobile gallery: soft sliding -----------------------------------------
+   On phones the gallery is a swipe strip. flexslider still animates the track
+   with a transform, so the smoothing work is: keep the layer on the GPU, make
+   the image itself crossfade while the track travels, and let the dot strip
+   glide between positions instead of jumping. */
+@media (max-width: 767px) {
+  .woocommerce.single-product .alipour-woocommerce-content .woocommerce-product-gallery .slides {
+    transition: transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1) !important;
+  }
+
+  .woocommerce.single-product .alipour-woocommerce-content .woocommerce-product-gallery .woocommerce-product-gallery__image img {
+    transition: opacity 260ms ease;
+  }
+
+  .woocommerce.single-product .alipour-woocommerce-content .woocommerce-product-gallery .flex-control-thumbs {
+    scroll-behavior: smooth;
+    scroll-snap-type: x proximity;
+  }
+
+  .woocommerce.single-product .alipour-woocommerce-content .woocommerce-product-gallery .flex-control-thumbs li {
+    scroll-snap-align: center;
+  }
+
+  .woocommerce.single-product .alipour-woocommerce-content .woocommerce-product-gallery .flex-control-thumbs li img {
+    transition: background-color 220ms ease-out;
+  }
+
+  .woocommerce.single-product .alipour-woocommerce-content .woocommerce-product-gallery .flex-control-nav {
+    transition: transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+}
 html.alipour-gallery-rtl .woocommerce.single-product .alipour-woocommerce-content .woocommerce-product-gallery .flex-viewport { direction: rtl; }
-.woocommerce.single-product .alipour-woocommerce-content > div.product .woocommerce-product-gallery img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.woocommerce.single-product .alipour-woocommerce-content > div.product .woocommerce-product-gallery img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  /* A product photo is not a link target: no zoom cursor, no magnifier hint. */
+  cursor: default;
+}
+.woocommerce.single-product .alipour-woocommerce-content > div.product .woocommerce-product-gallery a {
+  cursor: default;
+  pointer-events: none;
+}
+.woocommerce.single-product .alipour-woocommerce-content > div.product .woocommerce-product-gallery .flex-control-thumbs img {
+  pointer-events: auto;
+}
+.woocommerce.single-product .alipour-woocommerce-content > div.product .woocommerce-product-gallery .flex-nav-prev,
+.woocommerce.single-product .alipour-woocommerce-content > div.product .woocommerce-product-gallery .flex-nav-next {
+  pointer-events: auto;
+}
 /* On phones the existing, keyboard-accessible FlexSlider thumbnails become dots. */
 @media (max-width: 767px) {
   .woocommerce.single-product .alipour-woocommerce-content > div.product .woocommerce-product-gallery .flex-control-thumbs { display: flex; direction: rtl; width: max-content; max-width: 100%; margin: var(--space-2) auto 0; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
@@ -315,6 +440,35 @@ html.alipour-gallery-rtl .woocommerce.single-product .alipour-woocommerce-conten
   transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 .woocommerce.single-product .alipour-woocommerce-content > div.product form.cart .single_add_to_cart_button:hover { background: var(--color-primary-hover); box-shadow: var(--shadow-md), var(--shadow-brand); }
+/* The buy button reports its own progress: WooCommerce adds `.loading` for the
+   duration of the request, so the spinner hangs off that class and no extra
+   script has to watch this form. */
+.woocommerce.single-product .alipour-woocommerce-content > div.product form.cart .single_add_to_cart_button.loading,
+.woocommerce.single-product .alipour-woocommerce-content > div.product form.cart .single_add_to_cart_button[aria-busy="true"] {
+  position: relative;
+  padding-inline-end: calc(var(--space-3) + 1.5em);
+  cursor: progress;
+  pointer-events: none;
+}
+.woocommerce.single-product .alipour-woocommerce-content > div.product form.cart .single_add_to_cart_button.loading::after,
+.woocommerce.single-product .alipour-woocommerce-content > div.product form.cart .single_add_to_cart_button[aria-busy="true"]::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: var(--space-3);
+  top: 50%;
+  width: 1em;
+  height: 1em;
+  margin-top: -0.5em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: alipour-buy-spin 700ms linear infinite;
+}
+@keyframes alipour-buy-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .woocommerce.single-product .alipour-woocommerce-content > div.product form.cart .single_add_to_cart_button.loading::after,
+  .woocommerce.single-product .alipour-woocommerce-content > div.product form.cart .single_add_to_cart_button[aria-busy="true"]::after { animation: none; opacity: 0.7; }
+}
 .woocommerce.single-product .alipour-woocommerce-content > div.product form.cart .quantity { float: none; margin: var(--space-2) 0; }
 .woocommerce.single-product .alipour-woocommerce-content > div.product form.cart .quantity .qty { width: 5.5rem; max-width: 100%; min-height: 42px; padding: var(--space-2); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-primary); text-align: center; }
 /* Use the original variation table, labels, select and reset link. */

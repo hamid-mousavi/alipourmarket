@@ -130,8 +130,9 @@
 
 .badge--discount {
   border: 1px solid var(--color-accent);
-  color: var(--color-accent);
-  background-color: var(--color-accent-soft);
+  background-color: var(--color-accent);
+  /* Dark text on the accent keeps the compact badge above WCAG AA contrast. */
+  color: var(--color-text-primary);
 }
 
 .badge--bundle {

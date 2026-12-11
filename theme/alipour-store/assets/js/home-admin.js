@@ -18,9 +18,25 @@
     if (event.target.closest('.alipour-row-remove')) row.remove();
     if (event.target.closest('.alipour-row-up') && row.previousElementSibling) rows.insertBefore(row, row.previousElementSibling);
     if (event.target.closest('.alipour-row-down') && row.nextElementSibling) rows.insertBefore(row.nextElementSibling, row);
-    if (event.target.closest('.alipour-select-image') && window.wp && window.wp.media) {
-      const frame = window.wp.media({title:'انتخاب تصویر بنر',button:{text:'انتخاب'},library:{type:'image'},multiple:false});
-      frame.on('select', () => { const attachment = frame.state().get('selection').first(); if (attachment) row.querySelector('.alipour-image-id').value = attachment.id; });
+    const field = event.target.closest('.alipour-media-field');
+    if (field && event.target.closest('.alipour-remove-image')) {
+      field.querySelector('.alipour-image-id').value = '';
+      field.querySelector('.alipour-media-field__preview').textContent = '';
+    }
+    if (field && event.target.closest('.alipour-select-image') && window.wp && window.wp.media) {
+      const frame = window.wp.media({title:'انتخاب تصویر',button:{text:'انتخاب'},library:{type:'image'},multiple:false});
+      frame.on('select', () => {
+        const attachment = frame.state().get('selection').first();
+        if (!attachment) return;
+        const data = attachment.attributes;
+        field.querySelector('.alipour-image-id').value = attachment.id;
+        const preview = field.querySelector('.alipour-media-field__preview');
+        preview.textContent = '';
+        const img = document.createElement('img');
+        img.src = (data.sizes && data.sizes.thumbnail && data.sizes.thumbnail.url) || data.url;
+        img.alt = '';
+        preview.append(img);
+      });
       frame.open();
     }
   });

@@ -1,0 +1,10 @@
+.alipour-home-row { border: 1px solid #c3c4c7; padding: 16px; margin: 16px 0; background: #fff; }
+.alipour-home-row legend { padding: 0 8px; }
+.alipour-home-row .regular-text { max-width: 100%; }
+.alipour-media-field { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.alipour-media-field__label { flex: 1 0 100%; font-weight: 600; }
+.alipour-media-field__preview { width: 72px; height: 72px; border: 1px dashed #c3c4c7; background: #f6f7f7; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.alipour-media-field__preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.alipour-home-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
+.alipour-home-item { border: 1px solid #dcdcde; background: #f9f9f9; padding: 12px; }
+.alipour-home-item input[type="text"], .alipour-home-item input[type="url"], .alipour-home-item select { width: 100%; margin-bottom: 6px; }

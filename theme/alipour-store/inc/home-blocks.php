@@ -5,6 +5,70 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+/** Maximum number of items each repeating block can hold. */
+function alipour_home_item_limits() {
+	return array( 'banner_grid' => 4, 'brands' => 12, 'trust' => 6 );
+}
+
+/** Icons available to the trust bar. Static, trusted SVG markup. */
+function alipour_home_icons() {
+	return array(
+		'shield'  => array( 'label' => __( 'سپر (اصالت و گارانتی)', 'alipour-store' ), 'svg' => '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>' ),
+		'truck'   => array( 'label' => __( 'کامیون (ارسال)', 'alipour-store' ), 'svg' => '<path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>' ),
+		'headset' => array( 'label' => __( 'هدست (پشتیبانی)', 'alipour-store' ), 'svg' => '<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20c0 1-2 2-5 2"/>' ),
+		'card'    => array( 'label' => __( 'کارت (پرداخت)', 'alipour-store' ), 'svg' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>' ),
+		'return'  => array( 'label' => __( 'بازگشت (مرجوعی)', 'alipour-store' ), 'svg' => '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>' ),
+		'star'    => array( 'label' => __( 'ستاره (کیفیت)', 'alipour-store' ), 'svg' => '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/>' ),
+		'gift'    => array( 'label' => __( 'هدیه', 'alipour-store' ), 'svg' => '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8c-2-4-6-3-5 0 .5 1.5 3 1 5 0zm0 0c2-4 6-3 5 0-.5 1.5-3 1-5 0z"/>' ),
+		'clock'   => array( 'label' => __( 'ساعت (سرعت)', 'alipour-store' ), 'svg' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' ),
+	);
+}
+
+/** Starting content for the trust bar; the owner edits it in the admin page. */
+function alipour_home_trust_defaults() {
+	return array(
+		array( 'icon' => 'shield', 'title' => __( 'ضمانت اصالت کالا', 'alipour-store' ), 'text' => __( 'تضمین اصل بودن محصولات', 'alipour-store' ) ),
+		array( 'icon' => 'truck', 'title' => __( 'ارسال به سراسر کشور', 'alipour-store' ), 'text' => __( 'ارسال سریع و مطمئن', 'alipour-store' ) ),
+		array( 'icon' => 'headset', 'title' => __( 'پشتیبانی', 'alipour-store' ), 'text' => __( 'پاسخگویی در ساعات کاری', 'alipour-store' ) ),
+		array( 'icon' => 'card', 'title' => __( 'پرداخت امن', 'alipour-store' ), 'text' => __( 'پرداخت آنلاین از درگاه معتبر', 'alipour-store' ) ),
+	);
+}
+
+/** Normalize the repeating items of banner_grid, brands and trust blocks. */
+function alipour_normalize_home_items( $type, $items ) {
+	$limits = alipour_home_item_limits();
+	if ( ! isset( $limits[ $type ] ) || ! is_array( $items ) ) {
+		return array();
+	}
+	$icons = alipour_home_icons();
+	$out   = array();
+	foreach ( array_slice( array_values( $items ), 0, $limits[ $type ] ) as $item ) {
+		if ( ! is_array( $item ) ) {
+			continue;
+		}
+		$icon = sanitize_key( is_scalar( $item['icon'] ?? null ) ? (string) $item['icon'] : '' );
+		$clean = array(
+			'image_id' => absint( $item['image_id'] ?? 0 ),
+			'link'     => esc_url_raw( is_scalar( $item['link'] ?? null ) ? (string) $item['link'] : '', array( 'http', 'https' ) ),
+			'title'    => sanitize_text_field( is_scalar( $item['title'] ?? null ) ? (string) $item['title'] : '' ),
+			'text'     => sanitize_text_field( is_scalar( $item['text'] ?? null ) ? (string) $item['text'] : '' ),
+			'icon'     => isset( $icons[ $icon ] ) ? $icon : 'shield',
+		);
+		// Empty slots in the admin form are dropped here.
+		if ( 'banner_grid' === $type && ! $clean['image_id'] ) {
+			continue;
+		}
+		if ( 'brands' === $type && ! $clean['image_id'] && '' === $clean['title'] ) {
+			continue;
+		}
+		if ( 'trust' === $type && '' === $clean['title'] ) {
+			continue;
+		}
+		$out[] = $clean;
+	}
+	return $out;
+}
+
 /** Normalize both ACF and the built-in editor through the same allowlist. */
 function alipour_normalize_home_blocks( $rows ) {
 	if ( ! is_array( $rows ) ) {
@@ -16,7 +80,7 @@ function alipour_normalize_home_blocks( $rows ) {
 			continue;
 		}
 		$type = sanitize_key( $row['acf_fc_layout'] ?? $row['type'] ?? '' );
-		if ( ! in_array( $type, array( 'hero', 'categories', 'products' ), true ) ) {
+		if ( ! in_array( $type, array( 'hero', 'banner_grid', 'categories', 'products', 'brands', 'trust' ), true ) ) {
 			continue;
 		}
 		$block = array( 'type' => $type );
@@ -24,7 +88,12 @@ function alipour_normalize_home_blocks( $rows ) {
 			$block[ $field ] = sanitize_text_field( is_scalar( $row[ $field ] ?? null ) ? (string) $row[ $field ] : '' );
 		}
 		$block['link']     = esc_url_raw( is_scalar( $row['link'] ?? null ) ? (string) $row['link'] : '', array( 'http', 'https' ) );
-		$block['image_id'] = absint( $row['image_id'] ?? 0 );
+		$block['image_id']        = absint( $row['image_id'] ?? 0 );
+		$block['image_mobile_id'] = absint( $row['image_mobile_id'] ?? 0 );
+		$block['layout']          = 'full' === ( $row['layout'] ?? '' ) ? 'full' : 'split';
+		$columns                  = absint( $row['columns'] ?? 2 );
+		$block['columns']         = in_array( $columns, array( 1, 2, 3, 4 ), true ) ? $columns : 2;
+		$block['items']           = alipour_normalize_home_items( $type, $row['items'] ?? array() );
 		$block['source']   = in_array( $row['source'] ?? '', array( 'sale', 'category', 'latest' ), true ) ? $row['source'] : 'latest';
 		$block['category'] = absint( $row['category'] ?? 0 );
 		$block['limit']    = max( 1, min( 12, absint( $row['limit'] ?? 8 ) ) );
@@ -55,6 +124,7 @@ function alipour_default_home_blocks() {
 			array( 'type' => 'categories', 'automatic' => true ),
 			array( 'type' => 'products', 'title' => __( 'خوش قیمت ویژه', 'alipour-store' ), 'source' => 'sale', 'limit' => 8, 'link' => $shop_url, 'link_label' => __( 'مشاهده لیست', 'alipour-store' ) ),
 			array( 'type' => 'products', 'title' => __( 'جدیدترین محصولات', 'alipour-store' ), 'source' => 'latest', 'limit' => 8, 'link' => $shop_url, 'link_label' => __( 'مشاهده لیست', 'alipour-store' ), 'show_empty' => true ),
+			array( 'type' => 'trust', 'items' => alipour_home_trust_defaults() ),
 		)
 	);
 }

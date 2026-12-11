@@ -15,22 +15,17 @@ $groups      = array();
 if ( $menu_items ) {
 	foreach ( $menu_items as $item ) {
 		if ( ! $item->menu_item_parent ) {
-			$groups[ $item->ID ] = array( 'title' => $item->title, 'url' => $item->url, 'children' => array() );
-		}
-	}
-	$parents = array();
-	foreach ( $menu_items as $item ) {
-		$parents[ $item->ID ] = (int) $item->menu_item_parent;
-	}
-	foreach ( $menu_items as $item ) {
-		$parent = (int) $item->menu_item_parent;
-		$seen   = array();
-		while ( $parent && ! isset( $groups[ $parent ] ) && isset( $parents[ $parent ] ) && ! isset( $seen[ $parent ] ) ) {
-			$seen[ $parent ] = true;
-			$parent          = $parents[ $parent ];
-		}
-		if ( $parent && isset( $groups[ $parent ] ) ) {
-			$groups[ $parent ]['children'][] = array( 'title' => $item->title, 'url' => $item->url );
+			$term_id = 'product_cat' === $item->object ? absint( $item->object_id ) : 0;
+			$term    = $term_id ? get_term( $term_id, 'product_cat' ) : null;
+			if ( ! ( $term instanceof WP_Term ) ) {
+				$term_id = 0;
+			}
+			$groups[] = array(
+				'title'         => $item->title,
+				'url'           => $item->url,
+				'term_id'       => $term_id,
+				'thumbnail_id'  => $term_id ? absint( get_term_meta( $term_id, 'thumbnail_id', true ) ) : 0,
+			);
 		}
 	}
 } elseif ( taxonomy_exists( 'product_cat' ) ) {
@@ -40,20 +35,19 @@ if ( $menu_items ) {
 			if ( ! $term->parent ) {
 				$link = get_term_link( $term );
 				if ( ! is_wp_error( $link ) ) {
-					$groups[ $term->term_id ] = array( 'title' => $term->name, 'url' => $link, 'children' => array() );
-				}
-			}
-		}
-		foreach ( $terms as $term ) {
-			if ( $term->parent && isset( $groups[ $term->parent ] ) ) {
-				$link = get_term_link( $term );
-				if ( ! is_wp_error( $link ) ) {
-					$groups[ $term->parent ]['children'][] = array( 'title' => $term->name, 'url' => $link );
+					$groups[] = array(
+						'title'        => $term->name,
+						'url'          => $link,
+						'term_id'      => (int) $term->term_id,
+						'thumbnail_id' => absint( get_term_meta( $term->term_id, 'thumbnail_id', true ) ),
+					);
 				}
 			}
 		}
 	}
 }
+$groups           = array_values( $groups );
+$category_brands  = $groups ? alipour_get_category_brands( array_column( $groups, 'term_id' ) ) : array();
 ?>
 <header class="site-header">
 	<div class="container site-header__inner">
@@ -89,17 +83,48 @@ if ( $menu_items ) {
 	<?php if ( $groups ) : ?>
 	<div id="megamenu" class="megamenu" hidden>
 		<div class="container megamenu__inner">
-			<div class="megamenu__sidebar" aria-label="<?php esc_attr_e( 'دسته‌بندی‌های اصلی', 'alipour-store' ); ?>">
-			<?php $index = 0; foreach ( $groups as $group ) : ?>
-				<button type="button" class="megamenu__cat-btn js-megamenu-cat<?php echo 0 === $index ? ' is-active' : ''; ?>" aria-expanded="<?php echo 0 === $index ? 'true' : 'false'; ?>" aria-controls="mega-panel-<?php echo esc_attr( $index ); ?>"><?php echo esc_html( $group['title'] ); ?></button>
-			<?php ++$index; endforeach; ?>
+			<div class="megamenu__sidebar" role="group" aria-label="<?php esc_attr_e( 'دسته‌بندی‌های اصلی', 'alipour-store' ); ?>">
+			<?php foreach ( $groups as $index => $group ) : ?>
+				<button type="button" id="mega-category-<?php echo esc_attr( $index ); ?>" class="megamenu__cat-btn js-megamenu-cat<?php echo 0 === $index ? ' is-active' : ''; ?>" aria-expanded="<?php echo 0 === $index ? 'true' : 'false'; ?>" aria-controls="mega-panel-<?php echo esc_attr( $index ); ?>">
+					<?php if ( $group['thumbnail_id'] && wp_attachment_is_image( $group['thumbnail_id'] ) ) : ?>
+						<?php echo wp_get_attachment_image( $group['thumbnail_id'], 'woocommerce_thumbnail', false, array( 'class' => 'megamenu__cat-icon', 'loading' => 'lazy', 'decoding' => 'async', 'alt' => '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress attachment markup. ?>
+					<?php else : ?>
+						<svg class="megamenu__cat-icon megamenu__cat-icon--fallback" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+					<?php endif; ?>
+					<span><?php echo esc_html( $group['title'] ); ?></span>
+				</button>
+			<?php endforeach; ?>
 			</div>
-			<?php $index = 0; foreach ( $groups as $group ) : ?>
-			<div class="megamenu__panel" id="mega-panel-<?php echo esc_attr( $index ); ?>" <?php echo 0 === $index ? '' : 'hidden'; ?>>
-				<a href="<?php echo esc_url( $group['url'] ); ?>" class="megamenu__panel-header"><?php echo esc_html( $group['title'] ); ?></a>
-				<div class="megamenu__brand-grid"><?php foreach ( $group['children'] as $child ) : ?><a href="<?php echo esc_url( $child['url'] ); ?>" class="megamenu__brand-card"><?php echo esc_html( $child['title'] ); ?></a><?php endforeach; ?></div>
+			<?php foreach ( $groups as $index => $group ) : ?>
+			<div class="megamenu__panel" id="mega-panel-<?php echo esc_attr( $index ); ?>" aria-labelledby="mega-category-<?php echo esc_attr( $index ); ?>" <?php echo 0 === $index ? '' : 'hidden'; ?>>
+				<a href="<?php echo esc_url( $group['url'] ); ?>" class="megamenu__panel-header">
+					<span><?php printf( esc_html__( 'نمایش همه محصولات %s', 'alipour-store' ), esc_html( $group['title'] ) ); ?></span>
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+				</a>
+				<?php $brands = isset( $category_brands[ $group['term_id'] ] ) ? $category_brands[ $group['term_id'] ] : array(); ?>
+				<?php if ( $brands ) : ?>
+					<div class="megamenu__brand-grid">
+						<?php foreach ( $brands as $brand ) : ?>
+							<?php
+							$brand_url = alipour_get_category_brand_filter_url( $group['term_id'], $brand->term_id );
+							if ( is_wp_error( $brand_url ) ) {
+								continue;
+							}
+							$brand_thumbnail_id = absint( get_term_meta( $brand->term_id, 'thumbnail_id', true ) );
+							?>
+							<a href="<?php echo esc_url( $brand_url ); ?>" class="megamenu__brand-card">
+								<?php if ( $brand_thumbnail_id && wp_attachment_is_image( $brand_thumbnail_id ) ) : ?>
+									<?php echo wp_get_attachment_image( $brand_thumbnail_id, 'woocommerce_thumbnail', false, array( 'class' => 'megamenu__brand-logo', 'loading' => 'lazy', 'decoding' => 'async', 'alt' => '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress attachment markup. ?>
+								<?php endif; ?>
+								<span class="megamenu__brand-name"><?php echo esc_html( $brand->name ); ?></span>
+							</a>
+						<?php endforeach; ?>
+					</div>
+				<?php else : ?>
+					<p class="megamenu__empty"><?php esc_html_e( 'برای این دسته برندی ثبت نشده است.', 'alipour-store' ); ?></p>
+				<?php endif; ?>
 			</div>
-			<?php ++$index; endforeach; ?>
+			<?php endforeach; ?>
 		</div>
 	</div>
 	<?php endif; ?>

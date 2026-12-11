@@ -4,7 +4,31 @@
  * @package Alipour_Store
  */
 defined( 'ABSPATH' ) || exit;
-$block = $args['block'];
+$block     = $args['block'];
+$has_image = $block['image_id'] && wp_attachment_is_image( $block['image_id'] );
+if ( 'full' === $block['layout'] && $has_image ) :
+	// Full-width banner: the image carries the message, the whole banner is the link.
+	$attributes = array( 'decoding' => 'async', 'loading' => $args['priority'] ? 'eager' : 'lazy', 'sizes' => apply_filters( 'alipour_hero_full_image_sizes', '(min-width: 1440px) 1376px, calc(100vw - 32px)', $block['image_id'] ) );
+	if ( $args['priority'] ) {
+		$attributes['fetchpriority'] = 'high';
+	}
+	if ( $block['title'] ) {
+		$attributes['alt'] = $block['title'];
+	}
+	$mobile = $block['image_mobile_id'] && wp_attachment_is_image( $block['image_mobile_id'] ) ? wp_get_attachment_image_src( $block['image_mobile_id'], 'large' ) : false;
+	$label  = $block['title'] ? $block['title'] : ( $block['link_label'] ? $block['link_label'] : __( 'مشاهده پیشنهاد', 'alipour-store' ) );
+	?>
+<div class="hero-banner hero-banner--full js-hero-slide" id="<?php echo esc_attr( $args['id'] ); ?>" <?php echo $args['hidden'] ? 'hidden' : ''; ?>>
+	<?php if ( $block['link'] ) : ?><a class="hero-banner__link" href="<?php echo esc_url( $block['link'] ); ?>" aria-label="<?php echo esc_attr( $label ); ?>"><?php endif; ?>
+	<picture>
+		<?php if ( $mobile ) : ?><source media="(max-width: 767px)" srcset="<?php echo esc_url( $mobile[0] ); ?>" width="<?php echo esc_attr( $mobile[1] ); ?>" height="<?php echo esc_attr( $mobile[2] ); ?>"><?php endif; ?>
+		<?php echo wp_get_attachment_image( $block['image_id'], 'full', false, $attributes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress renders escaped attachment markup. ?>
+	</picture>
+	<?php if ( $block['link'] ) : ?></a><?php endif; ?>
+</div>
+	<?php
+	return;
+endif;
 ?>
 <div class="hero-banner js-hero-slide" id="<?php echo esc_attr( $args['id'] ); ?>" <?php echo $args['hidden'] ? 'hidden' : ''; ?>>
 	<div class="hero-banner__content">

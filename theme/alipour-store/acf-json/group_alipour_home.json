@@ -68,6 +68,92 @@
               "name": "link_label",
               "type": "text",
               "required": 0
+            },
+            {
+              "key": "field_alipour_hero_layout",
+              "label": "نوع بنر",
+              "name": "layout",
+              "type": "select",
+              "required": 0,
+              "choices": {
+                "split": "متن و تصویر کنار هم",
+                "full": "تصویر تمام‌عرض"
+              },
+              "default_value": "split",
+              "return_format": "value",
+              "instructions": "در حالت تمام‌عرض فقط تصویر نمایش داده می‌شود؛ عنوان به‌عنوان متن جایگزین و نشانی دکمه به‌عنوان لینک کل بنر استفاده می‌شود."
+            },
+            {
+              "key": "field_alipour_hero_image_mobile_id",
+              "label": "تصویر موبایل (اختیاری، بنر تمام‌عرض)",
+              "name": "image_mobile_id",
+              "type": "image",
+              "required": 0,
+              "return_format": "id",
+              "preview_size": "medium",
+              "library": "all"
+            }
+          ],
+          "min": "",
+          "max": ""
+        },
+        {
+          "key": "layout_alipour_banner_grid",
+          "name": "banner_grid",
+          "label": "بنرهای کنار هم",
+          "display": "block",
+          "sub_fields": [
+            {
+              "key": "field_alipour_banner_grid_columns",
+              "label": "تعداد ستون",
+              "name": "columns",
+              "type": "select",
+              "required": 0,
+              "choices": {
+                "1": "۱",
+                "2": "۲",
+                "3": "۳",
+                "4": "۴"
+              },
+              "default_value": "2",
+              "return_format": "value"
+            },
+            {
+              "key": "field_alipour_banner_grid_items",
+              "label": "بنرها",
+              "name": "items",
+              "type": "repeater",
+              "required": 0,
+              "layout": "block",
+              "min": 1,
+              "max": 4,
+              "button_label": "افزودن بنر",
+              "sub_fields": [
+                {
+                  "key": "field_alipour_banner_item_image",
+                  "label": "تصویر بنر",
+                  "name": "image_id",
+                  "type": "image",
+                  "required": 0,
+                  "return_format": "id",
+                  "preview_size": "medium",
+                  "library": "all"
+                },
+                {
+                  "key": "field_alipour_banner_item_title",
+                  "label": "متن جایگزین تصویر (alt)",
+                  "name": "title",
+                  "type": "text",
+                  "required": 0
+                },
+                {
+                  "key": "field_alipour_banner_item_link",
+                  "label": "نشانی لینک",
+                  "name": "link",
+                  "type": "url",
+                  "required": 0
+                }
+              ]
             }
           ],
           "min": "",
@@ -172,6 +258,116 @@
           ],
           "min": "",
           "max": ""
+        },
+        {
+          "key": "layout_alipour_brands",
+          "name": "brands",
+          "label": "برندها",
+          "display": "block",
+          "sub_fields": [
+            {
+              "key": "field_alipour_brands_title",
+              "label": "عنوان بخش (اختیاری)",
+              "name": "title",
+              "type": "text",
+              "required": 0
+            },
+            {
+              "key": "field_alipour_brands_items",
+              "label": "برندها",
+              "name": "items",
+              "type": "repeater",
+              "required": 0,
+              "layout": "block",
+              "min": 1,
+              "max": 12,
+              "button_label": "افزودن برند",
+              "sub_fields": [
+                {
+                  "key": "field_alipour_brand_item_image",
+                  "label": "لوگوی برند",
+                  "name": "image_id",
+                  "type": "image",
+                  "required": 0,
+                  "return_format": "id",
+                  "preview_size": "medium",
+                  "library": "all"
+                },
+                {
+                  "key": "field_alipour_brand_item_title",
+                  "label": "نام برند",
+                  "name": "title",
+                  "type": "text",
+                  "required": 0
+                },
+                {
+                  "key": "field_alipour_brand_item_link",
+                  "label": "نشانی لینک",
+                  "name": "link",
+                  "type": "url",
+                  "required": 0
+                }
+              ]
+            }
+          ],
+          "min": "",
+          "max": ""
+        },
+        {
+          "key": "layout_alipour_trust",
+          "name": "trust",
+          "label": "نوار اعتماد",
+          "display": "block",
+          "sub_fields": [
+            {
+              "key": "field_alipour_trust_items",
+              "label": "موارد",
+              "name": "items",
+              "type": "repeater",
+              "required": 0,
+              "layout": "block",
+              "min": 1,
+              "max": 6,
+              "button_label": "افزودن مورد",
+              "sub_fields": [
+                {
+                  "key": "field_alipour_trust_item_icon",
+                  "label": "آیکون",
+                  "name": "icon",
+                  "type": "select",
+                  "required": 0,
+                  "choices": {
+                    "shield": "سپر (اصالت و گارانتی)",
+                    "truck": "کامیون (ارسال)",
+                    "headset": "هدست (پشتیبانی)",
+                    "card": "کارت (پرداخت)",
+                    "return": "بازگشت (مرجوعی)",
+                    "star": "ستاره (کیفیت)",
+                    "gift": "هدیه",
+                    "clock": "ساعت (سرعت)"
+                  },
+                  "default_value": "shield",
+                  "return_format": "value"
+                },
+                {
+                  "key": "field_alipour_trust_item_title",
+                  "label": "عنوان",
+                  "name": "title",
+                  "type": "text",
+                  "required": 0
+                },
+                {
+                  "key": "field_alipour_trust_item_text",
+                  "label": "توضیح کوتاه",
+                  "name": "text",
+                  "type": "text",
+                  "required": 0
+                }
+              ]
+            }
+          ],
+          "min": "",
+          "max": ""
         }
       ],
       "button_label": "افزودن بلوک",
@@ -197,5 +393,5 @@
   "active": true,
   "description": "",
   "show_in_rest": 0,
-  "modified": 1796550548
+  "modified": 1796969918
 }

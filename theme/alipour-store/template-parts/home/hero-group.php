@@ -6,11 +6,15 @@
 defined( 'ABSPATH' ) || exit;
 $slides = $args['slides'];
 $ids    = array();
+$full   = false;
 foreach ( $slides as $slide ) {
 	$ids[] = wp_unique_id( 'hero-slide-' );
+	if ( 'full' === $slide['layout'] && $slide['image_id'] && wp_attachment_is_image( $slide['image_id'] ) ) {
+		$full = true;
+	}
 }
 ?>
-<section class="container hero-section js-hero" aria-label="<?php esc_attr_e( 'پیشنهاد ویژه', 'alipour-store' ); ?>" <?php echo count( $slides ) > 1 ? 'aria-roledescription="carousel"' : ''; ?>>
+<section class="container hero-section js-hero<?php echo $full ? ' hero-section--full' : ''; ?>" aria-label="<?php esc_attr_e( 'پیشنهاد ویژه', 'alipour-store' ); ?>" <?php echo count( $slides ) > 1 ? 'aria-roledescription="carousel"' : ''; ?>>
 	<?php foreach ( $slides as $index => $slide ) : ?>
 		<?php get_template_part( 'template-parts/home/hero', null, array( 'block' => $slide, 'id' => $ids[ $index ], 'hidden' => $index > 0, 'priority' => 0 === $index && $args['priority'] ) ); ?>
 	<?php endforeach; ?>

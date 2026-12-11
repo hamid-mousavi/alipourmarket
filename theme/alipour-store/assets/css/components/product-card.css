@@ -73,23 +73,84 @@
   margin-top: auto;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  /* In RTL a column's flex-start is the right edge, which keeps the price,
+     old price and discount badge together on the right. */
+  align-items: flex-start;
   gap: 2px;
 }
 
 .product-card__price-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-1);
+  align-self: stretch;
+  justify-content: flex-start;
+  gap: 2px var(--space-1);
+  direction: rtl;
+  text-align: right;
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
   color: var(--color-text-primary);
+}
+
+/* WooCommerce prints the struck-through price before the sale price. Put the
+   current price first and let each price occupy its own right-aligned line. */
+.product-card__price-row > ins,
+.product-card__price-row > del {
+  flex: 0 0 100%;
+}
+
+.product-card__price-row > ins {
+  order: 0;
+  text-decoration: none;
+}
+
+.product-card__price-row > del {
+  order: 1;
+  color: var(--color-text-subtle);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-regular);
 }
 
 .product-card__currency {
   font-size: var(--fs-2xs);
   font-weight: var(--fw-regular);
   color: var(--color-text-muted);
+}
+
+.product-card__price-row .woocommerce-Price-currencySymbol {
+  margin-inline-start: 0.25em;
+  color: var(--color-text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-regular);
+}
+
+.product-card__colours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  direction: rtl;
+  margin-top: var(--space-2);
+}
+
+.product-card__swatch {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--product-card-swatch);
+}
+
+.product-card__swatch:hover {
+  border-color: var(--color-text-primary);
+}
+
+.product-card__swatch:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .product-card__old-price-row {

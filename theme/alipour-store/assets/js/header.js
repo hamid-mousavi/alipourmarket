@@ -18,6 +18,23 @@
       });
     }));
   }
+  const categoryDirectory = document.querySelector('.category-directory');
+  if (categoryDirectory) {
+    const tabs = categoryDirectory.querySelectorAll('.js-category-directory-tab');
+    tabs.forEach(tab => tab.addEventListener('click', event => {
+      const panel = document.getElementById(tab.getAttribute('aria-controls'));
+      if (!panel || !categoryDirectory.contains(panel)) return;
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      tabs.forEach(other => {
+        const active = other === tab;
+        other.classList.toggle('is-active', active);
+        other.setAttribute('aria-expanded', String(active));
+        const otherPanel = document.getElementById(other.getAttribute('aria-controls'));
+        if (otherPanel && categoryDirectory.contains(otherPanel)) otherPanel.hidden = !active;
+      });
+    }));
+  }
   document.querySelectorAll('.js-search-box').forEach(form => {
     const input = form.querySelector('input[name="s"]');
     const dropdown = form.querySelector('.search-dropdown');

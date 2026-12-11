@@ -43,6 +43,10 @@ function alipour_assets() {
 		$home_script = '/assets/js/home.js';
 		wp_enqueue_script( 'alipour-home', get_theme_file_uri( $home_script ), array(), (string) filemtime( get_theme_file_path( $home_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	}
+	if ( function_exists( 'alipour_is_product_archive' ) && alipour_is_product_archive() && ! alipour_is_category_directory() ) {
+		$filters_script = '/assets/js/woo-archive-filters.js';
+		wp_enqueue_script( 'alipour-woo-archive-filters', get_theme_file_uri( $filters_script ), array(), (string) filemtime( get_theme_file_path( $filters_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	}
 	if ( function_exists( 'is_cart' ) && is_cart() ) {
 		$cart_script = '/assets/js/woo-cart-coupon.js';
 		wp_enqueue_script( 'alipour-cart-coupon', get_theme_file_uri( $cart_script ), array(), (string) filemtime( get_theme_file_path( $cart_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );

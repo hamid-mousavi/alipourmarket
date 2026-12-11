@@ -6,14 +6,7 @@
 defined( 'ABSPATH' ) || exit;
 $product = $args['product'];
 $image   = $product->get_image_id();
-$percent = 0;
-if ( $product->is_type( 'simple' ) && $product->is_on_sale() ) {
-	$regular = (float) $product->get_regular_price();
-	$sale    = (float) $product->get_sale_price();
-	if ( $regular > 0 && $sale >= 0 && $sale < $regular ) {
-		$percent = (int) round( ( ( $regular - $sale ) / $regular ) * 100 );
-	}
-}
+$discount_label = alipour_product_discount_label( $product );
 ?>
 <article class="product-card<?php echo $product->is_in_stock() ? '' : ' is-out-of-stock'; ?>">
 	<a href="<?php echo esc_url( get_permalink( $product->get_id() ) ); ?>" class="product-card__link">
@@ -28,10 +21,11 @@ if ( $product->is_type( 'simple' ) && $product->is_on_sale() ) {
 			<h3 class="product-card__title"><?php echo esc_html( $product->get_name() ); ?></h3>
 			<div class="product-card__footer">
 				<?php if ( ! $product->is_in_stock() ) : ?><span class="product-card__status-oos"><?php esc_html_e( 'ناموجود', 'alipour-store' ); ?></span><?php else : ?>
-					<div class="product-card__price-row tnum"><?php echo wp_kses_post( $product->get_price_html() ); ?></div>
-					<?php if ( $percent > 0 ) : ?><span class="badge badge--discount"><?php echo esc_html( sprintf( __( '٪%s تخفیف', 'alipour-store' ), number_format_i18n( $percent ) ) ); ?></span><?php endif; ?>
+					<div class="product-card__price-row tnum"><?php echo wp_kses_post( alipour_localize_price_digits( $product->get_price_html() ) ); ?></div>
+					<?php if ( $discount_label ) : ?><span class="badge badge--discount"><?php echo esc_html( $discount_label ); ?></span><?php endif; ?>
 				<?php endif; ?>
 			</div>
 		</div>
 	</a>
+	<?php alipour_product_card_colour_swatches( $product ); ?>
 </article>

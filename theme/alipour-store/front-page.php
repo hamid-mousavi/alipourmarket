@@ -35,6 +35,12 @@ $blocks = alipour_get_home_blocks();
 			get_template_part( 'template-parts/home/categories', null, array( 'block' => $block ) );
 		} elseif ( 'products' === $block['type'] ) {
 			get_template_part( 'template-parts/home/products', null, array( 'block' => $block ) );
+		} elseif ( 'banner_grid' === $block['type'] ) {
+			get_template_part( 'template-parts/home/banner-grid', null, array( 'block' => $block ) );
+		} elseif ( 'brands' === $block['type'] ) {
+			get_template_part( 'template-parts/home/brands', null, array( 'block' => $block ) );
+		} elseif ( 'trust' === $block['type'] ) {
+			get_template_part( 'template-parts/home/trust', null, array( 'block' => $block ) );
 		}
 	}
 	$home_content = ob_get_clean();

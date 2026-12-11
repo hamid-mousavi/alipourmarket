@@ -231,9 +231,6 @@
 
 /* Added for real WooCommerce price markup and category thumbnails. */
 .category-strip__icon img { width: 36px; height: 36px; object-fit: contain; }
-.product-card__price-row { display: block; text-align: end; }
-.product-card__price-row del { display: block; font-size: var(--fs-2xs); color: var(--color-text-subtle); font-weight: var(--fw-regular); }
-.product-card__price-row ins { text-decoration: none; }
 /* The HTML hidden state must win over the prototype's grid display. */
 .hero-section { position: relative; }
 .hero-banner[hidden] { display: none; }
@@ -241,3 +238,58 @@
 /* Initial and deliberately empty states: no sample products or prices. */
 .home-empty { padding-block: var(--space-8); }
 .home-empty-products { padding: var(--space-5); color: var(--color-text-secondary); background: var(--color-surface-subtle); border-radius: var(--radius-md); }
+
+/* --- Full-width hero (image-only banner) --- */
+.hero-banner--full { display: block; padding: 0; min-height: 0; background: none; }
+.hero-banner--full picture,
+.hero-banner--full img { display: block; width: 100%; height: auto; }
+.hero-banner__link { display: block; }
+.hero-section--full .hero-banner__dots { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }
+.hero-section--full .hero-banner__dot { background-color: rgba(255, 255, 255, 0.6); }
+.hero-section--full .hero-banner__dot.is-active { background-color: #fff; }
+
+/* --- Promotional banner grid --- */
+.banner-grid { padding-block: var(--space-4); }
+.banner-grid__list { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+.banner-grid--cols-1 .banner-grid__list { grid-template-columns: 1fr; }
+.banner-grid--cols-3 .banner-grid__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.banner-grid__item { display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); background-color: var(--color-surface-subtle); }
+.banner-grid__img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--transition-base); }
+a.banner-grid__item:hover .banner-grid__img { transform: scale(1.03); }
+@media (min-width: 768px) {
+  .banner-grid__list { gap: var(--space-4); }
+  .banner-grid--cols-3 .banner-grid__list { grid-template-columns: repeat(3, 1fr); }
+  .banner-grid--cols-4 .banner-grid__list { grid-template-columns: repeat(4, 1fr); }
+  .banner-grid--cols-3 .banner-grid__item:last-child:nth-child(odd) { grid-column: auto; }
+  .banner-grid--cols-1 .banner-grid__item { aspect-ratio: 21 / 6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .banner-grid__img { transition: none; }
+  a.banner-grid__item:hover .banner-grid__img { transform: none; }
+}
+
+/* --- Brand strip --- */
+.brands-section { padding-block: var(--space-6); }
+.brands-section__title { margin-bottom: var(--space-4); }
+.brands__track { display: flex; gap: var(--space-3); overflow-x: auto; scrollbar-width: none; padding-bottom: var(--space-1); }
+.brands__track::-webkit-scrollbar { display: none; }
+.brands__item { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; min-width: 112px; height: 64px; padding: var(--space-2) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background-color: var(--color-surface); color: var(--color-text-secondary); font-size: var(--fs-sm); font-weight: var(--fw-semibold); transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }
+a.brands__item:hover { border-color: var(--color-primary-border); box-shadow: var(--shadow-sm); }
+.brands__item img { width: auto; height: auto; max-width: 96px; max-height: 36px; object-fit: contain; }
+@media (min-width: 1024px) {
+  .brands__track { flex-wrap: wrap; overflow: visible; }
+}
+
+/* --- Trust bar --- */
+.trust-section { padding-block: var(--space-6); }
+.trust-bar { list-style: none; margin: 0; padding: var(--space-4); display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); background-color: var(--color-primary-soft); border: 1px solid var(--color-primary-border); border-radius: var(--radius-xl); }
+.trust-bar__item { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
+.trust-bar__icon { flex: 0 0 auto; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background-color: var(--color-surface); color: var(--color-primary); }
+.trust-bar__title { display: block; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--color-text-primary); }
+.trust-bar__text { display: block; font-size: var(--fs-xs); line-height: var(--lh-base); color: var(--color-text-secondary); }
+@media (min-width: 768px) {
+  .trust-bar__item { flex-direction: row; align-items: flex-start; gap: var(--space-3); text-align: start; }
+}
+@media (min-width: 1024px) {
+  .trust-bar { grid-template-columns: repeat(var(--trust-count, 4), 1fr); padding: var(--space-5) var(--space-6); }
+}

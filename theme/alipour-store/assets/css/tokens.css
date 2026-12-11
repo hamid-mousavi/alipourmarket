@@ -99,7 +99,7 @@
   /* --- Layout & Containers --- */
   --container-max: 1440px;
   --container-pad: var(--space-4);
-  --header-height-mobile: 108px;
+  --header-height-mobile: 136px;
   --header-height-desktop: 72px;
   --bottom-nav-height: 64px;
 

@@ -112,7 +112,7 @@ $category_brands  = $groups ? alipour_get_category_brands( array_column( $groups
 			</div>
 			<?php foreach ( $groups as $index => $group ) : ?>
 			<div class="megamenu__panel" id="mega-panel-<?php echo esc_attr( $index ); ?>" aria-labelledby="mega-category-<?php echo esc_attr( $index ); ?>" <?php echo 0 === $index ? '' : 'hidden'; ?>>
-				<a href="<?php echo esc_url( $group['url'] ); ?>" class="megamenu__panel-header">
+				<a href="<?php echo esc_url( $group['url'] ); ?>" class="megamenu__panel-header"<?php echo $group['term_id'] && ( ! function_exists( 'is_product_category' ) || ! is_product_category( $group['term_id'] ) ) ? ' data-alipour-prefetch="true"' : ''; ?>>
 					<span><?php printf( esc_html__( 'نمایش همه محصولات %s', 'alipour-store' ), esc_html( $group['title'] ) ); ?></span>
 					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
 				</a>

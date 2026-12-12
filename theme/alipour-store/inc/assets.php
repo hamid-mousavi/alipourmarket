@@ -40,6 +40,16 @@ function alipour_assets() {
 	}
 	$path = '/assets/js/header.js';
 	wp_enqueue_script( 'alipour-header', get_theme_file_uri( $path ), array(), (string) filemtime( get_theme_file_path( $path ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	wp_add_inline_script(
+		'alipour-header',
+		'window.alipourNavigationFeedback = ' . wp_json_encode(
+			array(
+				'label'     => __( 'در حال بارگذاری صفحه', 'alipour-store' ),
+				'valueText' => __( 'در حال بارگذاری', 'alipour-store' ),
+			)
+		) . ';',
+		'before'
+	);
 	if ( is_front_page() ) {
 		$home_script = '/assets/js/home.js';
 		wp_enqueue_script( 'alipour-home', get_theme_file_uri( $home_script ), array(), (string) filemtime( get_theme_file_path( $home_script ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );

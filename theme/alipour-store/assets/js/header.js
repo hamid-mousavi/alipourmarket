@@ -40,20 +40,45 @@
     const dropdown = form.querySelector('.search-dropdown');
     if (!input || !dropdown) return;
     let timer, controller, sequence = 0;
-    const hide = () => { dropdown.hidden = true; input.setAttribute('aria-expanded', 'false'); form.classList.remove('is-open'); };
+    const hide = () => { dropdown.hidden = true; dropdown.setAttribute('aria-busy', 'false'); input.setAttribute('aria-expanded', 'false'); form.classList.remove('is-open'); };
     const show = () => { dropdown.hidden = false; input.setAttribute('aria-expanded', 'true'); form.classList.add('is-open'); };
+    const showLoading = () => {
+      dropdown.replaceChildren();
+      const status = document.createElement('div');
+      status.className = 'search-dropdown__loading';
+      status.setAttribute('role', 'status');
+      status.textContent = form.dataset.loading;
+      const skeleton = document.createElement('div');
+      skeleton.className = 'search-dropdown__skeleton';
+      skeleton.setAttribute('aria-hidden', 'true');
+      for (let index = 0; index < 3; index++) {
+        const row = document.createElement('div');
+        row.className = 'search-dropdown__skeleton-row';
+        ['thumb', 'line', 'line-short'].forEach(part => {
+          const block = document.createElement('span');
+          block.className = 'search-dropdown__skeleton-' + part;
+          row.append(block);
+        });
+        skeleton.append(row);
+      }
+      dropdown.setAttribute('aria-busy', 'true');
+      dropdown.append(status, skeleton);
+      show();
+    };
     input.addEventListener('input', () => {
       clearTimeout(timer); if (controller) controller.abort();
       const value = input.value.trim(); const current = ++sequence;
       if (Array.from(value).length < 2) { hide(); return; }
       timer = setTimeout(async () => {
         controller = new AbortController();
+        showLoading();
         try {
           const body = new URLSearchParams({ action: 'alipour_search', nonce: form.dataset.searchNonce, query: value });
           const response = await fetch(form.dataset.ajaxUrl, { method: 'POST', body, signal: controller.signal, credentials: 'same-origin' });
           if (!response.ok) throw new Error('search failed');
           const result = await response.json();
           if (current !== sequence) return;
+          dropdown.setAttribute('aria-busy', 'false');
           dropdown.replaceChildren();
           if (!result.success || !result.data.items.length) {
             const message = document.createElement('div'); message.className = 'search-dropdown__status'; message.textContent = form.dataset.empty; dropdown.append(message);
@@ -67,6 +92,7 @@
           show();
         } catch (error) {
           if (error.name === 'AbortError' || current !== sequence) return;
+          dropdown.setAttribute('aria-busy', 'false');
           dropdown.textContent = form.dataset.error; show();
         }
       }, 300);
@@ -97,4 +123,32 @@
     document.addEventListener('click', event => { if (!cart.hidden && !cart.contains(event.target) && !cartToggle.contains(event.target)) close(); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !cart.hidden) { close(); cartToggle.focus(); } });
   }
+
+  // Lightweight feedback for full-page same-origin navigation.
+  const progressBar = document.createElement('div');
+  progressBar.className = 'navigation-progress';
+  progressBar.setAttribute('role', 'progressbar');
+  const progressLabels = window.alipourNavigationFeedback || {};
+  progressBar.setAttribute('aria-label', progressLabels.label || 'در حال بارگذاری صفحه');
+  progressBar.setAttribute('aria-valuetext', progressLabels.valueText || 'در حال بارگذاری');
+  progressBar.setAttribute('aria-hidden', 'true');
+  document.body.append(progressBar);
+
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = event.target instanceof Element ? event.target : event.target.parentElement;
+    const link = target && target.closest('a[href]');
+    if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    let destination;
+    try { destination = new URL(link.href, window.location.href); } catch (_) { return; }
+    if (destination.origin !== window.location.origin || (destination.pathname === window.location.pathname && destination.search === window.location.search)) return;
+    document.documentElement.classList.add('is-navigating');
+    progressBar.setAttribute('aria-hidden', 'false');
+    void progressBar.offsetWidth;
+  });
+
+  window.addEventListener('pageshow', () => {
+    document.documentElement.classList.remove('is-navigating');
+    progressBar.setAttribute('aria-hidden', 'true');
+  });
 })();

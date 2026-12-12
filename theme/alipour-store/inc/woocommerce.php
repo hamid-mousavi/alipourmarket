@@ -154,7 +154,7 @@ function alipour_woocommerce_archive_category_tabs() {
 			}
 			$is_active = $active_root_id === (int) $term->term_id;
 			?>
-			<a class="cat-mobile-tabs__item<?php echo $is_active ? ' is-active' : ''; ?>" href="<?php echo esc_url( $url ); ?>" <?php echo $is_active ? 'aria-current="' . ( is_product_category( $term->term_id ) ? 'page' : 'location' ) . '"' : ''; ?>>
+			<a class="cat-mobile-tabs__item<?php echo $is_active ? ' is-active' : ''; ?>" href="<?php echo esc_url( $url ); ?>" data-alipour-prefetch="true" <?php echo $is_active ? 'aria-current="' . ( is_product_category( $term->term_id ) ? 'page' : 'location' ) . '"' : ''; ?>>
 				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
 				<span><?php echo esc_html( $term->name ); ?></span>
 			</a>

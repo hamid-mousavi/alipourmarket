@@ -145,10 +145,6 @@ add_filter( 'woocommerce_result_count', 'alipour_localize_product_result_count',
 
 /** Show a percentage in WooCommerce's native loop sale badge. */
 function alipour_product_card_sale_flash( $html, $post, $product ) {
-	if ( function_exists( 'is_product' ) && is_product() && $product instanceof WC_Product && (int) $product->get_id() === (int) get_queried_object_id() ) {
-		return $html;
-	}
-
 	$label = alipour_product_discount_label( $product );
 	return $label ? '<span class="onsale">' . esc_html( $label ) . '</span>' : $html;
 }

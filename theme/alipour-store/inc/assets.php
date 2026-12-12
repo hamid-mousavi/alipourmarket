@@ -20,7 +20,8 @@ function alipour_assets() {
 		$styles['product-card'] = 'components/product-card.css';
 		$styles['home']         = 'pages/home.css';
 	}
-	if ( function_exists( 'is_woocommerce' ) && ( is_woocommerce() || ( is_search() && 'product' === get_query_var( 'post_type' ) ) ) ) {
+	$is_quick_buy_page = function_exists( 'alipour_is_quick_buy_page' ) && alipour_is_quick_buy_page();
+	if ( function_exists( 'is_woocommerce' ) && ( is_woocommerce() || ( is_search() && 'product' === get_query_var( 'post_type' ) ) || $is_quick_buy_page ) ) {
 		// Archives do not need the single-product rules. Preserve the existing
 		// handle and a child theme's override of the original full stylesheet.
 		$full_path       = '/assets/css/pages/woo-products.css';

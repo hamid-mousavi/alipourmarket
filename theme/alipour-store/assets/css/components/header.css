@@ -69,6 +69,31 @@
   background-color: var(--color-surface-subtle);
 }
 
+.site-header__member-link.is-active {
+  color: var(--color-primary);
+}
+
+.site-header__quick-buy {
+  min-height: 40px;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-weight: var(--fw-semibold);
+}
+
+.site-header__quick-buy:hover,
+.site-header__quick-buy.is-active {
+  background-color: var(--color-primary-hover);
+  color: var(--color-text-inverse);
+}
+
+.site-header__quick-buy:focus-visible,
+.site-header__member-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .site-header__desktop-only {
   display: none;
 }

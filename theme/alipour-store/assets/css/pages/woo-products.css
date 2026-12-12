@@ -184,6 +184,7 @@ html.alipour-gallery-rtl .woocommerce.single-product .alipour-woocommerce-conten
 .woocommerce.single-product .alipour-woocommerce-content > div.product .summary { display: grid; min-width: 0; gap: var(--space-4); align-content: start; }
 .woocommerce.single-product .alipour-woocommerce-content > div.product .summary > * { min-width: 0; }
 .woocommerce.single-product .alipour-woocommerce-content > div.product .product_title { font-size: var(--fs-xl); line-height: var(--lh-base); overflow-wrap: anywhere; }
+.woocommerce.single-product .alipour-woocommerce-content > div.product > .onsale { top: var(--space-2); right: var(--space-2); left: auto; min-height: 0; min-width: 0; margin: 0; padding: var(--space-1) var(--space-2); border-radius: var(--radius-md); background: var(--color-accent); color: var(--color-text-primary); font-size: var(--fs-xs); line-height: var(--lh-base); }
 /* Enhanced colour buttons mirror WooCommerce's original variation select. */
 .alipour-product-colours[hidden], .alipour-native-colour-hidden { display: none !important; }
 .alipour-product-colours__heading { margin-bottom: var(--space-2); font-size: var(--fs-sm); }
@@ -209,6 +210,13 @@ html.alipour-gallery-rtl .woocommerce.single-product .alipour-woocommerce-conten
 .woocommerce.single-product .alipour-woocommerce-content .alipour-buybox.has-selected-price > .price { display: none; }
 .woocommerce.single-product .alipour-woocommerce-content .alipour-buybox .stock { display: inline-block; margin: var(--space-2) 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-primary); font-size: var(--fs-xs); }
 .woocommerce.single-product .alipour-woocommerce-content .alipour-buybox .out-of-stock { color: var(--color-text-secondary); }
+.woocommerce.single-product .alipour-woocommerce-content .alipour-product-benefits { min-width: 0; }
+.woocommerce.single-product .alipour-woocommerce-content .alipour-product-benefits__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin: 0; padding: var(--space-3); list-style: none; border: 1px solid var(--color-primary-border); border-radius: var(--radius-lg); background: var(--color-primary-soft); }
+.woocommerce.single-product .alipour-woocommerce-content .alipour-product-benefits__item { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
+.woocommerce.single-product .alipour-woocommerce-content .alipour-product-benefits__icon { display: flex; width: 40px; height: 40px; flex: 0 0 40px; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-primary); }
+.woocommerce.single-product .alipour-woocommerce-content .alipour-product-benefits__body { min-width: 0; overflow-wrap: anywhere; }
+.woocommerce.single-product .alipour-woocommerce-content .alipour-product-benefits__title { display: block; color: var(--color-text-primary); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+.woocommerce.single-product .alipour-woocommerce-content .alipour-product-benefits__text { display: block; color: var(--color-text-secondary); font-size: var(--fs-xs); line-height: var(--lh-base); }
 .woocommerce.single-product .alipour-woocommerce-content > div.product form.cart { margin: 0; padding: 0; border: 0; background: transparent; }
 .woocommerce.single-product .alipour-woocommerce-content > div.product form.cart::after { content: ''; display: block; clear: both; }
 .woocommerce.single-product .alipour-woocommerce-content > div.product form.cart .single_add_to_cart_button { display: block; float: none; clear: both; width: 100%; margin-top: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--color-primary); color: var(--color-text-inverse); white-space: normal; }
@@ -257,9 +265,14 @@ html[dir="ltr"] .woocommerce.single-product .alipour-woocommerce-content > div.p
 @media (min-width: 1024px) {
   .woocommerce.single-product .alipour-woocommerce-content > div.product { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--space-8); }
   .woocommerce.single-product .alipour-woocommerce-content > div.product .woocommerce-product-gallery { grid-column: 1; }
-  .woocommerce.single-product .alipour-woocommerce-content > div.product .summary { grid-column: 2; grid-template-columns: minmax(0, 1fr) minmax(210px, 300px); gap: var(--space-4); }
+  .woocommerce.single-product .alipour-woocommerce-content > div.product .summary { grid-column: 2; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); grid-auto-flow: row dense; gap: var(--space-4); }
   .woocommerce.single-product .alipour-woocommerce-content > div.product .summary > * { grid-column: 1; }
   .woocommerce.single-product .alipour-woocommerce-content > div.product .summary > .alipour-buybox { grid-column: 2; grid-row: 1 / span 5; }
+  .woocommerce.single-product .alipour-woocommerce-content > div.product .summary > .alipour-product-benefits { grid-column: 2; }
+  .woocommerce.single-product .alipour-woocommerce-content .alipour-product-benefits__list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+  .woocommerce.single-product .alipour-woocommerce-content .alipour-product-benefits__item { gap: var(--space-1); }
+  .woocommerce.single-product .alipour-woocommerce-content .alipour-product-benefits__title,
+  .woocommerce.single-product .alipour-woocommerce-content .alipour-product-benefits__text { font-size: var(--fs-2xs); }
   .woocommerce.single-product .alipour-woocommerce-content > div.product > .woocommerce-tabs,
   .woocommerce.single-product .alipour-woocommerce-content > div.product > .related,
   .woocommerce.single-product .alipour-woocommerce-content > div.product > .upsells { grid-column: 1 / -1; }
@@ -288,6 +301,7 @@ html[dir="ltr"] .woocommerce.single-product .alipour-woocommerce-content > div.p
 
 /* Product price spacing and the sale layout stay within WooCommerce's markup. */
 .woocommerce.single-product .alipour-woocommerce-content .woocommerce-Price-currencySymbol { margin-inline: .2em; }
+.woocommerce.single-product .alipour-buybox .woocommerce-Price-amount bdi { direction: rtl; }
 .woocommerce.single-product .alipour-buybox :is(p.price, .woocommerce-variation-price .price) > :is(del, ins) { display: block; }
 .woocommerce.single-product .alipour-buybox :is(p.price, .woocommerce-variation-price .price) > del { font-size: var(--fs-sm); color: var(--color-text-secondary); }
 .woocommerce.single-product .alipour-buybox :is(p.price, .woocommerce-variation-price .price) > ins { text-decoration: none; }

@@ -126,4 +126,4 @@ function alipour_product_specifications() {
 	</section>
 	<?php
 }
-add_action( 'woocommerce_single_product_summary', 'alipour_product_specifications', 25 );
+add_action( 'woocommerce_single_product_summary', 'alipour_product_specifications', 35 );

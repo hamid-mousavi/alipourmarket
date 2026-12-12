@@ -9,6 +9,11 @@ $cart_url    = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : '';
 $account_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : wp_login_url();
 $shop_url    = $shop_url ? $shop_url : home_url( '/' );
 $account_url = $account_url ? $account_url : wp_login_url();
+$logged_in   = is_user_logged_in();
+$orders_url  = function_exists( 'wc_get_account_endpoint_url' ) ? wc_get_account_endpoint_url( 'orders' ) : $account_url;
+$quick_buy_url = $logged_in && function_exists( 'alipour_quick_buy_page_url' ) ? alipour_quick_buy_page_url() : '';
+$on_quick_buy = function_exists( 'alipour_is_quick_buy_page' ) && alipour_is_quick_buy_page();
+$on_orders   = function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'orders' );
 $locations   = get_nav_menu_locations();
 $menu_items  = ! empty( $locations['primary'] ) ? wp_get_nav_menu_items( $locations['primary'] ) : array();
 $groups      = array();
@@ -77,7 +82,17 @@ $category_brands  = $groups ? alipour_get_category_brands( array_column( $groups
 				<?php endif; ?>
 			</div><span class="site-header__divider" aria-hidden="true"></span>
 			<?php endif; ?>
-			<a href="<?php echo esc_url( $account_url ); ?>" class="btn btn--primary btn--sm"><?php echo is_user_logged_in() ? esc_html__( 'حساب کاربری', 'alipour-store' ) : esc_html__( 'ورود یا ثبت‌نام', 'alipour-store' ); ?></a>
+			<a href="<?php echo esc_url( $account_url ); ?>" class="btn btn--primary btn--sm"><?php echo $logged_in ? esc_html__( 'حساب کاربری', 'alipour-store' ) : esc_html__( 'ورود یا ثبت‌نام', 'alipour-store' ); ?></a>
+			<?php if ( $logged_in && $quick_buy_url ) : ?>
+				<a href="<?php echo esc_url( $orders_url ); ?>" class="site-header__action-link site-header__member-link<?php echo $on_orders ? ' is-active' : ''; ?>"<?php echo $on_orders ? ' aria-current="page"' : ''; ?>>
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+					<span><?php esc_html_e( 'سفارش‌ها', 'alipour-store' ); ?></span>
+				</a>
+				<a href="<?php echo esc_url( $quick_buy_url ); ?>" class="site-header__action-link site-header__quick-buy<?php echo $on_quick_buy ? ' is-active' : ''; ?>"<?php echo $on_quick_buy ? ' aria-current="page"' : ''; ?>>
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7z"/></svg>
+					<span><?php esc_html_e( 'خرید سریع', 'alipour-store' ); ?></span>
+				</a>
+			<?php endif; ?>
 		</nav>
 	</div>
 	<?php if ( $groups ) : ?>

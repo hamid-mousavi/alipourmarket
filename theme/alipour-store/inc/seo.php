@@ -27,6 +27,17 @@ function alipour_seo_should_noindex() {
 		return true;
 	}
 
+	if ( function_exists( 'alipour_is_quick_buy_page' ) && alipour_is_quick_buy_page() ) {
+		// Filtered quick-buy views are alternate listings, not separate search landing pages.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request keys; not used as output or to modify data.
+		foreach ( array_keys( $_GET ) as $key ) {
+			$key = sanitize_key( $key );
+			if ( in_array( $key, array( 'quick_buy_cat', 'orderby', 'min_price', 'max_price', 'rating_filter' ), true ) || 0 === strpos( $key, 'filter_' ) || 0 === strpos( $key, 'query_type_' ) ) {
+				return true;
+			}
+		}
+	}
+
 	if ( ! function_exists( 'is_shop' ) || ! ( is_shop() || is_product_taxonomy() ) ) {
 		return false;
 	}

@@ -18,6 +18,10 @@
   grid-template-columns: repeat(5, 1fr);
 }
 
+.bottom-nav--member-no-quick-buy {
+  grid-template-columns: repeat(4, 1fr);
+}
+
 @media (min-width: 1024px) {
   .bottom-nav {
     display: none;

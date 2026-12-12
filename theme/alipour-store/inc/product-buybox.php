@@ -34,6 +34,32 @@ function alipour_buybox_end() {
 	echo '</aside>';
 }
 
+/** Show the real managed quantity as the number of items available to order. */
+function alipour_product_stock_availability_text( $availability, $product ) {
+	if ( ! ( $product instanceof WC_Product ) ) {
+		return $availability;
+	}
+
+	$product_id = $product->is_type( 'variation' ) ? $product->get_parent_id() : $product->get_id();
+	$is_product_page = function_exists( 'is_product' ) && is_product() && (int) $product_id === (int) get_queried_object_id();
+	$is_variation_request = wp_doing_ajax() && isset( $_POST['product_id'] ) && is_scalar( $_POST['product_id'] ) && (int) $product_id === absint( wp_unslash( $_POST['product_id'] ) );
+	if ( ( ! $is_product_page && ! $is_variation_request ) || ! $product->managing_stock() || ! $product->is_in_stock() || $product->is_on_backorder( 1 ) ) {
+		return $availability;
+	}
+
+	$quantity = $product->get_stock_quantity();
+	if ( ! is_numeric( $quantity ) || $quantity <= 0 ) {
+		return $availability;
+	}
+
+	return sprintf(
+		/* translators: %s: available product quantity. */
+		__( '%s عدد قابل سفارش', 'alipour-store' ),
+		number_format_i18n( $quantity )
+	);
+}
+add_filter( 'woocommerce_get_availability_text', 'alipour_product_stock_availability_text', 20, 2 );
+
 /** Request enough real related products for a useful scrollable rail. */
 function alipour_related_products_args( $args ) {
 	$args['posts_per_page'] = 8;

@@ -159,6 +159,10 @@ function alipour_home_admin_row( $block, $index ) {
 		<p class="description"><?php esc_html_e( 'تصاویر با نسبت ۱۶ به ۹ (مثلاً ۹۶۰×۵۴۰ پیکسل) بهترین نتیجه را می‌دهند. خانه‌های خالی نادیده گرفته می‌شوند.', 'alipour-store' ); ?></p>
 		<?php endif; ?>
 
+		<?php if ( 'trust' === $type ) : ?>
+		<p class="description"><?php esc_html_e( 'همین موارد در صفحهٔ محصول نیز به‌عنوان مزایای خرید نمایش داده می‌شوند.', 'alipour-store' ); ?></p>
+		<?php endif; ?>
+
 		<?php if ( 'banner_grid' === $type || 'brands' === $type || 'trust' === $type ) : alipour_home_admin_items( $type, $block, $prefix ); endif; ?>
 
 		<?php if ( 'categories' === $type ) : ?>

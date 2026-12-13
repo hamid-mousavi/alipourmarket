@@ -102,6 +102,26 @@
   });
   const cartToggle = document.querySelector('.mini-cart-toggle');
   const cart = document.getElementById('mini-cart');
+  const updateCartCountFromFragments = fragments => {
+    const markup = fragments && fragments['span.site-header__cart-count'];
+    if (!markup) return;
+    const template = document.createElement('template');
+    template.innerHTML = String(markup).trim();
+    const incoming = template.content.firstElementChild;
+    if (!incoming || !incoming.matches('.site-header__cart-count')) {
+      console.error('WooCommerce returned an invalid header cart count fragment.');
+      return;
+    }
+    document.querySelectorAll('.site-header__cart-count').forEach(badge => {
+      badge.textContent = incoming.textContent;
+      badge.hidden = incoming.hidden;
+    });
+  };
+  if (document.querySelector('.site-header__cart-count') && window.jQuery) {
+    window.jQuery(document.body).on('added_to_cart removed_from_cart', (event, fragments) => {
+      updateCartCountFromFragments(fragments);
+    });
+  }
   if (cartToggle && cart) {
     const close = () => { cart.hidden = true; cartToggle.setAttribute('aria-expanded', 'false'); };
     cartToggle.addEventListener('click', async () => {
@@ -111,6 +131,7 @@
         const response = await fetch(cartToggle.dataset.cartUrl, { method: 'POST', credentials: 'same-origin' });
         if (!response.ok) throw new Error('cart failed');
         const data = await response.json();
+        updateCartCountFromFragments(data.fragments);
         const html = data.fragments && data.fragments['div.widget_shopping_cart_content'];
         if (html) {
           const parsed = new DOMParser().parseFromString(html, 'text/html');
@@ -122,6 +143,46 @@
     });
     document.addEventListener('click', event => { if (!cart.hidden && !cart.contains(event.target) && !cartToggle.contains(event.target)) close(); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !cart.hidden) { close(); cartToggle.focus(); } });
+  }
+
+  const siteHeader = document.querySelector('.site-header');
+  const cartApiUrl = siteHeader && siteHeader.dataset.cartApiUrl;
+  if (document.querySelector('.site-header__cart-count') && cartApiUrl) {
+    let refreshTimer;
+    let requestId = 0;
+    const refreshCartCount = () => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(async () => {
+        const currentRequest = ++requestId;
+        try {
+          const response = await fetch(cartApiUrl, {
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { 'Content-Type': 'application/json' },
+          });
+          if (!response.ok) throw new Error(`WooCommerce cart request failed with HTTP ${response.status}.`);
+          const data = await response.json();
+          if (currentRequest !== requestId) return;
+          if (!data || !Number.isSafeInteger(data.items_count) || data.items_count < 0) {
+            throw new Error('WooCommerce returned an invalid cart item count.');
+          }
+          const digits = {'0': '۰', '1': '۱', '2': '۲', '3': '۳', '4': '۴', '5': '۵', '6': '۶', '7': '۷', '8': '۸', '9': '۹'};
+          const count = String(data.items_count).replace(/[0-9]/g, digit => digits[digit]);
+          document.querySelectorAll('.site-header__cart-count').forEach(badge => {
+            badge.textContent = count;
+            badge.hidden = data.items_count === 0;
+          });
+        } catch (error) {
+          console.error('Unable to refresh the header cart count.', error);
+        }
+      }, 100);
+    };
+
+    document.addEventListener('wc-blocks_added_to_cart', refreshCartCount);
+    const blockCart = document.querySelector('.wp-block-woocommerce-cart');
+    if (blockCart) {
+      new MutationObserver(refreshCartCount).observe(blockCart, { childList: true, subtree: true });
+    }
   }
 
   // Lightweight feedback for full-page same-origin navigation.

@@ -54,7 +54,7 @@ if ( $menu_items ) {
 $groups           = array_values( $groups );
 $category_brands  = $groups ? alipour_get_category_brands( array_column( $groups, 'term_id' ) ) : array();
 ?>
-<header class="site-header">
+<header class="site-header"<?php if ( class_exists( 'WooCommerce' ) ) : ?> data-cart-api-url="<?php echo esc_url( rest_url( 'wc/store/v1/cart' ) ); ?>"<?php endif; ?>>
 	<div class="container site-header__inner">
 		<div class="site-header__top">
 			<?php if ( has_custom_logo() ) : ?>
@@ -69,13 +69,13 @@ $category_brands  = $groups ? alipour_get_category_brands( array_column( $groups
 				</button>
 				<noscript><a href="<?php echo esc_url( $shop_url ); ?>"><?php esc_html_e( 'فروشگاه', 'alipour-store' ); ?></a></noscript>
 			<?php else : ?><a class="site-header__cat-trigger" href="<?php echo esc_url( $shop_url ); ?>"><?php esc_html_e( 'فروشگاه', 'alipour-store' ); ?></a><?php endif; ?>
-			<?php if ( $cart_url ) : ?><a class="site-header__action-link site-header__mobile-cart" href="<?php echo esc_url( $cart_url ); ?>" aria-label="<?php esc_attr_e( 'سبد خرید', 'alipour-store' ); ?>"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11h11l2-8H6.5"/></svg></a><?php endif; ?>
+			<?php if ( $cart_url ) : ?><a class="site-header__action-link site-header__mobile-cart site-header__cart-link" href="<?php echo esc_url( $cart_url ); ?>"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11h11l2-8H6.5"/></svg><span class="screen-reader-text"><?php esc_html_e( 'سبد خرید', 'alipour-store' ); ?></span><?php echo alipour_cart_count_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped badge markup. ?></a><?php endif; ?>
 		</div>
 		<div class="site-header__search-wrap"><?php get_search_form(); ?></div>
 		<nav class="site-header__actions site-header__desktop-only" aria-label="<?php esc_attr_e( 'حساب کاربری و سبد خرید', 'alipour-store' ); ?>">
 			<?php if ( $cart_url ) : ?>
 			<div class="mini-cart-wrap">
-				<a class="site-header__action-link" href="<?php echo esc_url( $cart_url ); ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11h11l2-8H6.5"/></svg><span><?php esc_html_e( 'سبد خرید', 'alipour-store' ); ?></span></a>
+				<a class="site-header__action-link site-header__cart-link" href="<?php echo esc_url( $cart_url ); ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11h11l2-8H6.5"/></svg><span><?php esc_html_e( 'سبد خرید', 'alipour-store' ); ?></span><?php echo alipour_cart_count_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped badge markup. ?></a>
 				<?php if ( class_exists( 'WC_AJAX' ) ) : ?>
 				<button type="button" class="mini-cart-toggle" aria-expanded="false" aria-controls="mini-cart" data-cart-url="<?php echo esc_url( WC_AJAX::get_endpoint( 'get_refreshed_fragments' ) ); ?>" aria-label="<?php esc_attr_e( 'نمایش محتویات سبد خرید', 'alipour-store' ); ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>
 				<div id="mini-cart" class="mini-cart" hidden><div class="widget_shopping_cart_content" aria-live="polite"></div><a href="<?php echo esc_url( $cart_url ); ?>"><?php esc_html_e( 'مشاهده سبد خرید', 'alipour-store' ); ?></a></div>

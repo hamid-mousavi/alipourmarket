@@ -84,7 +84,7 @@ unzip -t releases/alipour-store-0.2.0.zip
 sha256sum releases/alipour-store-0.2.0.zip
 ```
 
-SHA-256 بستهٔ تحویلی این نسخه: `241f35531f970ba4eb761620c4bb9459365757961108959ccd2bf08a94ef9b9e`. این hash برای تشخیص تغییر نسبت به همین snapshot است، نه امضای دیجیتال یا تضمین منشأ. SHA-256 فایل جداگانهٔ WooCommerce موجود در مخزن: `1502600c738840f7f9ebfa2f11e1aaff087221a5fc5a2006c51be2d874ae2a09`.
+SHA-256 بستهٔ تحویلی این نسخه: `7ea1eae41a5aad355ed4876c609dcac5b6cfb54ade2dc64325b49ac06168858e`. این hash برای تشخیص تغییر نسبت به همین snapshot است، نه امضای دیجیتال یا تضمین منشأ. SHA-256 فایل جداگانهٔ WooCommerce موجود در مخزن: `1502600c738840f7f9ebfa2f11e1aaff087221a5fc5a2006c51be2d874ae2a09`.
 
 برای سازندهٔ انتشار، بعد از بازبینی وضعیت Git و محتوای قالب:
 

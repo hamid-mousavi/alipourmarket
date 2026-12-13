@@ -60,8 +60,11 @@
 .woocommerce-cart .alipour-content .cart_totals { width: 100%; }
 .woocommerce-cart .alipour-content .woocommerce-cart-form__contents,
 .woocommerce-cart .alipour-content .cart_totals .shop_table { border-color: var(--color-border); }
+.woocommerce-checkout .alipour-content .woocommerce-checkout-review-order-table .cart_item > td { border-bottom: 1px solid var(--color-border-subtle); }
 .woocommerce-cart .alipour-content .woocommerce-cart-form__contents img { width: 72px; border-radius: var(--radius-md); }
 .woocommerce-cart .alipour-content .woocommerce-cart-form__contents .product-name { overflow-wrap: anywhere; }
+.woocommerce-checkout .alipour-content .wc-block-components-order-summary-item { padding-block: var(--space-3); border-bottom: 1px solid var(--color-border-subtle); }
+.woocommerce-checkout .alipour-content .wc-block-components-order-summary-item:last-child { border-bottom: 0; }
 @media (max-width: 768px) {
   .woocommerce-cart .alipour-content .woocommerce-cart-form__contents tr td.product-name::before { display: block; float: none; margin-bottom: var(--space-1); text-align: start; }
 }

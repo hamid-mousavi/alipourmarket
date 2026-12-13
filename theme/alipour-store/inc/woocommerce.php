@@ -507,3 +507,23 @@ function alipour_woocommerce_loop_columns( $columns ) {
 	return function_exists( 'is_woocommerce' ) && is_woocommerce() ? 6 : $columns;
 }
 add_filter( 'loop_shop_columns', 'alipour_woocommerce_loop_columns' );
+
+/** Render the current cart quantity for both header cart links. */
+function alipour_cart_count_badge() {
+	$woocommerce = function_exists( 'WC' ) ? WC() : null;
+	$count       = is_object( $woocommerce ) && isset( $woocommerce->cart ) && $woocommerce->cart ? $woocommerce->cart->get_cart_contents_count() : 0;
+	$count       = absint( $count );
+
+	return sprintf(
+		'<span class="site-header__cart-count"%1$s>%2$s</span>',
+		$count ? '' : ' hidden',
+		esc_html( number_format_i18n( $count ) )
+	);
+}
+
+/** Keep the count current after WooCommerce AJAX add/remove actions. */
+function alipour_cart_count_fragment( $fragments ) {
+	$fragments['span.site-header__cart-count'] = alipour_cart_count_badge();
+	return $fragments;
+}
+add_filter( 'woocommerce_add_to_cart_fragments', 'alipour_cart_count_fragment' );

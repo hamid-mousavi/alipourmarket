@@ -228,8 +228,14 @@ async function save(page, name) {
     const coupon = p.locator('.wc-block-cart__sidebar .wc-block-components-totals-coupon');
     assert.equal(await coupon.count(), 1, 'The one native block coupon remains in the summary.');
     const input = coupon.locator('input');
-    const button = coupon.locator('.wc-block-components-totals-coupon__button');
+    const couponToggle = coupon.locator('.wc-block-components-panel__button');
+    await couponToggle.waitFor({ state: 'visible', timeout: 60000 });
+    assert.equal(await couponToggle.getAttribute('aria-expanded'), 'false', 'The coupon panel starts closed.');
+    assert.equal(await input.isVisible(), false, 'The coupon field stays hidden until requested.');
+    assert.equal(await p.evaluate(() => document.activeElement?.matches('.wc-block-components-totals-coupon__input input') || false), false, 'The coupon field does not receive initial focus.');
+    await centeredClick(couponToggle);
     await input.waitFor({ state: 'visible', timeout: 60000 });
+    const button = coupon.locator('.wc-block-components-totals-coupon__button');
     assert(await button.isDisabled());
     const quantity = p.locator('.wc-block-components-quantity-selector__input');
     await quantity.waitFor({ state: 'visible' });
@@ -253,6 +259,9 @@ async function save(page, name) {
     if (width !== 390) await p.locator('.wc-block-components-totals-discount__coupon-list').waitFor({ state: 'hidden', timeout: 45000 });
     if (width === 320 || width === 1366) await save(p, `block-cart-${width}.png`);
     await open(p, '/seo-qa-checkout/?qa_block_flow=1&qa_ui_rtl=1');
+    const blockOrderItem = p.locator('.wc-block-components-order-summary-item').first();
+    await blockOrderItem.waitFor({ state: 'attached', timeout: 60000 });
+    assert.equal(await blockOrderItem.evaluate(el => getComputedStyle(el).borderBottomWidth), '1px');
     const email = p.locator('#email');
     await email.waitFor({ state: 'visible', timeout: 60000 });
     assert.equal((await style(email)).radius, '8px');
@@ -292,6 +301,9 @@ async function save(page, name) {
     assert.match(await p.locator('.cart-discount').innerText(), /250/);
     await noOverflow(p, `classic cart ${width}`);
     await open(p, '/seo-qa-checkout/?qa_ui_rtl=1');
+    const classicOrderItem = p.locator('.woocommerce-checkout-review-order-table .cart_item > td').first();
+    await classicOrderItem.waitFor({ state: 'attached', timeout: 60000 });
+    assert.equal(await classicOrderItem.evaluate(el => getComputedStyle(el).borderBottomWidth), '1px');
     const selection = p.locator('#billing_country_field .select2-selection');
     await selection.waitFor({ state: 'visible', timeout: 60000 });
     assert.equal((await style(selection)).radius, '8px');

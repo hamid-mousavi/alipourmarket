@@ -64,3 +64,71 @@
     }
   });
 })();
+
+/* Banner slider: arrows, dots and autoplay on top of the CSS scroll-snap track. */
+(() => {
+  'use strict';
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.js-slider').forEach(slider => {
+    const track = slider.querySelector('.home-slider__track');
+    const slides = Array.from(slider.querySelectorAll('.home-slider__slide'));
+    if (!track || slides.length < 2) return;
+    const dots = Array.from(slider.querySelectorAll('.js-slider-dot'));
+    const prev = slider.querySelector('.js-slider-prev');
+    const next = slider.querySelector('.js-slider-next');
+    const toggle = slider.querySelector('.js-slider-toggle');
+    const interval = Math.max(3000, Number(slider.dataset.interval) || 5000);
+    let current = 0;
+    let timer = null;
+    let paused = slider.dataset.autoplay !== '1' || reduced;
+    let hovering = false;
+    const setActive = index => {
+      current = index;
+      dots.forEach((dot, i) => (i === index ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current')));
+    };
+    // scrollBy with the on-screen distance works in both LTR and RTL.
+    const goTo = index => {
+      const target = (index + slides.length) % slides.length;
+      const delta = slides[target].getBoundingClientRect().left - track.getBoundingClientRect().left;
+      track.scrollBy({left: delta, behavior: reduced ? 'auto' : 'smooth'});
+      setActive(target);
+    };
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+    const start = () => {
+      if (paused || hovering || timer || document.hidden) return;
+      timer = setInterval(() => goTo(current + 1), interval);
+    };
+    const syncToggle = () => {
+      if (!toggle) return;
+      toggle.classList.toggle('is-paused', paused);
+      toggle.setAttribute('aria-label', paused ? 'پخش خودکار' : 'توقف نمایش خودکار');
+    };
+    const userStop = () => { paused = true; stop(); syncToggle(); };
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) setActive(slides.indexOf(entry.target));
+        });
+      }, {root: track, threshold: 0.6});
+      slides.forEach(slide => observer.observe(slide));
+    }
+    if (prev) prev.addEventListener('click', () => { userStop(); goTo(current - 1); });
+    if (next) next.addEventListener('click', () => { userStop(); goTo(current + 1); });
+    dots.forEach((dot, i) => dot.addEventListener('click', () => { userStop(); goTo(i); }));
+    track.addEventListener('pointerdown', userStop, {passive: true});
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        paused = !paused;
+        if (paused) stop(); else start();
+        syncToggle();
+      });
+    }
+    slider.addEventListener('mouseenter', () => { hovering = true; stop(); });
+    slider.addEventListener('mouseleave', () => { hovering = false; start(); });
+    slider.addEventListener('focusin', stop);
+    slider.addEventListener('focusout', start);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    syncToggle();
+    start();
+  });
+})();

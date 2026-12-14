@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 
 /** Maximum number of items each repeating block can hold. */
 function alipour_home_item_limits() {
-	return array( 'banner_grid' => 4, 'brands' => 12, 'trust' => 6 );
+	return array( 'banner_grid' => 4, 'brands' => 12, 'trust' => 6, 'slider' => 8 );
 }
 
 /** Icons available to the trust bar. Static, trusted SVG markup. */
@@ -48,14 +48,15 @@ function alipour_normalize_home_items( $type, $items ) {
 		}
 		$icon = sanitize_key( is_scalar( $item['icon'] ?? null ) ? (string) $item['icon'] : '' );
 		$clean = array(
-			'image_id' => absint( $item['image_id'] ?? 0 ),
+			'image_id'        => absint( $item['image_id'] ?? 0 ),
+			'image_mobile_id' => absint( $item['image_mobile_id'] ?? 0 ),
 			'link'     => esc_url_raw( is_scalar( $item['link'] ?? null ) ? (string) $item['link'] : '', array( 'http', 'https' ) ),
 			'title'    => sanitize_text_field( is_scalar( $item['title'] ?? null ) ? (string) $item['title'] : '' ),
 			'text'     => sanitize_text_field( is_scalar( $item['text'] ?? null ) ? (string) $item['text'] : '' ),
 			'icon'     => isset( $icons[ $icon ] ) ? $icon : 'shield',
 		);
 		// Empty slots in the admin form are dropped here.
-		if ( 'banner_grid' === $type && ! $clean['image_id'] ) {
+		if ( in_array( $type, array( 'banner_grid', 'slider' ), true ) && ! $clean['image_id'] ) {
 			continue;
 		}
 		if ( 'brands' === $type && ! $clean['image_id'] && '' === $clean['title'] ) {
@@ -80,7 +81,7 @@ function alipour_normalize_home_blocks( $rows ) {
 			continue;
 		}
 		$type = sanitize_key( $row['acf_fc_layout'] ?? $row['type'] ?? '' );
-		if ( ! in_array( $type, array( 'hero', 'banner_grid', 'categories', 'products', 'brands', 'trust' ), true ) ) {
+		if ( ! in_array( $type, array( 'hero', 'slider', 'banner_grid', 'categories', 'products', 'brands', 'trust' ), true ) ) {
 			continue;
 		}
 		$block = array( 'type' => $type );
@@ -99,6 +100,14 @@ function alipour_normalize_home_blocks( $rows ) {
 		$block['limit']    = max( 1, min( 12, absint( $row['limit'] ?? 8 ) ) );
 		foreach ( array( 'placeholder', 'automatic', 'show_empty' ) as $flag ) {
 			$block[ $flag ] = in_array( $row[ $flag ] ?? false, array( true, 1, '1' ), true );
+		}
+		// Slider settings. Switches default to on when the key is absent (new block); the admin form always sends 0 or 1.
+		$block['width']          = 'full' === ( $row['width'] ?? '' ) ? 'full' : 'container';
+		$block['height_desktop'] = max( 160, min( 900, absint( $row['height_desktop'] ?? 0 ) ? absint( $row['height_desktop'] ) : 400 ) );
+		$block['height_mobile']  = max( 120, min( 700, absint( $row['height_mobile'] ?? 0 ) ? absint( $row['height_mobile'] ) : 260 ) );
+		$block['interval']       = max( 3, min( 15, absint( $row['interval'] ?? 0 ) ? absint( $row['interval'] ) : 5 ) );
+		foreach ( array( 'autoplay', 'arrows', 'dots' ) as $flag ) {
+			$block[ $flag ] = array_key_exists( $flag, $row ) ? in_array( $row[ $flag ], array( true, 1, '1' ), true ) : true;
 		}
 		$ids               = is_array( $row['categories'] ?? null ) ? $row['categories'] : explode( ',', is_scalar( $row['categories'] ?? null ) ? (string) $row['categories'] : '' );
 		$block['categories'] = array_slice( array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) ), 0, 24 );

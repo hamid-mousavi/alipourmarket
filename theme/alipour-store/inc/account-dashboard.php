@@ -1,64 +1,103 @@
 <?php
-/** Customer dashboard additions, using WooCommerce's real account data.
+/** My Account: list-style navigation, profile card and cleaner address fields.
+ *
+ * Extension-friendly by design: no login/register template is overridden, every
+ * WooCommerce hook keeps firing, and menu items added by other plugins (OTP,
+ * wallet, etc.) are never removed or renamed.
  *
  * @package Alipour_Store
  */
 defined( 'ABSPATH' ) || exit;
 
-/** Add real endpoint links above the account content, without changing endpoint handlers. */
-function alipour_account_section_navigation() {
-	if ( ! is_user_logged_in() || ! function_exists( 'wc_get_account_menu_items' ) ) {
-		return;
+/** Drop unused endpoints and use Persian labels for the core ones only. */
+function alipour_account_menu_items( $items ) {
+	unset( $items['downloads'] );
+	$labels = array(
+		'dashboard'       => __( 'حساب من', 'alipour-store' ),
+		'orders'          => __( 'سفارش‌ها', 'alipour-store' ),
+		'edit-address'    => __( 'آدرس‌ها', 'alipour-store' ),
+		'edit-account'    => __( 'جزئیات حساب', 'alipour-store' ),
+		'customer-logout' => __( 'خروج از حساب', 'alipour-store' ),
+	);
+	foreach ( $labels as $endpoint => $label ) {
+		if ( isset( $items[ $endpoint ] ) ) {
+			$items[ $endpoint ] = $label;
+		}
 	}
-
-	$items = wc_get_account_menu_items();
-	if ( ! isset( $items['dashboard'], $items['orders'] ) || ( is_wc_endpoint_url() && ! is_wc_endpoint_url( 'orders' ) ) ) {
-		return;
-	}
-	$is_orders = is_wc_endpoint_url( 'orders' );
-	?>
-	<nav class="alipour-account-sections" aria-label="<?php esc_attr_e( 'بخش‌های حساب کاربری', 'alipour-store' ); ?>">
-		<a href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>"<?php if ( ! $is_orders ) : ?> aria-current="page"<?php endif; ?>><?php esc_html_e( 'پروفایل کاربری', 'alipour-store' ); ?></a>
-		<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>"<?php if ( $is_orders ) : ?> aria-current="page"<?php endif; ?>><?php esc_html_e( 'سفارش‌ها', 'alipour-store' ); ?></a>
-	</nav>
-	<?php
+	return $items;
 }
-add_action( 'woocommerce_account_content', 'alipour_account_section_navigation', 5 );
+add_filter( 'woocommerce_account_menu_items', 'alipour_account_menu_items', 20 );
 
-/** Add a profile summary and recent orders without removing WooCommerce or extension hooks. */
-function alipour_account_dashboard_summary() {
-	if ( ! is_user_logged_in() || ! function_exists( 'wc_get_orders' ) ) {
+/** Body classes let the stylesheet show a list on mobile and a sidebar on desktop. */
+function alipour_account_body_class( $classes ) {
+	if ( ! function_exists( 'is_account_page' ) || ! is_account_page() ) {
+		return $classes;
+	}
+	if ( ! is_user_logged_in() ) {
+		$classes[] = 'alipour-account-guest';
+		return $classes;
+	}
+	$endpoint  = function_exists( 'WC' ) && WC()->query ? WC()->query->get_current_endpoint() : '';
+	$classes[] = 'alipour-account';
+	$classes[] = '' === $endpoint ? 'alipour-account-home' : 'alipour-account-endpoint';
+	if ( '' !== $endpoint ) {
+		$classes[] = 'alipour-account-endpoint--' . sanitize_html_class( $endpoint );
+	}
+	return $classes;
+}
+add_filter( 'body_class', 'alipour_account_body_class' );
+
+/** Profile card above the navigation (WooCommerce's own hook, so extensions keep working). */
+function alipour_account_profile() {
+	if ( ! is_user_logged_in() ) {
 		return;
 	}
-	$user   = wp_get_current_user();
-	$phone  = get_user_meta( $user->ID, 'billing_phone', true );
-	$items  = wc_get_account_menu_items();
-	$orders = wc_get_orders( array( 'customer_id' => $user->ID, 'limit' => 3, 'orderby' => 'date', 'order' => 'DESC' ) );
+	$user  = wp_get_current_user();
+	$phone = get_user_meta( $user->ID, 'billing_phone', true );
 	?>
 	<section class="alipour-account-profile" aria-label="<?php esc_attr_e( 'پروفایل کاربری', 'alipour-store' ); ?>">
-		<div class="alipour-account-profile__avatar" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg></div>
-		<div>
+		<div class="alipour-account-profile__avatar" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg></div>
+		<div class="alipour-account-profile__body">
 			<strong><?php echo esc_html( $user->display_name ); ?></strong>
 			<?php if ( is_string( $phone ) && '' !== trim( $phone ) ) : ?>
 				<span class="alipour-account-profile__phone" dir="auto"><?php echo esc_html( $phone ); ?></span>
 			<?php endif; ?>
-			<?php if ( isset( $items['edit-account'] ) ) : ?>
-				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-account' ) ); ?>"><?php esc_html_e( 'ویرایش اطلاعات حساب', 'alipour-store' ); ?></a>
-			<?php endif; ?>
 		</div>
 	</section>
-	<?php if ( isset( $items['edit-account'] ) || isset( $items['edit-address'] ) ) : ?>
-		<nav class="alipour-account-shortcuts" aria-label="<?php esc_attr_e( 'تنظیمات حساب', 'alipour-store' ); ?>">
-			<?php if ( isset( $items['edit-account'] ) ) : ?>
-				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-account' ) ); ?>"><span><?php esc_html_e( 'ویرایش حساب و تغییر رمز عبور', 'alipour-store' ); ?></span><span aria-hidden="true">&#8249;</span></a>
-			<?php endif; ?>
-			<?php if ( isset( $items['edit-address'] ) ) : ?>
-				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-address' ) ); ?>"><span><?php esc_html_e( 'مدیریت آدرس‌ها', 'alipour-store' ); ?></span><span aria-hidden="true">&#8249;</span></a>
-			<?php endif; ?>
-		</nav>
-	<?php endif; ?>
+	<?php
+}
+add_action( 'woocommerce_before_account_navigation', 'alipour_account_profile', 10 );
+
+/** On mobile, inner pages replace the menu list, so give them a back link. */
+function alipour_account_back_link() {
+	if ( ! is_user_logged_in() || ! function_exists( 'WC' ) || ! WC()->query ) {
+		return;
+	}
+	$endpoint = WC()->query->get_current_endpoint();
+	if ( '' === $endpoint ) {
+		return;
+	}
+	$items = wc_get_account_menu_items();
+	$title = isset( $items[ $endpoint ] ) ? $items[ $endpoint ] : '';
+	?>
+	<div class="alipour-account-back">
+		<a href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>"><span aria-hidden="true">&#8250;</span> <?php esc_html_e( 'حساب کاربری', 'alipour-store' ); ?></a>
+		<?php if ( $title ) : ?><strong><?php echo esc_html( $title ); ?></strong><?php endif; ?>
+	</div>
+	<?php
+}
+add_action( 'woocommerce_account_content', 'alipour_account_back_link', 1 );
+
+/** Recent orders on the dashboard. */
+function alipour_account_dashboard_summary() {
+	if ( ! is_user_logged_in() || ! function_exists( 'wc_get_orders' ) ) {
+		return;
+	}
+	$items  = wc_get_account_menu_items();
+	$orders = wc_get_orders( array( 'customer_id' => get_current_user_id(), 'limit' => 3, 'orderby' => 'date', 'order' => 'DESC' ) );
+	?>
 	<section class="alipour-account-orders" aria-labelledby="alipour-account-orders-title">
-		<div class="alipour-account-orders__header"><h2 id="alipour-account-orders-title"><?php esc_html_e( 'سفارش‌های اخیر', 'alipour-store' ); ?></h2><?php if ( isset( $items['orders'] ) ) : ?><a href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>"><?php esc_html_e( 'مشاهده سفارش‌ها', 'alipour-store' ); ?></a><?php endif; ?></div>
+		<div class="alipour-account-orders__header"><h2 id="alipour-account-orders-title"><?php esc_html_e( 'سفارش‌های اخیر', 'alipour-store' ); ?></h2><?php if ( isset( $items['orders'] ) ) : ?><a href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>"><?php esc_html_e( 'مشاهده همه', 'alipour-store' ); ?></a><?php endif; ?></div>
 		<?php if ( $orders ) : ?>
 			<ul class="alipour-account-orders__list">
 			<?php foreach ( $orders as $order ) : ?>
@@ -76,3 +115,41 @@ function alipour_account_dashboard_summary() {
 	<?php
 }
 add_action( 'woocommerce_account_dashboard', 'alipour_account_dashboard_summary', 10 );
+
+/** Iran-friendly address fields for the classic forms (account addresses, classic checkout). */
+function alipour_address_fields( $fields ) {
+	unset( $fields['company'], $fields['address_2'] );
+	if ( isset( $fields['country'] ) ) {
+		$fields['country']['priority'] = 25;
+	}
+	$layout = array( 'first_name' => 10, 'last_name' => 20, 'state' => 30, 'city' => 40, 'address_1' => 50, 'postcode' => 60 );
+	foreach ( $layout as $key => $priority ) {
+		if ( isset( $fields[ $key ] ) ) {
+			$fields[ $key ]['priority'] = $priority;
+		}
+	}
+	if ( isset( $fields['state'] ) ) {
+		$fields['state']['label'] = __( 'استان', 'alipour-store' );
+	}
+	if ( isset( $fields['city'] ) ) {
+		$fields['city']['label'] = __( 'شهر', 'alipour-store' );
+	}
+	if ( isset( $fields['address_1'] ) ) {
+		$fields['address_1']['label']       = __( 'آدرس کامل', 'alipour-store' );
+		$fields['address_1']['placeholder'] = __( 'خیابان، کوچه، پلاک، واحد', 'alipour-store' );
+	}
+	if ( isset( $fields['postcode'] ) ) {
+		$fields['postcode']['label'] = __( 'کدپستی', 'alipour-store' );
+	}
+	return $fields;
+}
+add_filter( 'woocommerce_default_address_fields', 'alipour_address_fields', 20 );
+
+/** The mobile number is the identity for OTP login, so keep it required on billing forms. */
+function alipour_billing_phone_required( $fields ) {
+	if ( isset( $fields['billing_phone'] ) ) {
+		$fields['billing_phone']['required'] = true;
+	}
+	return $fields;
+}
+add_filter( 'woocommerce_billing_fields', 'alipour_billing_phone_required', 20 );

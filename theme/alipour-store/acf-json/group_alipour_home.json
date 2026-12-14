@@ -10,6 +10,137 @@
       "required": 0,
       "layouts": [
         {
+          "key": "layout_alipour_slider",
+          "name": "slider",
+          "label": "اسلایدر بنر",
+          "display": "block",
+          "sub_fields": [
+            {
+              "key": "field_alipour_slider_width",
+              "label": "عرض اسلایدر",
+              "name": "width",
+              "type": "select",
+              "required": 0,
+              "choices": {
+                "container": "هم‌عرض محتوای سایت",
+                "full": "تمام‌عرض صفحه"
+              },
+              "default_value": "container",
+              "return_format": "value"
+            },
+            {
+              "key": "field_alipour_slider_height_desktop",
+              "label": "ارتفاع دسکتاپ (پیکسل)",
+              "name": "height_desktop",
+              "type": "number",
+              "required": 0,
+              "default_value": 400,
+              "min": 160,
+              "max": 900,
+              "step": 10
+            },
+            {
+              "key": "field_alipour_slider_height_mobile",
+              "label": "ارتفاع موبایل (پیکسل)",
+              "name": "height_mobile",
+              "type": "number",
+              "required": 0,
+              "default_value": 260,
+              "min": 120,
+              "max": 700,
+              "step": 10
+            },
+            {
+              "key": "field_alipour_slider_autoplay",
+              "label": "تعویض خودکار",
+              "name": "autoplay",
+              "type": "true_false",
+              "required": 0,
+              "default_value": 1,
+              "ui": 1
+            },
+            {
+              "key": "field_alipour_slider_interval",
+              "label": "هر چند ثانیه",
+              "name": "interval",
+              "type": "number",
+              "required": 0,
+              "default_value": 5,
+              "min": 3,
+              "max": 15,
+              "step": 1
+            },
+            {
+              "key": "field_alipour_slider_arrows",
+              "label": "فلش‌ها (دسکتاپ)",
+              "name": "arrows",
+              "type": "true_false",
+              "required": 0,
+              "default_value": 1,
+              "ui": 1
+            },
+            {
+              "key": "field_alipour_slider_dots",
+              "label": "نقطه‌ها",
+              "name": "dots",
+              "type": "true_false",
+              "required": 0,
+              "default_value": 1,
+              "ui": 1
+            },
+            {
+              "key": "field_alipour_slider_items",
+              "label": "بنرها",
+              "name": "items",
+              "type": "repeater",
+              "required": 0,
+              "layout": "block",
+              "min": 1,
+              "max": 8,
+              "button_label": "افزودن بنر",
+              "instructions": "با یک بنر ثابت است و با دو بنر یا بیشتر اسلایدر می‌شود.",
+              "sub_fields": [
+                {
+                  "key": "field_alipour_slider_item_image",
+                  "label": "تصویر دسکتاپ",
+                  "name": "image_id",
+                  "type": "image",
+                  "required": 0,
+                  "return_format": "id",
+                  "preview_size": "medium",
+                  "library": "all"
+                },
+                {
+                  "key": "field_alipour_slider_item_image_mobile",
+                  "label": "تصویر موبایل (اختیاری)",
+                  "name": "image_mobile_id",
+                  "type": "image",
+                  "required": 0,
+                  "return_format": "id",
+                  "preview_size": "medium",
+                  "library": "all"
+                },
+                {
+                  "key": "field_alipour_slider_item_title",
+                  "label": "متن جایگزین تصویر (alt)",
+                  "name": "title",
+                  "type": "text",
+                  "required": 0
+                },
+                {
+                  "key": "field_alipour_slider_item_link",
+                  "label": "نشانی لینک",
+                  "name": "link",
+                  "type": "url",
+                  "required": 0
+                }
+              ]
+            }
+          ],
+          "min": "",
+          "max": ""
+        },
+        {
           "key": "layout_alipour_hero",
           "name": "hero",
           "label": "بنر",
@@ -393,5 +524,5 @@
   "active": true,
   "description": "",
   "show_in_rest": 0,
-  "modified": 1796969918
+  "modified": 1797261585
 }

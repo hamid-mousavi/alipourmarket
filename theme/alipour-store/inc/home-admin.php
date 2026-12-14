@@ -7,7 +7,8 @@ defined( 'ABSPATH' ) || exit;
 
 function alipour_home_block_names() {
 	return array(
-		'hero'        => __( 'بنر اصلی (اسلایدر)', 'alipour-store' ),
+		'slider'      => __( 'اسلایدر بنر', 'alipour-store' ),
+		'hero'        => __( 'بنر اصلی (متن و تصویر)', 'alipour-store' ),
 		'banner_grid' => __( 'بنرهای کنار هم', 'alipour-store' ),
 		'categories'  => __( 'دسته‌ها', 'alipour-store' ),
 		'products'    => __( 'ریل محصول', 'alipour-store' ),
@@ -41,6 +42,9 @@ function alipour_home_admin_save() {
 	$rows = isset( $_POST['blocks'] ) && is_array( $_POST['blocks'] ) ? wp_unslash( $_POST['blocks'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- normalized below.
 	update_option( 'alipour_home_blocks', alipour_normalize_home_blocks( array_values( $rows ) ), false );
 	alipour_home_invalidate();
+	if ( has_action( 'litespeed_purge_all' ) ) {
+		do_action( 'litespeed_purge_all' ); // Show the new home page immediately.
+	}
 	wp_safe_redirect( add_query_arg( array( 'page' => 'alipour-home', 'updated' => '1' ), admin_url( 'themes.php' ) ) );
 	exit;
 }
@@ -90,7 +94,7 @@ function alipour_home_admin_items( $type, $block, $prefix ) {
 	$icons  = alipour_home_icons();
 	echo '<div class="alipour-home-items">';
 	foreach ( $items as $i => $item ) {
-		$item = wp_parse_args( $item, array( 'image_id' => 0, 'link' => '', 'title' => '', 'text' => '', 'icon' => 'shield' ) );
+		$item = wp_parse_args( $item, array( 'image_id' => 0, 'image_mobile_id' => 0, 'link' => '', 'title' => '', 'text' => '', 'icon' => 'shield' ) );
 		$name = $prefix . '[items][' . $i . ']';
 		echo '<div class="alipour-home-item">';
 		if ( 'trust' === $type ) {
@@ -106,9 +110,12 @@ function alipour_home_admin_items( $type, $block, $prefix ) {
 			<label><?php esc_html_e( 'توضیح کوتاه', 'alipour-store' ); ?><input type="text" name="<?php echo esc_attr( $name ); ?>[text]" value="<?php echo esc_attr( $item['text'] ); ?>"></label>
 			<?php
 		} else {
-			alipour_home_admin_media( $name . '[image_id]', $item['image_id'], 'banner_grid' === $type ? __( 'تصویر بنر', 'alipour-store' ) : __( 'لوگوی برند', 'alipour-store' ) );
+			alipour_home_admin_media( $name . '[image_id]', $item['image_id'], 'brands' === $type ? __( 'لوگوی برند', 'alipour-store' ) : ( 'slider' === $type ? __( 'تصویر دسکتاپ', 'alipour-store' ) : __( 'تصویر بنر', 'alipour-store' ) ) );
+			if ( 'slider' === $type ) {
+				alipour_home_admin_media( $name . '[image_mobile_id]', $item['image_mobile_id'], __( 'تصویر موبایل (اختیاری)', 'alipour-store' ) );
+			}
 			?>
-			<label><?php echo esc_html( 'banner_grid' === $type ? __( 'متن جایگزین تصویر (alt)', 'alipour-store' ) : __( 'نام برند', 'alipour-store' ) ); ?><input type="text" name="<?php echo esc_attr( $name ); ?>[title]" value="<?php echo esc_attr( $item['title'] ); ?>"></label>
+			<label><?php echo esc_html( 'brands' === $type ? __( 'نام برند', 'alipour-store' ) : __( 'متن جایگزین تصویر (alt)', 'alipour-store' ) ); ?><input type="text" name="<?php echo esc_attr( $name ); ?>[title]" value="<?php echo esc_attr( $item['title'] ); ?>"></label>
 			<label><?php esc_html_e( 'نشانی لینک (URL کامل)', 'alipour-store' ); ?><input type="url" name="<?php echo esc_attr( $name ); ?>[link]" value="<?php echo esc_attr( $item['link'] ); ?>"></label>
 			<?php
 		}
@@ -163,7 +170,25 @@ function alipour_home_admin_row( $block, $index ) {
 		<p class="description"><?php esc_html_e( 'همین موارد در صفحهٔ محصول نیز به‌عنوان مزایای خرید نمایش داده می‌شوند.', 'alipour-store' ); ?></p>
 		<?php endif; ?>
 
-		<?php if ( 'banner_grid' === $type || 'brands' === $type || 'trust' === $type ) : alipour_home_admin_items( $type, $block, $prefix ); endif; ?>
+		<?php if ( 'slider' === $type ) : ?>
+		<p><label><?php esc_html_e( 'عرض اسلایدر', 'alipour-store' ); ?> <select name="<?php echo esc_attr( $prefix ); ?>[width]">
+			<option value="container" <?php selected( $block['width'], 'container' ); ?>><?php esc_html_e( 'هم‌عرض محتوای سایت', 'alipour-store' ); ?></option>
+			<option value="full" <?php selected( $block['width'], 'full' ); ?>><?php esc_html_e( 'تمام‌عرض صفحه', 'alipour-store' ); ?></option>
+		</select></label></p>
+		<p>
+			<label><?php esc_html_e( 'ارتفاع دسکتاپ (پیکسل)', 'alipour-store' ); ?> <input type="number" min="160" max="900" step="10" class="small-text" name="<?php echo esc_attr( $prefix ); ?>[height_desktop]" value="<?php echo esc_attr( $block['height_desktop'] ); ?>"></label>
+			&nbsp; <label><?php esc_html_e( 'ارتفاع موبایل (پیکسل)', 'alipour-store' ); ?> <input type="number" min="120" max="700" step="10" class="small-text" name="<?php echo esc_attr( $prefix ); ?>[height_mobile]" value="<?php echo esc_attr( $block['height_mobile'] ); ?>"></label>
+		</p>
+		<p>
+			<input type="hidden" name="<?php echo esc_attr( $prefix ); ?>[autoplay]" value="0"><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[autoplay]" value="1" <?php checked( $block['autoplay'] ); ?>> <?php esc_html_e( 'تعویض خودکار', 'alipour-store' ); ?></label>
+			&nbsp; <label><?php esc_html_e( 'هر چند ثانیه', 'alipour-store' ); ?> <input type="number" min="3" max="15" class="small-text" name="<?php echo esc_attr( $prefix ); ?>[interval]" value="<?php echo esc_attr( $block['interval'] ); ?>"></label>
+			&nbsp; <input type="hidden" name="<?php echo esc_attr( $prefix ); ?>[arrows]" value="0"><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[arrows]" value="1" <?php checked( $block['arrows'] ); ?>> <?php esc_html_e( 'فلش‌ها (دسکتاپ)', 'alipour-store' ); ?></label>
+			&nbsp; <input type="hidden" name="<?php echo esc_attr( $prefix ); ?>[dots]" value="0"><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[dots]" value="1" <?php checked( $block['dots'] ); ?>> <?php esc_html_e( 'نقطه‌ها', 'alipour-store' ); ?></label>
+		</p>
+		<p class="description"><?php esc_html_e( 'با یک بنر، نمایش ثابت است و با دو بنر یا بیشتر اسلایدر می‌شود. ارتفاع ثابت است، پس لبه‌های تصویر در صفحه‌های مختلف کمی بریده می‌شود: تصویر دسکتاپ را حدود ۱۹۲۰ پیکسل عرض و تصویر موبایل را حدود ۸۰۰ پیکسل عرض بسازید و متن مهم را وسط تصویر بگذارید.', 'alipour-store' ); ?></p>
+		<?php endif; ?>
+
+		<?php if ( 'slider' === $type || 'banner_grid' === $type || 'brands' === $type || 'trust' === $type ) : alipour_home_admin_items( $type, $block, $prefix ); endif; ?>
 
 		<?php if ( 'categories' === $type ) : ?>
 		<p><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[automatic]" value="1" <?php checked( $block['automatic'] ); ?>> <?php esc_html_e( 'نمایش خودکار دسته‌های اصلی دارای محصول', 'alipour-store' ); ?></label></p>
@@ -193,7 +218,8 @@ function alipour_home_admin_page() {
 	$blocks = alipour_get_builtin_home_blocks();
 	$names  = alipour_home_block_names();
 	$add    = array(
-		'hero'        => __( 'افزودن بنر اصلی', 'alipour-store' ),
+		'slider'      => __( 'افزودن اسلایدر بنر', 'alipour-store' ),
+		'hero'        => __( 'افزودن بنر اصلی (متن و تصویر)', 'alipour-store' ),
 		'banner_grid' => __( 'افزودن بنرهای کنار هم', 'alipour-store' ),
 		'categories'  => __( 'افزودن دسته‌ها', 'alipour-store' ),
 		'products'    => __( 'افزودن ریل محصول', 'alipour-store' ),

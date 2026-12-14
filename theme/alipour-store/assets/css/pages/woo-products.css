@@ -134,7 +134,7 @@ body.woocommerce:has(.shop-filter-widget .select2-container--open) .select2-cont
 .woocommerce .alipour-woocommerce-content ul.products li.product .price,
 .woocommerce .alipour-woocommerce-content ul.products li.product .star-rating,
 .woocommerce .alipour-woocommerce-content ul.products li.product .alipour-loop-stock { grid-column: 2; }
-.woocommerce .alipour-woocommerce-content ul.products li.product .price { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: var(--space-1); margin: var(--space-2) 0; color: var(--color-text-primary); font-weight: var(--fw-bold); font-size: var(--fs-sm); direction: rtl; text-align: right; }
+.woocommerce .alipour-woocommerce-content ul.products li.product .price { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: var(--space-1); margin: var(--space-2) 0; color: var(--color-text-primary); font-weight: var(--fw-bold); font-size: var(--fs-price); direction: rtl; text-align: right; }
 .woocommerce .alipour-woocommerce-content ul.products li.product .price .woocommerce-Price-currencySymbol { margin-inline-start: .25em; color: var(--color-text-muted); font-size: var(--fs-2xs); font-weight: var(--fw-regular); }
 .woocommerce .alipour-woocommerce-content ul.products li.product .price del { order: 1; color: var(--color-text-subtle); font-weight: var(--fw-regular); }
 .woocommerce .alipour-woocommerce-content ul.products li.product .price ins { order: 0; text-decoration: none; }

@@ -1,96 +1,132 @@
-name: Deploy WordPress theme via FTP
+name: Release theme and optional FTP deploy
 
 on:
   push:
     branches:
-      - arena/c5a33047-alipourmarket
-  workflow_dispatch:
+      - main
 
 permissions:
   contents: read
 
-# Prevent two uploads from changing the same theme directory at once.
 concurrency:
-  group: ftp-deploy-alipour-store
+  group: theme-release-main
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    # A marked head commit lets a push update GitHub without touching the FTP host.
-    # Manual runs still require the branch and repository opt-in below.
-    if: >-
-      github.ref == 'refs/heads/arena/c5a33047-alipourmarket' &&
-      vars.ALIPOUR_FTP_DEPLOY_ENABLED == 'true' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'push' && github.event.head_commit.message != '' &&
-        !contains(github.event.head_commit.message, '[skip-theme-deploy]')))
+  release:
+    name: Build ZIP and publish GitHub Release
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Build and verify installable theme ZIP
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -nE 's/^Version:[[:space:]]*([0-9]+(\.[0-9]+)*([-+][[:alnum:]_.-]+)?)[[:space:]]*$/\1/p' theme/alipour-store/style.css | head -n1)"
+          if [[ -z "$version" ]]; then
+            echo '::error::Could not read a valid theme version from style.css.'
+            exit 1
+          fi
+          zip="alipour-store-${version}.zip"
+          python3 scripts/package_theme.py --output "$RUNNER_TEMP/$zip"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "zip=$RUNNER_TEMP/$zip" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.package.outputs.version }}
+          ZIP_PATH: ${{ steps.package.outputs.zip }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v${VERSION}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$ZIP_PATH#alipour-store-${VERSION}.zip" --clobber
+          else
+            gh release create "$tag" "$ZIP_PATH#alipour-store-${VERSION}.zip" \
+              --target "$GITHUB_SHA" \
+              --title "Alipour Store ${VERSION}" \
+              --generate-notes
+          fi
+
+  ftp-deploy:
+    name: Optional FTP/FTPS theme deployment
+    needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Validate FTP settings
-        shell: bash
+      - name: Check whether FTP is configured
+        id: ftp
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$FTP_SERVER" || -z "$FTP_USERNAME" || -z "$FTP_PASSWORD" || -z "$FTP_SERVER_DIR" ]]; then
+            echo 'configured=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::FTP settings are incomplete; GitHub Release was published and FTP deployment is skipped.'
+            exit 0
+          fi
+          echo 'configured=true' >> "$GITHUB_OUTPUT"
+
+      - name: Validate FTP destination
+        if: steps.ftp.outputs.configured == 'true'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}
           FTP_PORT: ${{ vars.FTP_PORT || '21' }}
           FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftp' }}
           FTP_SECURITY: ${{ vars.FTP_SECURITY || 'strict' }}
           FTP_DRY_RUN: ${{ vars.FTP_DRY_RUN || 'false' }}
           FTP_ALLOW_ROOT: ${{ vars.FTP_ALLOW_ROOT || 'false' }}
+        shell: bash
         run: |
           set -euo pipefail
-          for name in FTP_SERVER FTP_USERNAME FTP_PASSWORD FTP_SERVER_DIR; do
-            if [[ -z "${!name:-}" ]]; then
-              echo "::error::Missing $name. Configure the repository's Actions secrets and variables; see DEPLOYMENT.md."
-              exit 1
-            fi
-          done
           if [[ "$FTP_SERVER" == *://* || "$FTP_SERVER" == */* || "$FTP_SERVER" == *[[:space:]]* ]]; then
-            echo '::error::FTP_SERVER must be a hostname or IP address, without a protocol, path or spaces.'
-            exit 1
+            echo '::error::FTP_SERVER must be a host or IP without a scheme, path or spaces.'; exit 1
           fi
           if [[ "$FTP_SERVER_DIR" != */ || "$FTP_SERVER_DIR" == *$'\n'* || "$FTP_SERVER_DIR" == *$'\r'* ]]; then
-            echo '::error::FTP_SERVER_DIR must be a single directory path ending in /.'
-            exit 1
+            echo '::error::FTP_SERVER_DIR must end in / and contain no newline.'; exit 1
           fi
-          case "$FTP_ALLOW_ROOT" in true|false) ;; *) echo '::error::FTP_ALLOW_ROOT must be true or false.'; exit 1 ;; esac
           root_only=true
           IFS='/' read -r -a segments <<< "$FTP_SERVER_DIR"
           for segment in "${segments[@]}"; do
             case "$segment" in
               ''|.) ;;
-              ..) echo '::error::FTP_SERVER_DIR must not contain parent-directory (..) segments.'; exit 1 ;;
+              ..) echo '::error::FTP_SERVER_DIR must not contain .. segments.'; exit 1 ;;
               *) root_only=false ;;
             esac
           done
-          if [[ "$root_only" == 'true' && "$FTP_ALLOW_ROOT" != 'true' ]]; then
-            echo '::error::Refusing an FTP root directory. Set FTP_ALLOW_ROOT=true only if the FTP account root is restricted to the theme directory.'
-            exit 1
+          if [[ "$root_only" == true && "$FTP_ALLOW_ROOT" != true ]]; then
+            echo '::error::Refusing FTP root destination without FTP_ALLOW_ROOT=true.'; exit 1
           fi
-          if [[ ! "$FTP_PORT" =~ ^[0-9]{1,5}$ ]] || (( 10#$FTP_PORT < 1 || 10#$FTP_PORT > 65535 )); then
-            echo '::error::FTP_PORT must be a port number from 1 to 65535.'
-            exit 1
-          fi
-          case "$FTP_PROTOCOL" in ftp|ftps|ftps-legacy) ;; *) echo '::error::FTP_PROTOCOL must be ftp, ftps or ftps-legacy.'; exit 1 ;; esac
-          case "$FTP_SECURITY" in strict|loose) ;; *) echo '::error::FTP_SECURITY must be strict or loose.'; exit 1 ;; esac
+          [[ "$FTP_PORT" =~ ^[0-9]{1,5}$ ]] && (( 10#$FTP_PORT >= 1 && 10#$FTP_PORT <= 65535 )) || { echo '::error::Invalid FTP_PORT.'; exit 1; }
+          case "$FTP_PROTOCOL" in ftp|ftps|ftps-legacy) ;; *) echo '::error::Invalid FTP_PROTOCOL.'; exit 1 ;; esac
+          case "$FTP_SECURITY" in strict|loose) ;; *) echo '::error::Invalid FTP_SECURITY.'; exit 1 ;; esac
           case "$FTP_DRY_RUN" in true|false) ;; *) echo '::error::FTP_DRY_RUN must be true or false.'; exit 1 ;; esac
-          if [[ "$FTP_DRY_RUN" == 'true' ]]; then
-            echo '::notice::FTP_DRY_RUN=true: this run will not upload, replace or delete files.'
-          fi
-          if [[ "$FTP_PROTOCOL" == 'ftp' ]]; then
-            echo '::warning::Plain FTP sends credentials and files without encryption. Use FTPS if the host supports it.'
-          elif [[ "$FTP_SECURITY" == 'loose' ]]; then
-            echo '::warning::FTPS certificate verification is disabled; use strict with a valid certificate.'
-          fi
+          if [[ "$FTP_DRY_RUN" == true ]]; then echo '::notice::FTP_DRY_RUN=true: no host files will be changed.'; fi
+          if [[ "$FTP_PROTOCOL" == ftp ]]; then echo '::warning::Plain FTP is unencrypted; prefer FTPS.'; fi
 
-      - name: Check out the selected commit
+      - name: Check out source
+        if: steps.ftp.outputs.configured == 'true'
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
 
-      - name: Upload theme via FTP or FTPS
+      - name: Deploy theme files to host
+        if: steps.ftp.outputs.configured == 'true'
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}

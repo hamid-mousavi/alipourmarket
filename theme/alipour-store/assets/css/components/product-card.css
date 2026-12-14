@@ -88,7 +88,7 @@
   gap: 2px var(--space-1);
   direction: rtl;
   text-align: right;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-price);
   font-weight: var(--fw-bold);
   color: var(--color-text-primary);
 }

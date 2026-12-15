@@ -87,6 +87,21 @@ function alipour_home_admin_category_select( $name, $selected ) {
 	<?php
 }
 
+/** Top-level product categories in WooCommerce order, for the manual category picker. */
+function alipour_home_admin_top_categories() {
+	static $terms = null;
+	if ( null !== $terms ) {
+		return $terms;
+	}
+	if ( ! taxonomy_exists( 'product_cat' ) ) {
+		$terms = array();
+		return $terms;
+	}
+	$terms = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => 0, 'hide_empty' => false, 'orderby' => 'menu_order', 'order' => 'ASC' ) );
+	$terms = is_wp_error( $terms ) ? array() : $terms;
+	return $terms;
+}
+
 /** Fixed slots for the repeating blocks; empty slots are dropped on save. */
 function alipour_home_admin_items( $type, $block, $prefix ) {
 	$limits = alipour_home_item_limits();
@@ -191,8 +206,28 @@ function alipour_home_admin_row( $block, $index ) {
 		<?php if ( 'slider' === $type || 'banner_grid' === $type || 'brands' === $type || 'trust' === $type ) : alipour_home_admin_items( $type, $block, $prefix ); endif; ?>
 
 		<?php if ( 'categories' === $type ) : ?>
-		<p><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[automatic]" value="1" <?php checked( $block['automatic'] ); ?>> <?php esc_html_e( 'نمایش خودکار دسته‌های اصلی دارای محصول', 'alipour-store' ); ?></label></p>
-		<p><label><?php esc_html_e( 'در حالت دستی: شناسه دسته‌های محصول به ترتیب، جداشده با ویرگول انگلیسی', 'alipour-store' ); ?><br><input class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[categories]" value="<?php echo esc_attr( implode( ',', $block['categories'] ) ); ?>"></label></p>
+		<p><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[automatic]" value="1" <?php checked( $block['automatic'] ); ?>> <?php esc_html_e( 'نمایش خودکار دسته‌های اصلی دارای محصول (به ترتیب ووکامرس)', 'alipour-store' ); ?></label></p>
+		<p class="description"><?php esc_html_e( 'ترتیب نمایش خودکار از «محصولات ← دسته‌ها» می‌آید: درگ‌دراپ کنید یا در ویرایش هر دسته فیلد Order را تغییر دهید. دسته‌های بدون Order به‌صورت الفبایی نمایش داده می‌شوند.', 'alipour-store' ); ?></p>
+		<?php $top_categories = alipour_home_admin_top_categories(); ?>
+		<?php if ( $top_categories ) : ?>
+		<div class="alipour-category-picker">
+			<label><?php esc_html_e( 'افزودن دسته اصلی (حالت دستی)', 'alipour-store' ); ?><br>
+				<select class="alipour-category-select">
+					<?php foreach ( $top_categories as $term ) : ?>
+					<option value="<?php echo esc_attr( $term->term_id ); ?>"><?php echo esc_html( $term->name ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</label>
+			<button type="button" class="button alipour-add-category"><?php esc_html_e( 'افزودن به فهرست', 'alipour-store' ); ?></button>
+		</div>
+		<?php endif; ?>
+		<input type="hidden" class="alipour-category-ids" name="<?php echo esc_attr( $prefix ); ?>[categories]" value="<?php echo esc_attr( implode( ',', $block['categories'] ) ); ?>">
+		<ol class="alipour-category-list" aria-label="<?php esc_attr_e( 'ترتیب دسته‌های دستی', 'alipour-store' ); ?>">
+			<?php foreach ( $block['categories'] as $category_id ) : $category_term = get_term( (int) $category_id, 'product_cat' ); if ( ! $category_term || is_wp_error( $category_term ) || 0 !== (int) $category_term->parent ) { continue; } ?>
+				<li data-category-id="<?php echo esc_attr( $category_term->term_id ); ?>"><span><?php echo esc_html( $category_term->name ); ?></span> <button type="button" class="button-link button-link-delete alipour-remove-category"><?php esc_html_e( 'حذف', 'alipour-store' ); ?></button></li>
+			<?php endforeach; ?>
+		</ol>
+		<p class="description"><?php esc_html_e( 'با انتخاب از فهرست و زدن «افزودن به فهرست»، دسته به انتهای ترتیب دستی اضافه می‌شود. برای تغییر ترتیب، دسته‌ها را حذف و دوباره به ترتیب دلخواه اضافه کنید.', 'alipour-store' ); ?></p>
 		<?php endif; ?>
 
 		<?php if ( 'products' === $type ) : ?>

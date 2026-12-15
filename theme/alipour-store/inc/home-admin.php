@@ -7,8 +7,8 @@ defined( 'ABSPATH' ) || exit;
 
 function alipour_home_block_names() {
 	return array(
-		'slider'      => __( 'اسلایدر بنر', 'alipour-store' ),
-		'hero'        => __( 'بنر اصلی (متن و تصویر)', 'alipour-store' ),
+		'slider'      => __( 'اسلایدر تصویری', 'alipour-store' ),
+		'hero'        => __( 'بنر شاخص متنی', 'alipour-store' ),
 		'banner_grid' => __( 'بنرهای کنار هم', 'alipour-store' ),
 		'categories'  => __( 'دسته‌ها', 'alipour-store' ),
 		'products'    => __( 'ریل محصول', 'alipour-store' ),
@@ -30,7 +30,15 @@ function alipour_home_admin_assets( $hook ) {
 	$css = '/assets/css/home-admin.css';
 	wp_enqueue_style( 'alipour-home-admin', get_theme_file_uri( $css ), array(), (string) filemtime( get_theme_file_path( $css ) ) );
 	$path = '/assets/js/home-admin.js';
-	wp_enqueue_script( 'alipour-home-admin', get_theme_file_uri( $path ), array(), (string) filemtime( get_theme_file_path( $path ) ), true );
+	$dependencies = array();
+	if ( class_exists( 'WooCommerce' ) && wp_script_is( 'wc-enhanced-select', 'registered' ) ) {
+		wp_enqueue_script( 'wc-enhanced-select' );
+		$dependencies[] = 'wc-enhanced-select';
+		if ( wp_style_is( 'woocommerce_admin_styles', 'registered' ) ) {
+			wp_enqueue_style( 'woocommerce_admin_styles' );
+		}
+	}
+	wp_enqueue_script( 'alipour-home-admin', get_theme_file_uri( $path ), $dependencies, (string) filemtime( get_theme_file_path( $path ) ), true );
 }
 add_action( 'admin_enqueue_scripts', 'alipour_home_admin_assets' );
 
@@ -100,6 +108,106 @@ function alipour_home_admin_top_categories() {
 	$terms = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => 0, 'hide_empty' => false, 'orderby' => 'menu_order', 'order' => 'ASC' ) );
 	$terms = is_wp_error( $terms ) ? array() : $terms;
 	return $terms;
+}
+
+/** Product selection UI: WooCommerce product search with an ordered manual list. */
+function alipour_home_admin_product_picker( $block, $prefix ) {
+	$ids = array_slice( array_map( 'absint', $block['product_ids'] ?? array() ), 0, 24 );
+	if ( ! function_exists( 'wc_get_product' ) ) {
+		echo '<p class="description">' . esc_html__( 'برای انتخاب دستی محصول‌ها، افزونه ووکامرس باید فعال باشد.', 'alipour-store' ) . '</p>';
+		printf( '<input type="hidden" class="alipour-product-ids" name="%s[product_ids]" value="%s">', esc_attr( $prefix ), esc_attr( implode( ',', $ids ) ) );
+		return;
+	}
+	?>
+	<div class="alipour-manual-products">
+		<label><?php esc_html_e( 'جست‌وجو و افزودن محصول', 'alipour-store' ); ?><br>
+			<select class="wc-product-search alipour-product-search" multiple="multiple" data-placeholder="<?php esc_attr_e( 'نام محصول یا SKU را جست‌وجو کنید', 'alipour-store' ); ?>" data-action="woocommerce_json_search_products_and_variations" data-exclude_type="variation" data-minimum_input_length="2" data-limit="30">
+				<?php foreach ( $ids as $id ) : $product = wc_get_product( $id ); if ( ! $product || 'publish' !== get_post_status( $id ) || 'variation' === $product->get_type() ) { continue; } ?>
+					<option value="<?php echo esc_attr( $id ); ?>" selected><?php echo esc_html( $product->get_name() . ' (#' . $id . ')' ); ?></option>
+				<?php endforeach; ?>
+			</select>
+		</label>
+		<input type="hidden" class="alipour-product-ids" name="<?php echo esc_attr( $prefix ); ?>[product_ids]" value="<?php echo esc_attr( implode( ',', $ids ) ); ?>">
+		<ol class="alipour-manual-product-list">
+			<?php foreach ( $ids as $id ) : $product = wc_get_product( $id ); if ( ! $product || 'publish' !== get_post_status( $id ) || 'variation' === $product->get_type() ) { continue; } ?>
+				<li data-product-id="<?php echo esc_attr( $id ); ?>"><span><?php echo esc_html( $product->get_name() ); ?></span> <button type="button" class="button alipour-product-up"><?php esc_html_e( 'بالا', 'alipour-store' ); ?></button> <button type="button" class="button alipour-product-down"><?php esc_html_e( 'پایین', 'alipour-store' ); ?></button> <button type="button" class="button-link button-link-delete alipour-product-remove"><?php esc_html_e( 'حذف', 'alipour-store' ); ?></button></li>
+			<?php endforeach; ?>
+		</ol>
+		<p class="description"><?php esc_html_e( 'تا ۲۴ محصول قابل افزودن است؛ ترتیب این فهرست، ترتیب نمایش محصولات انتخابی است.', 'alipour-store' ); ?></p>
+	</div>
+	<?php
+}
+
+/** Render product taxonomies as flexible filter conditions. */
+function alipour_home_admin_product_filter_groups( $block, $prefix ) {
+	$groups     = array_pad( array_values( $block['filter_groups'] ?? array() ), 4, array() );
+	$taxonomies = alipour_home_product_taxonomies();
+	?>
+	<div class="alipour-product-filter-builder">
+		<p class="description"><?php esc_html_e( 'در هر گروه، همهٔ شرط‌ها باید برقرار باشند (AND). اگر چند گروه بسازید، کافی است یکی از گروه‌ها برقرار باشد (OR). دسته‌ها، برندها و ویژگی‌های ثبت‌شده برای محصولات در فهرست آمده‌اند.', 'alipour-store' ); ?></p>
+		<div class="alipour-filter-groups">
+			<?php foreach ( $groups as $group_index => $group ) :
+				$conditions = array_pad( array_values( $group['conditions'] ?? array() ), 4, array() );
+				$group_empty = empty( $group['conditions'] );
+				$group_hidden = $group_empty && $group_index > 0;
+				?>
+				<fieldset class="alipour-filter-group"<?php echo $group_hidden ? ' hidden' : ''; ?>>
+					<legend><?php echo esc_html( sprintf( __( 'گروه %s', 'alipour-store' ), number_format_i18n( $group_index + 1 ) ) ); ?></legend>
+					<div class="alipour-filter-conditions">
+						<?php foreach ( $conditions as $condition_index => $condition ) :
+							$taxonomy_name = $condition['taxonomy'] ?? 'product_cat';
+						$term_id       = absint( $condition['term_id'] ?? 0 );
+						$term          = $term_id ? get_term( $term_id, $taxonomy_name ) : false;
+						$condition_empty = ! $term || is_wp_error( $term );
+						$condition_hidden = $condition_empty && $condition_index > 0;
+						$name = $prefix . '[filter_groups][' . $group_index . '][conditions][' . $condition_index . ']';
+						?>
+						<div class="alipour-filter-condition"<?php echo $condition_hidden ? ' hidden' : ''; ?>>
+							<label><?php esc_html_e( 'ویژگی', 'alipour-store' ); ?> <select class="alipour-filter-taxonomy" name="<?php echo esc_attr( $name ); ?>[taxonomy]">
+								<option value="" <?php selected( $condition_empty ); ?>><?php esc_html_e( '— انتخاب ویژگی —', 'alipour-store' ); ?></option>
+								<?php foreach ( $taxonomies as $tax_slug => $tax_object ) : ?><option value="<?php echo esc_attr( $tax_slug ); ?>" <?php selected( ! $condition_empty && $taxonomy_name, $tax_slug ); ?>><?php echo esc_html( $tax_object->labels->singular_name ); ?></option><?php endforeach; ?>
+							</select></label>
+							<label><?php esc_html_e( 'مقدار', 'alipour-store' ); ?>
+								<select class="wc-taxonomy-term-search alipour-filter-term" name="<?php echo esc_attr( $name ); ?>[term_id]" data-taxonomy="<?php echo esc_attr( $taxonomy_name ); ?>" data-return_id="yes" data-allow_clear="yes" data-placeholder="<?php esc_attr_e( 'جست‌وجوی مقدار', 'alipour-store' ); ?>" data-minimum_input_length="1">
+									<?php if ( $term && ! is_wp_error( $term ) ) : ?><option value="<?php echo esc_attr( $term_id ); ?>" selected><?php echo esc_html( $term->name ); ?></option><?php endif; ?>
+								</select>
+							</label>
+							<button type="button" class="button-link button-link-delete alipour-filter-condition-remove"><?php esc_html_e( 'حذف شرط', 'alipour-store' ); ?></button>
+						</div>
+						<?php endforeach; ?>
+					</div>
+					<p><button type="button" class="button alipour-filter-condition-add"><?php esc_html_e( 'افزودن شرط AND', 'alipour-store' ); ?></button> <button type="button" class="button-link button-link-delete alipour-filter-group-remove"><?php esc_html_e( 'حذف گروه', 'alipour-store' ); ?></button></p>
+				</fieldset>
+			<?php endforeach; ?>
+		</div>
+		<button type="button" class="button alipour-filter-group-add"><?php esc_html_e( 'افزودن گروه OR', 'alipour-store' ); ?></button>
+	</div>
+	<?php
+}
+
+/** Editable numbered slide cards; blank slots stay hidden until added. */
+function alipour_home_admin_slider_items( $block, $prefix ) {
+	$items = array_pad( array_values( $block['items'] ), alipour_home_item_limits()['slider'], array() );
+	?>
+	<div class="alipour-slide-list">
+		<?php foreach ( $items as $i => $item ) :
+			$item      = wp_parse_args( $item, array( 'image_id' => 0, 'image_mobile_id' => 0, 'title' => '', 'link' => '' ) );
+			$is_empty  = ! $item['image_id'] && ! $item['image_mobile_id'] && '' === $item['title'] && '' === $item['link'];
+			$hidden    = $is_empty && $i > 0;
+			$name      = $prefix . '[items][' . $i . ']';
+			?>
+			<fieldset class="alipour-slide-card" data-slide-index="<?php echo esc_attr( $i ); ?>"<?php echo $hidden ? ' hidden' : ''; ?>>
+				<legend><?php echo esc_html( sprintf( __( 'اسلاید %s', 'alipour-store' ), number_format_i18n( $i + 1 ) ) ); ?></legend>
+				<?php alipour_home_admin_media( $name . '[image_id]', $item['image_id'], __( 'تصویر دسکتاپ', 'alipour-store' ) ); ?>
+				<?php alipour_home_admin_media( $name . '[image_mobile_id]', $item['image_mobile_id'], __( 'تصویر موبایل (اختیاری)', 'alipour-store' ) ); ?>
+				<p><label><?php esc_html_e( 'متن جایگزین تصویر (برای دسترس‌پذیری)', 'alipour-store' ); ?><br><input type="text" class="regular-text" name="<?php echo esc_attr( $name ); ?>[title]" value="<?php echo esc_attr( $item['title'] ); ?>"></label></p>
+				<p><label><?php esc_html_e( 'لینک اسلاید (اختیاری)', 'alipour-store' ); ?><br><input type="url" class="regular-text" name="<?php echo esc_attr( $name ); ?>[link]" value="<?php echo esc_attr( $item['link'] ); ?>"></label></p>
+				<p class="alipour-slide-actions"><button type="button" class="button alipour-slide-up"><?php esc_html_e( 'بالا', 'alipour-store' ); ?></button> <button type="button" class="button alipour-slide-down"><?php esc_html_e( 'پایین', 'alipour-store' ); ?></button> <button type="button" class="button-link button-link-delete alipour-slide-remove"><?php esc_html_e( 'حذف اسلاید', 'alipour-store' ); ?></button></p>
+			</fieldset>
+		<?php endforeach; ?>
+	</div>
+	<p><button type="button" class="button alipour-slide-add"><?php esc_html_e( 'افزودن اسلاید', 'alipour-store' ); ?></button></p>
+	<?php
 }
 
 /** Fixed slots for the repeating blocks; empty slots are dropped on save. */
@@ -190,20 +298,24 @@ function alipour_home_admin_row( $block, $index ) {
 			<option value="container" <?php selected( $block['width'], 'container' ); ?>><?php esc_html_e( 'هم‌عرض محتوای سایت', 'alipour-store' ); ?></option>
 			<option value="full" <?php selected( $block['width'], 'full' ); ?>><?php esc_html_e( 'تمام‌عرض صفحه', 'alipour-store' ); ?></option>
 		</select></label></p>
+		<p><label><?php esc_html_e( 'اندازهٔ اسلایدر', 'alipour-store' ); ?> <select name="<?php echo esc_attr( $prefix ); ?>[size_preset]">
+			<option value="wide" <?php selected( $block['size_preset'], 'wide' ); ?>><?php esc_html_e( 'عریض', 'alipour-store' ); ?></option>
+			<option value="standard" <?php selected( $block['size_preset'], 'standard' ); ?>><?php esc_html_e( 'استاندارد', 'alipour-store' ); ?></option>
+			<option value="compact" <?php selected( $block['size_preset'], 'compact' ); ?>><?php esc_html_e( 'کم‌ارتفاع', 'alipour-store' ); ?></option>
+		</select></label></p>
 		<p>
-			<label><?php esc_html_e( 'ارتفاع دسکتاپ (پیکسل)', 'alipour-store' ); ?> <input type="number" min="160" max="900" step="10" class="small-text" name="<?php echo esc_attr( $prefix ); ?>[height_desktop]" value="<?php echo esc_attr( $block['height_desktop'] ); ?>"></label>
-			&nbsp; <label><?php esc_html_e( 'ارتفاع موبایل (پیکسل)', 'alipour-store' ); ?> <input type="number" min="120" max="700" step="10" class="small-text" name="<?php echo esc_attr( $prefix ); ?>[height_mobile]" value="<?php echo esc_attr( $block['height_mobile'] ); ?>"></label>
+			<input type="hidden" name="<?php echo esc_attr( $prefix ); ?>[autoplay]" value="0"><label><input class="alipour-slider-autoplay" type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[autoplay]" value="1" <?php checked( $block['autoplay'] ); ?>> <?php esc_html_e( 'تعویض خودکار اسلایدها', 'alipour-store' ); ?></label>
+			&nbsp; <label class="alipour-slider-interval"><?php esc_html_e( 'فاصلهٔ زمانی', 'alipour-store' ); ?> <select name="<?php echo esc_attr( $prefix ); ?>[interval]">
+				<?php foreach ( array( 5, 7, 10 ) as $seconds ) : ?><option value="<?php echo esc_attr( $seconds ); ?>" <?php selected( (int) $block['interval'], $seconds ); ?>><?php echo esc_html( sprintf( __( '%s ثانیه', 'alipour-store' ), number_format_i18n( $seconds ) ) ); ?></option><?php endforeach; ?>
+			</select></label>
+			&nbsp; <input type="hidden" name="<?php echo esc_attr( $prefix ); ?>[arrows]" value="0"><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[arrows]" value="1" <?php checked( $block['arrows'] ); ?>> <?php esc_html_e( 'نمایش فلش‌ها', 'alipour-store' ); ?></label>
+			&nbsp; <input type="hidden" name="<?php echo esc_attr( $prefix ); ?>[dots]" value="0"><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[dots]" value="1" <?php checked( $block['dots'] ); ?>> <?php esc_html_e( 'نمایش نقطه‌های راهنما', 'alipour-store' ); ?></label>
 		</p>
-		<p>
-			<input type="hidden" name="<?php echo esc_attr( $prefix ); ?>[autoplay]" value="0"><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[autoplay]" value="1" <?php checked( $block['autoplay'] ); ?>> <?php esc_html_e( 'تعویض خودکار', 'alipour-store' ); ?></label>
-			&nbsp; <label><?php esc_html_e( 'هر چند ثانیه', 'alipour-store' ); ?> <input type="number" min="3" max="15" class="small-text" name="<?php echo esc_attr( $prefix ); ?>[interval]" value="<?php echo esc_attr( $block['interval'] ); ?>"></label>
-			&nbsp; <input type="hidden" name="<?php echo esc_attr( $prefix ); ?>[arrows]" value="0"><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[arrows]" value="1" <?php checked( $block['arrows'] ); ?>> <?php esc_html_e( 'فلش‌ها (دسکتاپ)', 'alipour-store' ); ?></label>
-			&nbsp; <input type="hidden" name="<?php echo esc_attr( $prefix ); ?>[dots]" value="0"><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[dots]" value="1" <?php checked( $block['dots'] ); ?>> <?php esc_html_e( 'نقطه‌ها', 'alipour-store' ); ?></label>
-		</p>
-		<p class="description"><?php esc_html_e( 'با یک بنر، نمایش ثابت است و با دو بنر یا بیشتر اسلایدر می‌شود. ارتفاع ثابت است، پس لبه‌های تصویر در صفحه‌های مختلف کمی بریده می‌شود: تصویر دسکتاپ را حدود ۱۹۲۰ پیکسل عرض و تصویر موبایل را حدود ۸۰۰ پیکسل عرض بسازید و متن مهم را وسط تصویر بگذارید.', 'alipour-store' ); ?></p>
+		<p class="description"><?php esc_html_e( 'با یک اسلاید، بنر ثابت است؛ دو اسلاید یا بیشتر به شکل اسلایدر درمی‌آیند. این نوع فقط تصویر و لینک دارد؛ برای تیتر، متن و دکمهٔ روی بنر از «بنر شاخص متنی» استفاده کنید. تصویر ممکن است از لبه‌ها کمی برش بخورد؛ متن مهم را نزدیک لبه نگذارید.', 'alipour-store' ); ?></p>
 		<?php endif; ?>
 
-		<?php if ( 'slider' === $type || 'banner_grid' === $type || 'brands' === $type || 'trust' === $type ) : alipour_home_admin_items( $type, $block, $prefix ); endif; ?>
+		<?php if ( 'slider' === $type ) : alipour_home_admin_slider_items( $block, $prefix ); endif; ?>
+		<?php if ( in_array( $type, array( 'banner_grid', 'brands', 'trust' ), true ) ) : alipour_home_admin_items( $type, $block, $prefix ); endif; ?>
 
 		<?php if ( 'categories' === $type ) : ?>
 		<p><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[automatic]" value="1" <?php checked( $block['automatic'] ); ?>> <?php esc_html_e( 'نمایش خودکار دسته‌های اصلی دارای محصول (به ترتیب ووکامرس)', 'alipour-store' ); ?></label></p>
@@ -231,20 +343,32 @@ function alipour_home_admin_row( $block, $index ) {
 		<?php endif; ?>
 
 		<?php if ( 'products' === $type ) : ?>
-		<p><label><?php esc_html_e( 'منبع محصول', 'alipour-store' ); ?> <select class="alipour-product-source" name="<?php echo esc_attr( $prefix ); ?>[source]">
-			<option value="latest" <?php selected( $block['source'], 'latest' ); ?>><?php esc_html_e( 'جدیدترین', 'alipour-store' ); ?></option>
-			<option value="sale" <?php selected( $block['source'], 'sale' ); ?>><?php esc_html_e( 'تخفیف‌دار', 'alipour-store' ); ?></option>
-			<option value="bestselling" <?php selected( $block['source'], 'bestselling' ); ?>><?php esc_html_e( 'پرفروش‌ترین', 'alipour-store' ); ?></option>
-			<option value="featured" <?php selected( $block['source'], 'featured' ); ?>><?php esc_html_e( 'منتخب فروشگاه', 'alipour-store' ); ?></option>
-			<option value="category" <?php selected( $block['source'], 'category' ); ?>><?php esc_html_e( 'دسته مشخص', 'alipour-store' ); ?></option>
+		<p><label><?php esc_html_e( 'روش انتخاب محصول', 'alipour-store' ); ?> <select class="alipour-selection-mode" name="<?php echo esc_attr( $prefix ); ?>[selection_mode]">
+			<option value="automatic" <?php selected( $block['selection_mode'], 'automatic' ); ?>><?php esc_html_e( 'خودکار با فیلتر', 'alipour-store' ); ?></option>
+			<option value="manual" <?php selected( $block['selection_mode'], 'manual' ); ?>><?php esc_html_e( 'انتخاب دستی محصول‌ها', 'alipour-store' ); ?></option>
 		</select></label></p>
-		<p class="alipour-category-source"><label><?php esc_html_e( 'دسته (برای منبع «دسته مشخص»)', 'alipour-store' ); ?> <?php alipour_home_admin_category_select( $prefix . '[category]', $block['category'] ); ?></label></p>
+		<div class="alipour-manual-selection"<?php echo 'manual' !== $block['selection_mode'] ? ' hidden' : ''; ?>><?php alipour_home_admin_product_picker( $block, $prefix ); ?></div>
+		<div class="alipour-automatic-selection"<?php echo 'manual' === $block['selection_mode'] ? ' hidden' : ''; ?>>
+			<p><label><?php esc_html_e( 'مجموعهٔ پایه', 'alipour-store' ); ?> <select name="<?php echo esc_attr( $prefix ); ?>[source]">
+				<option value="all" <?php selected( $block['source'], 'all' ); ?>><?php esc_html_e( 'همهٔ محصولات', 'alipour-store' ); ?></option>
+				<option value="sale" <?php selected( $block['source'], 'sale' ); ?>><?php esc_html_e( 'فقط تخفیف‌دارها', 'alipour-store' ); ?></option>
+				<option value="featured" <?php selected( $block['source'], 'featured' ); ?>><?php esc_html_e( 'فقط محصولات منتخب', 'alipour-store' ); ?></option>
+			</select></label></p>
+			<p><label><?php esc_html_e( 'ترتیب محصولات', 'alipour-store' ); ?> <select name="<?php echo esc_attr( $prefix ); ?>[sort]">
+				<option value="newest" <?php selected( $block['sort'], 'newest' ); ?>><?php esc_html_e( 'جدیدترین', 'alipour-store' ); ?></option>
+				<option value="bestselling" <?php selected( $block['sort'], 'bestselling' ); ?>><?php esc_html_e( 'پرفروش‌ترین', 'alipour-store' ); ?></option>
+				<option value="price_low" <?php selected( $block['sort'], 'price_low' ); ?>><?php esc_html_e( 'ارزان‌ترین', 'alipour-store' ); ?></option>
+				<option value="price_high" <?php selected( $block['sort'], 'price_high' ); ?>><?php esc_html_e( 'گران‌ترین', 'alipour-store' ); ?></option>
+				<option value="menu_order" <?php selected( $block['sort'], 'menu_order' ); ?>><?php esc_html_e( 'ترتیب فروشگاه', 'alipour-store' ); ?></option>
+			</select></label></p>
+			<?php alipour_home_admin_product_filter_groups( $block, $prefix ); ?>
+		</div>
 		<p><label><?php esc_html_e( 'مقصد دکمه', 'alipour-store' ); ?> <select class="alipour-link-mode" name="<?php echo esc_attr( $prefix ); ?>[link_mode]">
-			<option value="automatic" <?php selected( $block['link_mode'], 'automatic' ); ?>><?php esc_html_e( 'خودکار بر اساس منبع محصول', 'alipour-store' ); ?></option>
+			<option value="automatic" <?php selected( $block['link_mode'], 'automatic' ); ?>><?php esc_html_e( 'خودکار بر اساس انتخاب محصولات', 'alipour-store' ); ?></option>
 			<option value="custom" <?php selected( $block['link_mode'], 'custom' ); ?>><?php esc_html_e( 'لینک دلخواه', 'alipour-store' ); ?></option>
 		</select></label></p>
 		<p class="alipour-custom-link"><label><?php esc_html_e( 'آدرس دلخواه دکمه (اختیاری)', 'alipour-store' ); ?><br><input type="url" class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[link]" value="<?php echo esc_attr( $block['link'] ); ?>"></label></p>
-		<p><label><?php esc_html_e( 'تعداد محصول (۱ تا ۱۲)', 'alipour-store' ); ?> <input type="number" min="1" max="12" class="small-text" name="<?php echo esc_attr( $prefix ); ?>[limit]" value="<?php echo esc_attr( $block['limit'] ); ?>"></label></p>
+		<p><label><?php esc_html_e( 'حداکثر تعداد محصول (۱ تا ۱۲)', 'alipour-store' ); ?> <input type="number" min="1" max="12" class="small-text" name="<?php echo esc_attr( $prefix ); ?>[limit]" value="<?php echo esc_attr( $block['limit'] ); ?>"></label></p>
 		<p><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[show_empty]" value="1" <?php checked( $block['show_empty'] ); ?>> <?php esc_html_e( 'در صورت نبود محصول، پیام آماده‌سازی نمایش داده شود.', 'alipour-store' ); ?></label></p>
 		<?php endif; ?>
 
@@ -260,8 +384,8 @@ function alipour_home_admin_page() {
 	$blocks = alipour_get_builtin_home_blocks();
 	$names  = alipour_home_block_names();
 	$add    = array(
-		'slider'      => __( 'افزودن اسلایدر بنر', 'alipour-store' ),
-		'hero'        => __( 'افزودن بنر اصلی (متن و تصویر)', 'alipour-store' ),
+		'slider'      => __( 'افزودن اسلایدر تصویری', 'alipour-store' ),
+		'hero'        => __( 'افزودن بنر شاخص متنی', 'alipour-store' ),
 		'banner_grid' => __( 'افزودن بنرهای کنار هم', 'alipour-store' ),
 		'categories'  => __( 'افزودن دسته‌ها', 'alipour-store' ),
 		'products'    => __( 'افزودن ریل محصول', 'alipour-store' ),

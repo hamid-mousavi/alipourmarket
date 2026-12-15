@@ -12,7 +12,7 @@
         {
           "key": "layout_alipour_slider",
           "name": "slider",
-          "label": "اسلایدر بنر",
+          "label": "اسلایدر تصویری",
           "display": "block",
           "sub_fields": [
             {
@@ -29,26 +29,19 @@
               "return_format": "value"
             },
             {
-              "key": "field_alipour_slider_height_desktop",
-              "label": "ارتفاع دسکتاپ (پیکسل)",
-              "name": "height_desktop",
-              "type": "number",
+              "key": "field_alipour_slider_size_preset",
+              "label": "اندازهٔ اسلایدر",
+              "name": "size_preset",
+              "type": "select",
               "required": 0,
-              "default_value": 400,
-              "min": 160,
-              "max": 900,
-              "step": 10
-            },
-            {
-              "key": "field_alipour_slider_height_mobile",
-              "label": "ارتفاع موبایل (پیکسل)",
-              "name": "height_mobile",
-              "type": "number",
-              "required": 0,
-              "default_value": 260,
-              "min": 120,
-              "max": 700,
-              "step": 10
+              "choices": {
+                "wide": "عریض",
+                "standard": "استاندارد",
+                "compact": "کم‌ارتفاع"
+              },
+              "default_value": "wide",
+              "return_format": "value",
+              "instructions": "یکی از سه اندازهٔ آماده را انتخاب کنید؛ تنظیم دقیق ارتفاع لازم نیست."
             },
             {
               "key": "field_alipour_slider_autoplay",
@@ -56,19 +49,31 @@
               "name": "autoplay",
               "type": "true_false",
               "required": 0,
-              "default_value": 1,
+              "default_value": 0,
               "ui": 1
             },
             {
               "key": "field_alipour_slider_interval",
-              "label": "هر چند ثانیه",
+              "label": "فاصلهٔ زمانی",
               "name": "interval",
-              "type": "number",
+              "type": "select",
               "required": 0,
-              "default_value": 5,
-              "min": 3,
-              "max": 15,
-              "step": 1
+              "choices": {
+                "5": "۵ ثانیه",
+                "7": "۷ ثانیه",
+                "10": "۱۰ ثانیه"
+              },
+              "default_value": "5",
+              "return_format": "value",
+              "conditional_logic": [
+                [
+                  {
+                    "field": "field_alipour_slider_autoplay",
+                    "operator": "==",
+                    "value": "1"
+                  }
+                ]
+              ]
             },
             {
               "key": "field_alipour_slider_arrows",
@@ -97,8 +102,8 @@
               "layout": "block",
               "min": 1,
               "max": 8,
-              "button_label": "افزودن بنر",
-              "instructions": "با یک بنر ثابت است و با دو بنر یا بیشتر اسلایدر می‌شود.",
+              "button_label": "افزودن اسلاید",
+              "instructions": "ترتیب اسلایدها را با کشیدن و رهاکردن تنظیم کنید. با یک اسلاید بنر ثابت نمایش داده می‌شود؛ با دو یا بیشتر اسلاید فعال می‌شود.",
               "sub_fields": [
                 {
                   "key": "field_alipour_slider_item_image",
@@ -143,7 +148,7 @@
         {
           "key": "layout_alipour_hero",
           "name": "hero",
-          "label": "بنر",
+          "label": "بنر شاخص متنی",
           "display": "block",
           "sub_fields": [
             {
@@ -331,42 +336,86 @@
               "required": 0
             },
             {
-              "key": "field_alipour_products_source",
-              "label": "منبع محصول",
-              "name": "source",
+              "key": "field_alipour_products_selection_mode",
+              "label": "روش انتخاب محصول",
+              "name": "selection_mode",
               "type": "select",
               "required": 0,
               "choices": {
-                "latest": "جدیدترین",
-                "sale": "تخفیف‌دار",
-                "bestselling": "پرفروش‌ترین",
-                "featured": "منتخب فروشگاه",
-                "category": "دسته مشخص"
+                "automatic": "خودکار با فیلتر",
+                "manual": "انتخاب دستی محصول‌ها"
               },
-              "default_value": "latest",
+              "default_value": "automatic",
               "return_format": "value"
             },
             {
-              "key": "field_alipour_products_category",
-              "label": "شناسه دسته محصول",
-              "name": "category",
-              "type": "number",
+              "key": "field_alipour_products_ids",
+              "label": "شناسه محصولات به ترتیب، جداشده با ویرگول انگلیسی",
+              "name": "product_ids",
+              "type": "text",
               "required": 0,
               "conditional_logic": [
                 [
                   {
-                    "field": "field_alipour_products_source",
+                    "field": "field_alipour_products_selection_mode",
                     "operator": "==",
-                    "value": "category"
+                    "value": "manual"
                   }
                 ]
               ],
-              "default_value": 0,
-              "min": 0
+              "instructions": "تا ۲۴ شناسه محصول منتشرشده را وارد کنید. برای انتخاب و مرتب‌سازی دیداری از پنل داخلی «نمایش ← صفحه اول فروشگاه» استفاده کنید."
+            },
+            {
+              "key": "field_alipour_products_source",
+              "label": "مجموعه پایه",
+              "name": "source",
+              "type": "select",
+              "required": 0,
+              "choices": {
+                "all": "همه محصولات",
+                "sale": "فقط تخفیف‌دارها",
+                "featured": "فقط محصولات منتخب"
+              },
+              "default_value": "all",
+              "return_format": "value",
+              "conditional_logic": [
+                [
+                  {
+                    "field": "field_alipour_products_selection_mode",
+                    "operator": "==",
+                    "value": "automatic"
+                  }
+                ]
+              ]
+            },
+            {
+              "key": "field_alipour_products_sort",
+              "label": "ترتیب محصولات",
+              "name": "sort",
+              "type": "select",
+              "required": 0,
+              "choices": {
+                "newest": "جدیدترین",
+                "bestselling": "پرفروش‌ترین",
+                "price_low": "ارزان‌ترین",
+                "price_high": "گران‌ترین",
+                "menu_order": "ترتیب فروشگاه"
+              },
+              "default_value": "newest",
+              "return_format": "value",
+              "conditional_logic": [
+                [
+                  {
+                    "field": "field_alipour_products_selection_mode",
+                    "operator": "==",
+                    "value": "automatic"
+                  }
+                ]
+              ]
             },
             {
               "key": "field_alipour_products_limit",
-              "label": "تعداد محصول",
+              "label": "حداکثر تعداد محصول",
               "name": "limit",
               "type": "number",
               "required": 0,
@@ -381,16 +430,15 @@
               "type": "select",
               "required": 0,
               "choices": {
-                "automatic": "خودکار بر اساس منبع محصول",
+                "automatic": "خودکار بر اساس انتخاب محصولات",
                 "custom": "لینک دلخواه"
               },
               "default_value": "automatic",
-              "return_format": "value",
-              "instructions": "مقصد خودکار، فهرست واقعی همان منبع را باز می‌کند؛ دسته مشخص به آرشیو همان دسته می‌رود."
+              "return_format": "value"
             },
             {
               "key": "field_alipour_products_link",
-              "label": "آدرس دلخواه دکمه (اختیاری)",
+              "label": "آدرس دلخواه دکمه",
               "name": "link",
               "type": "url",
               "required": 0,
@@ -419,6 +467,14 @@
               "required": 0,
               "default_value": 0,
               "ui": 1
+            },
+            {
+              "key": "field_alipour_products_filter_note",
+              "label": "فیلترهای پیشرفته",
+              "name": "filter_note",
+              "type": "message",
+              "required": 0,
+              "message": "فیلترهای پیشرفتهٔ گروهی (AND/OR) از پنل داخلی «نمایش ← صفحه اول فروشگاه» قابل تنظیم هستند."
             }
           ],
           "min": "",

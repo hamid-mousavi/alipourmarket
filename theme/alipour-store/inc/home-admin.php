@@ -231,12 +231,19 @@ function alipour_home_admin_row( $block, $index ) {
 		<?php endif; ?>
 
 		<?php if ( 'products' === $type ) : ?>
-		<p><label><?php esc_html_e( 'منبع محصول', 'alipour-store' ); ?> <select name="<?php echo esc_attr( $prefix ); ?>[source]">
+		<p><label><?php esc_html_e( 'منبع محصول', 'alipour-store' ); ?> <select class="alipour-product-source" name="<?php echo esc_attr( $prefix ); ?>[source]">
 			<option value="latest" <?php selected( $block['source'], 'latest' ); ?>><?php esc_html_e( 'جدیدترین', 'alipour-store' ); ?></option>
 			<option value="sale" <?php selected( $block['source'], 'sale' ); ?>><?php esc_html_e( 'تخفیف‌دار', 'alipour-store' ); ?></option>
+			<option value="bestselling" <?php selected( $block['source'], 'bestselling' ); ?>><?php esc_html_e( 'پرفروش‌ترین', 'alipour-store' ); ?></option>
+			<option value="featured" <?php selected( $block['source'], 'featured' ); ?>><?php esc_html_e( 'منتخب فروشگاه', 'alipour-store' ); ?></option>
 			<option value="category" <?php selected( $block['source'], 'category' ); ?>><?php esc_html_e( 'دسته مشخص', 'alipour-store' ); ?></option>
 		</select></label></p>
-		<p><label><?php esc_html_e( 'دسته (برای منبع «دسته مشخص»)', 'alipour-store' ); ?> <?php alipour_home_admin_category_select( $prefix . '[category]', $block['category'] ); ?></label></p>
+		<p class="alipour-category-source"><label><?php esc_html_e( 'دسته (برای منبع «دسته مشخص»)', 'alipour-store' ); ?> <?php alipour_home_admin_category_select( $prefix . '[category]', $block['category'] ); ?></label></p>
+		<p><label><?php esc_html_e( 'مقصد دکمه', 'alipour-store' ); ?> <select class="alipour-link-mode" name="<?php echo esc_attr( $prefix ); ?>[link_mode]">
+			<option value="automatic" <?php selected( $block['link_mode'], 'automatic' ); ?>><?php esc_html_e( 'خودکار بر اساس منبع محصول', 'alipour-store' ); ?></option>
+			<option value="custom" <?php selected( $block['link_mode'], 'custom' ); ?>><?php esc_html_e( 'لینک دلخواه', 'alipour-store' ); ?></option>
+		</select></label></p>
+		<p class="alipour-custom-link"><label><?php esc_html_e( 'آدرس دلخواه دکمه (اختیاری)', 'alipour-store' ); ?><br><input type="url" class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[link]" value="<?php echo esc_attr( $block['link'] ); ?>"></label></p>
 		<p><label><?php esc_html_e( 'تعداد محصول (۱ تا ۱۲)', 'alipour-store' ); ?> <input type="number" min="1" max="12" class="small-text" name="<?php echo esc_attr( $prefix ); ?>[limit]" value="<?php echo esc_attr( $block['limit'] ); ?>"></label></p>
 		<p><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[show_empty]" value="1" <?php checked( $block['show_empty'] ); ?>> <?php esc_html_e( 'در صورت نبود محصول، پیام آماده‌سازی نمایش داده شود.', 'alipour-store' ); ?></label></p>
 		<?php endif; ?>

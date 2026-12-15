@@ -339,6 +339,8 @@
               "choices": {
                 "latest": "جدیدترین",
                 "sale": "تخفیف‌دار",
+                "bestselling": "پرفروش‌ترین",
+                "featured": "منتخب فروشگاه",
                 "category": "دسته مشخص"
               },
               "default_value": "latest",
@@ -350,6 +352,15 @@
               "name": "category",
               "type": "number",
               "required": 0,
+              "conditional_logic": [
+                [
+                  {
+                    "field": "field_alipour_products_source",
+                    "operator": "==",
+                    "value": "category"
+                  }
+                ]
+              ],
               "default_value": 0,
               "min": 0
             },
@@ -364,11 +375,34 @@
               "max": 12
             },
             {
+              "key": "field_alipour_products_link_mode",
+              "label": "مقصد دکمه",
+              "name": "link_mode",
+              "type": "select",
+              "required": 0,
+              "choices": {
+                "automatic": "خودکار بر اساس منبع محصول",
+                "custom": "لینک دلخواه"
+              },
+              "default_value": "automatic",
+              "return_format": "value",
+              "instructions": "مقصد خودکار، فهرست واقعی همان منبع را باز می‌کند؛ دسته مشخص به آرشیو همان دسته می‌رود."
+            },
+            {
               "key": "field_alipour_products_link",
-              "label": "نشانی مشاهده لیست",
+              "label": "آدرس دلخواه دکمه (اختیاری)",
               "name": "link",
               "type": "url",
-              "required": 0
+              "required": 0,
+              "conditional_logic": [
+                [
+                  {
+                    "field": "field_alipour_products_link_mode",
+                    "operator": "==",
+                    "value": "custom"
+                  }
+                ]
+              ]
             },
             {
               "key": "field_alipour_products_link_label",

@@ -434,7 +434,8 @@
                 "custom": "لینک دلخواه"
               },
               "default_value": "automatic",
-              "return_format": "value"
+              "return_format": "value",
+              "instructions": "فقط یک دکمه کنار عنوان ریل نمایش داده می‌شود. حالت خودکار همان فهرست محصولات این ریل را باز می‌کند؛ لینک دلخواه نشانی جایگزین همان دکمه است، نه دکمه‌ای جداگانه."
             },
             {
               "key": "field_alipour_products_link",

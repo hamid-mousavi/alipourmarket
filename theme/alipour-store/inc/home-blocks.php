@@ -225,12 +225,24 @@ function alipour_get_builtin_home_blocks() {
 }
 
 function alipour_get_home_blocks() {
-	// ACF takes precedence only after its options have actually been saved.
+	$source = get_option( 'alipour_home_config_source', 'acf' );
+	if ( 'builtin' === $source ) {
+		return alipour_get_builtin_home_blocks();
+	}
+	// ACF remains the default when its options have actually been saved.
 	if ( function_exists( 'acf_get_field_type' ) && acf_get_field_type( 'flexible_content' ) && function_exists( 'acf_get_field' ) && function_exists( 'get_field' ) && acf_get_field( 'field_alipour_home_blocks' ) && false !== get_option( 'options_home_blocks', false ) ) {
 		return alipour_normalize_home_blocks( get_field( 'home_blocks', 'option' ) );
 	}
 	return alipour_get_builtin_home_blocks();
 }
+
+/** Keep the ACF options page active when its own home blocks are saved. */
+function alipour_home_select_acf_source( $post_id ) {
+	if ( in_array( (string) $post_id, array( 'options', 'option' ), true ) ) {
+		update_option( 'alipour_home_config_source', 'acf', false );
+	}
+}
+add_action( 'acf/save_post', 'alipour_home_select_acf_source', 30 );
 
 function alipour_acf_options_page() {
 	if ( function_exists( 'acf_add_options_page' ) ) {

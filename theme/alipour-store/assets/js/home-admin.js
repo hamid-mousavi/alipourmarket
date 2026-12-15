@@ -153,9 +153,18 @@
     if (row && event.target.matches('.alipour-filter-taxonomy')) {
       const termSelect = event.target.closest('.alipour-filter-condition').querySelector('.alipour-filter-term');
       if (termSelect) {
-        termSelect.dataset.taxonomy = event.target.value;
+        const taxonomy = event.target.value;
+        termSelect.setAttribute('data-taxonomy', taxonomy);
         termSelect.replaceChildren();
-        if (window.jQuery) window.jQuery(termSelect).val(null).trigger('change');
+        if (window.jQuery) {
+          const $termSelect = window.jQuery(termSelect);
+          if ($termSelect.hasClass('enhanced')) {
+            $termSelect.selectWoo('destroy');
+            $termSelect.removeClass('enhanced');
+          }
+          $termSelect.removeData('taxonomy').data('taxonomy', taxonomy).val(null);
+          window.jQuery(document.body).trigger('wc-enhanced-select-init');
+        }
       }
     }
   });

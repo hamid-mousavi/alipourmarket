@@ -9,7 +9,8 @@ if ( ! taxonomy_exists( 'product_cat' ) || ( empty( $block['categories'] ) && ! 
 	return;
 }
 if ( $block['automatic'] ) {
-	$term_args = array( 'taxonomy' => 'product_cat', 'parent' => 0, 'number' => 12, 'orderby' => 'name', 'hide_empty' => true );
+	// Automatic mode follows WooCommerce category order (Products > Categories drag-drop or the Order field).
+	$term_args = array( 'taxonomy' => 'product_cat', 'parent' => 0, 'number' => 12, 'orderby' => 'menu_order', 'order' => 'ASC', 'hide_empty' => true );
 } else {
 	$term_args = array( 'taxonomy' => 'product_cat', 'include' => $block['categories'], 'orderby' => 'include', 'hide_empty' => false );
 }

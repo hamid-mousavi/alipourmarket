@@ -52,7 +52,7 @@ function alipour_is_category_directory() {
 
 	foreach ( array_keys( $_GET ) as $key ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only archive query.
 		$key = sanitize_key( $key );
-		if ( in_array( $key, array( 'orderby', 'min_price', 'max_price', 'rating_filter', 'product_brand', 'filter_product_brand' ), true ) || 0 === strpos( $key, 'filter_' ) || 0 === strpos( $key, 'query_type_' ) ) {
+		if ( in_array( $key, array( 'orderby', 'min_price', 'max_price', 'rating_filter', 'product_brand', 'filter_product_brand', 'alipour_products' ), true ) || 0 === strpos( $key, 'filter_' ) || 0 === strpos( $key, 'query_type_' ) ) {
 			$is_directory = false;
 			return $is_directory;
 		}

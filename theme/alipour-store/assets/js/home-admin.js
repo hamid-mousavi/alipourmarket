@@ -14,7 +14,22 @@
       if (next) select.value = next.value;
     }
   };
-  rows.querySelectorAll('.alipour-home-row').forEach(syncCategoryOptions);
+  const syncProductFields = row => {
+    const source = row.querySelector('.alipour-product-source');
+    const category = row.querySelector('.alipour-category-source');
+    const linkMode = row.querySelector('.alipour-link-mode');
+    const customLink = row.querySelector('.alipour-custom-link');
+    if (category) category.hidden = !source || source.value !== 'category';
+    if (customLink) customLink.hidden = !linkMode || linkMode.value !== 'custom';
+  };
+  rows.querySelectorAll('.alipour-home-row').forEach(row => {
+    syncCategoryOptions(row);
+    syncProductFields(row);
+  });
+  rows.addEventListener('change', event => {
+    const row = event.target.closest('.alipour-home-row');
+    if (row && (event.target.matches('.alipour-product-source') || event.target.matches('.alipour-link-mode'))) syncProductFields(row);
+  });
   document.querySelectorAll('.alipour-add-row').forEach(button => button.addEventListener('click', () => {
     if (rows.children.length >= 24) return;
     const template = document.getElementById(`alipour-template-${button.dataset.type}`);
@@ -25,7 +40,10 @@
     rows.dataset.next = String(Number(index) + 1);
     rows.append(clone);
     const newRow = rows.lastElementChild;
-    if (newRow) syncCategoryOptions(newRow);
+    if (newRow) {
+      syncCategoryOptions(newRow);
+      syncProductFields(newRow);
+    }
   }));
   rows.addEventListener('click', event => {
     const removeCategory = event.target.closest('.alipour-remove-category');

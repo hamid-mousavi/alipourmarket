@@ -45,7 +45,7 @@ function alipour_seo_should_noindex() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request keys; not used as output or to modify data.
 	foreach ( array_keys( $_GET ) as $key ) {
 		$key = sanitize_key( $key );
-		if ( in_array( $key, array( 'orderby', 'min_price', 'max_price', 'rating_filter' ), true ) || 0 === strpos( $key, 'filter_' ) || 0 === strpos( $key, 'query_type_' ) ) {
+		if ( in_array( $key, array( 'orderby', 'min_price', 'max_price', 'rating_filter', 'alipour_products' ), true ) || 0 === strpos( $key, 'filter_' ) || 0 === strpos( $key, 'query_type_' ) ) {
 			return true;
 		}
 	}

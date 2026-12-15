@@ -95,8 +95,12 @@ function alipour_normalize_home_blocks( $rows ) {
 		$columns                  = absint( $row['columns'] ?? 2 );
 		$block['columns']         = in_array( $columns, array( 1, 2, 3, 4 ), true ) ? $columns : 2;
 		$block['items']           = alipour_normalize_home_items( $type, $row['items'] ?? array() );
-		$block['source']   = in_array( $row['source'] ?? '', array( 'sale', 'category', 'latest' ), true ) ? $row['source'] : 'latest';
-		$block['category'] = absint( $row['category'] ?? 0 );
+		$block['source'] = in_array( $row['source'] ?? '', array( 'sale', 'category', 'latest', 'bestselling', 'featured' ), true ) ? $row['source'] : 'latest';
+		$shop_url        = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : '';
+		$legacy_link     = esc_url_raw( is_scalar( $row['link'] ?? null ) ? (string) $row['link'] : '', array( 'http', 'https' ) );
+		$default_mode    = $legacy_link && untrailingslashit( $legacy_link ) !== untrailingslashit( $shop_url ) ? 'custom' : 'automatic';
+		$block['link_mode'] = in_array( $row['link_mode'] ?? '', array( 'custom', 'automatic' ), true ) ? $row['link_mode'] : $default_mode;
+		$block['category']  = absint( $row['category'] ?? 0 );
 		$block['limit']    = max( 1, min( 12, absint( $row['limit'] ?? 8 ) ) );
 		foreach ( array( 'placeholder', 'automatic', 'show_empty' ) as $flag ) {
 			$block[ $flag ] = in_array( $row[ $flag ] ?? false, array( true, 1, '1' ), true );
@@ -131,8 +135,8 @@ function alipour_default_home_blocks() {
 				'link_label'  => __( 'مشاهده و خرید', 'alipour-store' ),
 			),
 			array( 'type' => 'categories', 'automatic' => true ),
-			array( 'type' => 'products', 'title' => __( 'خوش قیمت ویژه', 'alipour-store' ), 'source' => 'sale', 'limit' => 8, 'link' => $shop_url, 'link_label' => __( 'مشاهده لیست', 'alipour-store' ) ),
-			array( 'type' => 'products', 'title' => __( 'جدیدترین محصولات', 'alipour-store' ), 'source' => 'latest', 'limit' => 8, 'link' => $shop_url, 'link_label' => __( 'مشاهده لیست', 'alipour-store' ), 'show_empty' => true ),
+			array( 'type' => 'products', 'title' => __( 'خوش قیمت ویژه', 'alipour-store' ), 'source' => 'sale', 'limit' => 8, 'link_mode' => 'automatic', 'link' => $shop_url, 'link_label' => __( 'مشاهده لیست تخفیف‌ها', 'alipour-store' ) ),
+			array( 'type' => 'products', 'title' => __( 'جدیدترین محصولات', 'alipour-store' ), 'source' => 'latest', 'limit' => 8, 'link_mode' => 'automatic', 'link' => $shop_url, 'link_label' => __( 'مشاهده جدیدترین‌ها', 'alipour-store' ), 'show_empty' => true ),
 			array( 'type' => 'trust', 'items' => alipour_home_trust_defaults() ),
 		)
 	);
@@ -178,6 +182,76 @@ function alipour_home_terms_changed( $object_id, $terms, $tt_ids, $taxonomy ) {
 }
 add_action( 'set_object_terms', 'alipour_home_terms_changed', 10, 4 );
 
+/** Resolve the button destination for a product rail. */
+function alipour_home_products_link( $block ) {
+	if ( 'custom' === ( $block['link_mode'] ?? 'automatic' ) ) {
+		return $block['link'] ?? '';
+	}
+	if ( 'category' === ( $block['source'] ?? '' ) && ! empty( $block['category'] ) ) {
+		$term = get_term( absint( $block['category'] ), 'product_cat' );
+		if ( $term && ! is_wp_error( $term ) ) {
+			$url = get_term_link( $term );
+			return is_wp_error( $url ) ? '' : $url;
+		}
+	}
+	$shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : '';
+	if ( ! $shop_url ) {
+		return '';
+	}
+	return add_query_arg( 'alipour_products', sanitize_key( $block['source'] ?? 'latest' ), $shop_url );
+}
+
+/** Make automatic rail destinations usable as full shop archives. */
+function alipour_home_product_query_vars( $vars ) {
+	$vars[] = 'alipour_products';
+	return $vars;
+}
+add_filter( 'query_vars', 'alipour_home_product_query_vars' );
+
+function alipour_home_filter_product_archive( $query ) {
+	if ( is_admin() || ! $query->is_main_query() || ! function_exists( 'is_shop' ) || ! is_shop() ) {
+		return;
+	}
+	$source = sanitize_key( get_query_var( 'alipour_products' ) );
+	if ( ! in_array( $source, array( 'sale', 'latest', 'bestselling', 'featured' ), true ) ) {
+		return;
+	}
+	if ( 'sale' === $source ) {
+		$ids = function_exists( 'wc_get_product_ids_on_sale' ) ? wc_get_product_ids_on_sale() : array();
+		$query->set( 'post__in', $ids ? array_map( 'absint', $ids ) : array( 0 ) );
+		$query->set( 'orderby', 'date' );
+		$query->set( 'order', 'DESC' );
+	} elseif ( 'featured' === $source ) {
+		$ids = function_exists( 'wc_get_featured_product_ids' ) ? wc_get_featured_product_ids() : array();
+		$query->set( 'post__in', $ids ? array_map( 'absint', $ids ) : array( 0 ) );
+		$query->set( 'orderby', 'date' );
+		$query->set( 'order', 'DESC' );
+	} elseif ( 'bestselling' === $source ) {
+		$query->set( 'meta_key', 'total_sales' );
+		$query->set( 'orderby', 'meta_value_num' );
+		$query->set( 'order', 'DESC' );
+	} else {
+		$query->set( 'orderby', 'date' );
+		$query->set( 'order', 'DESC' );
+	}
+}
+add_action( 'woocommerce_product_query', 'alipour_home_filter_product_archive', 30 );
+
+function alipour_home_products_archive_title( $title ) {
+	if ( ! function_exists( 'is_shop' ) || ! is_shop() ) {
+		return $title;
+	}
+	$labels = array(
+		'sale'        => __( 'محصولات تخفیف‌دار', 'alipour-store' ),
+		'latest'      => __( 'جدیدترین محصولات', 'alipour-store' ),
+		'bestselling' => __( 'پرفروش‌ترین محصولات', 'alipour-store' ),
+		'featured'    => __( 'محصولات منتخب', 'alipour-store' ),
+	);
+	$source = sanitize_key( get_query_var( 'alipour_products' ) );
+	return $labels[ $source ] ?? $title;
+}
+add_filter( 'woocommerce_page_title', 'alipour_home_products_archive_title' );
+
 /** Cache only IDs, never rendered prices, customer data, or cart fragments. */
 function alipour_home_product_ids( $block ) {
 	if ( ! function_exists( 'wc_get_products' ) || ! class_exists( 'WooCommerce' ) ) {
@@ -196,6 +270,15 @@ function alipour_home_product_ids( $block ) {
 			return array();
 		}
 		$args['include'] = $sale_ids;
+	} elseif ( 'bestselling' === $block['source'] ) {
+		$args['orderby'] = 'total_sales';
+		$args['order']   = 'DESC';
+	} elseif ( 'featured' === $block['source'] ) {
+		$featured_ids = wc_get_featured_product_ids();
+		if ( empty( $featured_ids ) ) {
+			return array();
+		}
+		$args['include'] = $featured_ids;
 	} elseif ( 'category' === $block['source'] ) {
 		$term = get_term( $block['category'], 'product_cat' );
 		if ( ! $term || is_wp_error( $term ) ) {

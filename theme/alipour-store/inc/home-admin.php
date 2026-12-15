@@ -49,6 +49,7 @@ function alipour_home_admin_save() {
 	check_admin_referer( 'alipour_save_home_blocks' );
 	$rows = isset( $_POST['blocks'] ) && is_array( $_POST['blocks'] ) ? wp_unslash( $_POST['blocks'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- normalized below.
 	update_option( 'alipour_home_blocks', alipour_normalize_home_blocks( array_values( $rows ) ), false );
+	update_option( 'alipour_home_config_source', 'builtin', false );
 	alipour_home_invalidate();
 	if ( has_action( 'litespeed_purge_all' ) ) {
 		do_action( 'litespeed_purge_all' ); // Show the new home page immediately.
@@ -275,8 +276,8 @@ function alipour_home_admin_row( $block, $index ) {
 		<p class="description"><?php esc_html_e( 'چند بنر اصلی پشت‌سرهم، یک اسلایدر با تعویض خودکار می‌سازند.', 'alipour-store' ); ?></p>
 		<?php endif; ?>
 
-		<?php if ( 'hero' === $type || 'products' === $type ) : ?>
-		<p><label><?php esc_html_e( 'نشانی دکمه (URL کامل)', 'alipour-store' ); ?><br><input type="url" class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[link]" value="<?php echo esc_attr( $block['link'] ); ?>"></label></p>
+		<?php if ( 'hero' === $type ) : ?>
+		<p><label><?php esc_html_e( 'نشانی دکمهٔ بنر (URL کامل)', 'alipour-store' ); ?><br><input type="url" class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[link]" value="<?php echo esc_attr( $block['link'] ); ?>"></label></p>
 		<p><label><?php esc_html_e( 'متن دکمه', 'alipour-store' ); ?><br><input class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[link_label]" value="<?php echo esc_attr( $block['link_label'] ); ?>"></label></p>
 		<?php endif; ?>
 
@@ -367,7 +368,9 @@ function alipour_home_admin_row( $block, $index ) {
 			<option value="automatic" <?php selected( $block['link_mode'], 'automatic' ); ?>><?php esc_html_e( 'خودکار بر اساس انتخاب محصولات', 'alipour-store' ); ?></option>
 			<option value="custom" <?php selected( $block['link_mode'], 'custom' ); ?>><?php esc_html_e( 'لینک دلخواه', 'alipour-store' ); ?></option>
 		</select></label></p>
-		<p class="alipour-custom-link"><label><?php esc_html_e( 'آدرس دلخواه دکمه (اختیاری)', 'alipour-store' ); ?><br><input type="url" class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[link]" value="<?php echo esc_attr( $block['link'] ); ?>"></label></p>
+		<p class="description"><?php esc_html_e( 'فقط یک دکمه کنار عنوان ریل نمایش داده می‌شود. «مقصد دکمه» روش ساخت نشانی همان دکمه است: خودکار یعنی رفتن به فهرست محصولات همین ریل؛ لینک دلخواه یعنی استفاده از نشانی جایگزین زیر. این دو مقصد، دو دکمهٔ جداگانه نیستند.', 'alipour-store' ); ?></p>
+		<p class="alipour-custom-link"><label><?php esc_html_e( 'نشانی جایگزین همان دکمه (فقط در حالت لینک دلخواه)', 'alipour-store' ); ?><br><input type="url" class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[link]" value="<?php echo esc_attr( $block['link'] ); ?>"></label></p>
+		<p><label><?php esc_html_e( 'متن دکمهٔ کنار عنوان ریل', 'alipour-store' ); ?><br><input class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[link_label]" value="<?php echo esc_attr( $block['link_label'] ); ?>"></label></p>
 		<p><label><?php esc_html_e( 'حداکثر تعداد محصول (۱ تا ۱۲)', 'alipour-store' ); ?> <input type="number" min="1" max="12" class="small-text" name="<?php echo esc_attr( $prefix ); ?>[limit]" value="<?php echo esc_attr( $block['limit'] ); ?>"></label></p>
 		<p><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[show_empty]" value="1" <?php checked( $block['show_empty'] ); ?>> <?php esc_html_e( 'در صورت نبود محصول، پیام آماده‌سازی نمایش داده شود.', 'alipour-store' ); ?></label></p>
 		<?php endif; ?>
@@ -395,7 +398,7 @@ function alipour_home_admin_page() {
 	?>
 	<div class="wrap" dir="rtl">
 		<h1><?php esc_html_e( 'صفحه اول فروشگاه', 'alipour-store' ); ?></h1>
-		<p><?php esc_html_e( 'بلوک‌ها را اضافه کنید، با دکمه‌های بالا و پایین ترتیب دهید و ذخیره کنید. قبل از اولین ذخیره، نمونه‌های اولیه زیر نمایش داده می‌شوند؛ حذف همه و ذخیره، صفحه را عمداً خالی می‌کند. تنظیمات ذخیره‌شده ACF Pro اولویت دارند.', 'alipour-store' ); ?></p>
+		<p><?php esc_html_e( 'بلوک‌ها را اضافه کنید، با دکمه‌های بالا و پایین ترتیب دهید و ذخیره کنید. قبل از اولین ذخیره، نمونه‌های اولیه زیر نمایش داده می‌شوند؛ حذف همه و ذخیره، صفحه را عمداً خالی می‌کند. با ذخیره در این صفحه، همین تنظیمات به‌عنوان منبع فعال صفحهٔ اصلی انتخاب می‌شوند؛ تنظیمات ACF حذف نمی‌شوند.', 'alipour-store' ); ?></p>
 		<?php if ( isset( $_GET['updated'] ) && '1' === $_GET['updated'] ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- informational flag only. ?><div class="notice notice-success"><p><?php esc_html_e( 'تنظیمات ذخیره شد.', 'alipour-store' ); ?></p></div><?php endif; ?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="alipour_save_home_blocks">

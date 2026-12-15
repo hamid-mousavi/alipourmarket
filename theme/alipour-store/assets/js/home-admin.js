@@ -15,20 +15,149 @@
     }
   };
   const syncProductFields = row => {
-    const source = row.querySelector('.alipour-product-source');
-    const category = row.querySelector('.alipour-category-source');
+    const selectionMode = row.querySelector('.alipour-selection-mode');
+    const manual = row.querySelector('.alipour-manual-selection');
+    const automatic = row.querySelector('.alipour-automatic-selection');
     const linkMode = row.querySelector('.alipour-link-mode');
     const customLink = row.querySelector('.alipour-custom-link');
-    if (category) category.hidden = !source || source.value !== 'category';
+    if (manual) manual.hidden = !selectionMode || selectionMode.value !== 'manual';
+    if (automatic) automatic.hidden = !selectionMode || selectionMode.value !== 'automatic';
     if (customLink) customLink.hidden = !linkMode || linkMode.value !== 'custom';
+  };
+  const syncManualProductIds = row => {
+    const list = row.querySelector('.alipour-manual-product-list');
+    const input = row.querySelector('.alipour-product-ids');
+    if (!list || !input) return;
+    const items = Array.from(list.querySelectorAll('[data-product-id]'));
+    input.value = items.map(item => item.dataset.productId).join(',');
+    items.forEach((item, index) => {
+      const up = item.querySelector('.alipour-product-up');
+      const down = item.querySelector('.alipour-product-down');
+      if (up) up.disabled = index === 0;
+      if (down) down.disabled = index === items.length - 1;
+    });
+  };
+  const syncFilterGroups = row => {
+    const groups = Array.from(row.querySelectorAll('.alipour-filter-group'));
+    if (groups.length && !groups.some(group => !group.hidden)) groups[0].hidden = false;
+    groups.forEach((group, groupIndex) => {
+      const conditions = Array.from(group.querySelectorAll('.alipour-filter-condition'));
+      const active = conditions.filter(condition => !condition.hidden);
+      if (!group.hidden && !active.length && conditions[0]) conditions[0].hidden = false;
+      const current = Array.from(group.querySelectorAll('.alipour-filter-condition')).filter(condition => !condition.hidden);
+      current.forEach((condition, index) => {
+        const remove = condition.querySelector('.alipour-filter-condition-remove');
+        if (remove) remove.hidden = index === 0;
+        condition.querySelectorAll('input, select').forEach(field => { field.disabled = false; });
+      });
+      conditions.filter(condition => condition.hidden).forEach(condition => condition.querySelectorAll('input, select').forEach(field => { field.disabled = true; }));
+      group.querySelectorAll('input, select').forEach(field => { field.disabled = group.hidden; });
+      const addCondition = group.querySelector('.alipour-filter-condition-add');
+      if (addCondition) addCondition.disabled = current.length >= conditions.length;
+      const removeGroup = group.querySelector('.alipour-filter-group-remove');
+      if (removeGroup) removeGroup.hidden = groupIndex === 0;
+    });
+    const addGroup = row.querySelector('.alipour-filter-group-add');
+    if (addGroup) addGroup.disabled = groups.filter(group => !group.hidden).length >= groups.length;
+  };
+  const syncSliderCards = row => {
+    const list = row.querySelector('.alipour-slide-list');
+    const cards = Array.from(row.querySelectorAll('.alipour-slide-card'));
+    if (!cards.length || !list) return;
+    if (!cards.some(card => !card.hidden)) cards[0].hidden = false;
+    const activeCards = cards.filter(card => !card.hidden);
+    const hiddenCards = cards.filter(card => card.hidden);
+    list.append(...activeCards, ...hiddenCards);
+    activeCards.forEach((card, position) => {
+      card.querySelector('legend').textContent = `اسلاید ${position + 1}`;
+      const up = card.querySelector('.alipour-slide-up');
+      const down = card.querySelector('.alipour-slide-down');
+      if (up) up.disabled = position <= 0;
+      if (down) down.disabled = position < 0 || position === activeCards.length - 1;
+    });
+    cards.forEach(card => card.querySelectorAll('input').forEach(input => { input.disabled = card.hidden; }));
+    const addButton = row.querySelector('.alipour-slide-add');
+    if (addButton) addButton.disabled = activeCards.length >= cards.length;
+    const autoplay = row.querySelector('.alipour-slider-autoplay');
+    const interval = row.querySelector('.alipour-slider-interval');
+    if (interval) interval.hidden = !autoplay || !autoplay.checked;
+  };
+  const renumberSliderNames = form => {
+    form.querySelectorAll('.alipour-home-row').forEach(row => {
+      const cards = Array.from(row.querySelectorAll('.alipour-slide-card')).filter(card => !card.hidden);
+      cards.forEach((card, index) => card.querySelectorAll('[name]').forEach(field => {
+        field.name = field.name.replace(/\[items\]\[\d+\]/, `[items][${index}]`);
+      }));
+    });
+  };
+  const initWooSelects = scope => {
+    if (window.jQuery && window.jQuery.fn && window.jQuery.fn.selectWoo) window.jQuery(document.body).trigger('wc-enhanced-select-init');
   };
   rows.querySelectorAll('.alipour-home-row').forEach(row => {
     syncCategoryOptions(row);
     syncProductFields(row);
+    syncSliderCards(row);
+    syncManualProductIds(row);
+    syncFilterGroups(row);
   });
+  initWooSelects(rows);
+  if (window.jQuery) {
+    window.jQuery(rows).on('select2:select', '.alipour-product-search', event => {
+      const selector = event.currentTarget;
+      const row = selector.closest('.alipour-home-row');
+      const data = event.params && event.params.data;
+      const list = row && row.querySelector('.alipour-manual-product-list');
+      if (!row || !data || !list) return;
+      if (list.children.length >= 24) {
+        const option = Array.from(selector.options).find(item => item.value === String(data.id));
+        if (option) option.selected = false;
+        window.jQuery(selector).trigger('change');
+        let notice = row.querySelector('.alipour-product-picker-notice');
+        if (!notice) {
+          notice = document.createElement('p');
+          notice.className = 'description alipour-product-picker-notice';
+          selector.closest('.alipour-manual-products').append(notice);
+        }
+        notice.textContent = 'حداکثر ۲۴ محصول قابل انتخاب است.';
+        return;
+      }
+      if (Array.from(list.querySelectorAll('[data-product-id]')).some(item => item.dataset.productId === String(data.id))) return;
+      const item = document.createElement('li');
+      item.dataset.productId = String(data.id);
+      const label = document.createElement('span');
+      label.textContent = String(data.text || '');
+      const up = document.createElement('button');
+      up.type = 'button'; up.className = 'button alipour-product-up'; up.textContent = 'بالا';
+      const down = document.createElement('button');
+      down.type = 'button'; down.className = 'button alipour-product-down'; down.textContent = 'پایین';
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'button-link button-link-delete alipour-product-remove'; remove.textContent = 'حذف';
+      item.append(label, ' ', up, ' ', down, ' ', remove);
+      list.append(item);
+      syncManualProductIds(row);
+    });
+    window.jQuery(rows).on('select2:unselect', '.alipour-product-search', event => {
+      const row = event.currentTarget.closest('.alipour-home-row');
+      const data = event.params && event.params.data;
+      const item = row && data && Array.from(row.querySelectorAll('[data-product-id]')).find(candidate => candidate.dataset.productId === String(data.id));
+      if (item) item.remove();
+      if (row) syncManualProductIds(row);
+    });
+  }
+  const adminForm = rows.closest('form');
+  if (adminForm) adminForm.addEventListener('submit', () => renumberSliderNames(adminForm));
   rows.addEventListener('change', event => {
     const row = event.target.closest('.alipour-home-row');
-    if (row && (event.target.matches('.alipour-product-source') || event.target.matches('.alipour-link-mode'))) syncProductFields(row);
+    if (row && (event.target.matches('.alipour-selection-mode') || event.target.matches('.alipour-link-mode'))) syncProductFields(row);
+    if (row && event.target.matches('.alipour-slider-autoplay')) syncSliderCards(row);
+    if (row && event.target.matches('.alipour-filter-taxonomy')) {
+      const termSelect = event.target.closest('.alipour-filter-condition').querySelector('.alipour-filter-term');
+      if (termSelect) {
+        termSelect.dataset.taxonomy = event.target.value;
+        termSelect.replaceChildren();
+        if (window.jQuery) window.jQuery(termSelect).val(null).trigger('change');
+      }
+    }
   });
   document.querySelectorAll('.alipour-add-row').forEach(button => button.addEventListener('click', () => {
     if (rows.children.length >= 24) return;
@@ -43,6 +172,10 @@
     if (newRow) {
       syncCategoryOptions(newRow);
       syncProductFields(newRow);
+      syncSliderCards(newRow);
+      syncManualProductIds(newRow);
+      syncFilterGroups(newRow);
+      initWooSelects(newRow);
     }
   }));
   rows.addEventListener('click', event => {
@@ -60,6 +193,93 @@
   rows.addEventListener('click', event => {
     const row = event.target.closest('.alipour-home-row');
     if (!row) return;
+    if (event.target.closest('.alipour-filter-group-add')) {
+      const group = Array.from(row.querySelectorAll('.alipour-filter-group')).find(item => item.hidden);
+      if (group) {
+        group.hidden = false;
+        const firstCondition = group.querySelector('.alipour-filter-condition');
+        if (firstCondition) firstCondition.hidden = false;
+        group.querySelectorAll('input, select').forEach(field => { field.disabled = false; });
+        syncFilterGroups(row);
+        initWooSelects(group);
+      }
+    }
+    if (event.target.closest('.alipour-filter-group-remove')) {
+      const group = event.target.closest('.alipour-filter-group');
+      if (group) {
+        group.querySelectorAll('select').forEach(select => {
+          select.value = '';
+          if (select.classList.contains('alipour-filter-term')) select.replaceChildren();
+        });
+        group.hidden = true;
+        syncFilterGroups(row);
+      }
+    }
+    if (event.target.closest('.alipour-filter-condition-add')) {
+      const group = event.target.closest('.alipour-filter-group');
+      const condition = group && Array.from(group.querySelectorAll('.alipour-filter-condition')).find(item => item.hidden);
+      if (condition) {
+        condition.hidden = false;
+        condition.querySelectorAll('input, select').forEach(field => { field.disabled = false; });
+        syncFilterGroups(row);
+        initWooSelects(condition);
+      }
+    }
+    if (event.target.closest('.alipour-filter-condition-remove')) {
+      const condition = event.target.closest('.alipour-filter-condition');
+      if (condition) {
+        condition.querySelectorAll('select').forEach(select => { select.value = ''; if (select.classList.contains('alipour-filter-term')) select.replaceChildren(); });
+        condition.hidden = true;
+        syncFilterGroups(row);
+      }
+    }
+    if (event.target.closest('.alipour-product-remove')) {
+      const item = event.target.closest('[data-product-id]');
+      const picker = row.querySelector('.alipour-product-search');
+      if (item && picker) {
+        const option = Array.from(picker.options).find(option => option.value === item.dataset.productId);
+        if (option) option.selected = false;
+        item.remove();
+        if (window.jQuery) window.jQuery(picker).trigger('change');
+        syncManualProductIds(row);
+      }
+    }
+    if (event.target.closest('.alipour-product-up')) {
+      const item = event.target.closest('[data-product-id]');
+      if (item && item.previousElementSibling) row.querySelector('.alipour-manual-product-list').insertBefore(item, item.previousElementSibling);
+      syncManualProductIds(row);
+    }
+    if (event.target.closest('.alipour-product-down')) {
+      const item = event.target.closest('[data-product-id]');
+      if (item && item.nextElementSibling) row.querySelector('.alipour-manual-product-list').insertBefore(item.nextElementSibling, item);
+      syncManualProductIds(row);
+    }
+    if (event.target.closest('.alipour-slide-add')) {
+      const card = Array.from(row.querySelectorAll('.alipour-slide-card')).find(item => item.hidden);
+      if (card) {
+        card.hidden = false;
+        card.querySelectorAll('input').forEach(input => { input.disabled = false; });
+        syncSliderCards(row);
+      }
+    }
+    const slideCard = event.target.closest('.alipour-slide-card');
+    if (slideCard && event.target.closest('.alipour-slide-remove')) {
+      slideCard.querySelectorAll('input').forEach(input => {
+        input.disabled = false;
+        if (input.type === 'hidden' || input.type === 'text' || input.type === 'url') input.value = '';
+      });
+      slideCard.querySelectorAll('.alipour-media-field__preview').forEach(preview => { preview.textContent = ''; });
+      slideCard.hidden = true;
+      syncSliderCards(row);
+    }
+    if (slideCard && event.target.closest('.alipour-slide-up') && slideCard.previousElementSibling) {
+      row.querySelector('.alipour-slide-list').insertBefore(slideCard, slideCard.previousElementSibling);
+      syncSliderCards(row);
+    }
+    if (slideCard && event.target.closest('.alipour-slide-down') && slideCard.nextElementSibling) {
+      row.querySelector('.alipour-slide-list').insertBefore(slideCard.nextElementSibling, slideCard);
+      syncSliderCards(row);
+    }
     if (event.target.closest('.alipour-row-remove')) row.remove();
     if (event.target.closest('.alipour-add-category')) {
       const select = row.querySelector('.alipour-category-select');

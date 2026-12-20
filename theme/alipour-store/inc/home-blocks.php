@@ -264,7 +264,7 @@ add_action( 'deleted_post', 'alipour_home_invalidate' );
 add_action( 'acf/save_post', 'alipour_home_invalidate', 20 );
 
 function alipour_home_terms_changed( $object_id, $terms, $tt_ids, $taxonomy ) {
-	if ( in_array( $taxonomy, array( 'product_cat', 'product_visibility' ), true ) ) {
+	if ( in_array( $taxonomy, get_object_taxonomies( 'product' ), true ) ) {
 		alipour_home_invalidate();
 	}
 }

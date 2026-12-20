@@ -83,17 +83,23 @@ function alipour_home_admin_assets( $hook ) {
 		return;
 	}
 	wp_enqueue_media();
-	$css = '/assets/css/home-admin.css';
-	wp_enqueue_style( 'alipour-home-admin', get_theme_file_uri( $css ), array(), (string) filemtime( get_theme_file_path( $css ) ) );
 	$path = '/assets/js/home-admin.js';
 	$dependencies = array();
+	$style_deps   = array();
 	if ( class_exists( 'WooCommerce' ) && wp_script_is( 'wc-enhanced-select', 'registered' ) ) {
 		wp_enqueue_script( 'wc-enhanced-select' );
 		$dependencies[] = 'wc-enhanced-select';
+		if ( wp_style_is( 'select2', 'registered' ) ) {
+			wp_enqueue_style( 'select2' );
+			$style_deps[] = 'select2';
+		}
 		if ( wp_style_is( 'woocommerce_admin_styles', 'registered' ) ) {
 			wp_enqueue_style( 'woocommerce_admin_styles' );
+			$style_deps[] = 'woocommerce_admin_styles';
 		}
 	}
+	$css = '/assets/css/home-admin.css';
+	wp_enqueue_style( 'alipour-home-admin', get_theme_file_uri( $css ), $style_deps, (string) filemtime( get_theme_file_path( $css ) ) );
 	wp_enqueue_script( 'alipour-home-admin', get_theme_file_uri( $path ), $dependencies, (string) filemtime( get_theme_file_path( $path ) ), true );
 	wp_localize_script(
 		'alipour-home-admin',

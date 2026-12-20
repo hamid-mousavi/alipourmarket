@@ -39,6 +39,15 @@ function alipour_home_admin_assets( $hook ) {
 		}
 	}
 	wp_enqueue_script( 'alipour-home-admin', get_theme_file_uri( $path ), $dependencies, (string) filemtime( get_theme_file_path( $path ) ), true );
+	wp_localize_script(
+		'alipour-home-admin',
+		'alipourHomeAdmin',
+		array(
+			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+			'taxonomyNonce' => wp_create_nonce( 'search-taxonomy-terms' ),
+			'maximumProducts' => 24,
+		)
+	);
 }
 add_action( 'admin_enqueue_scripts', 'alipour_home_admin_assets' );
 
@@ -169,7 +178,7 @@ function alipour_home_admin_product_filter_groups( $block, $prefix ) {
 								<?php foreach ( $taxonomies as $tax_slug => $tax_object ) : ?><option value="<?php echo esc_attr( $tax_slug ); ?>" <?php selected( ! $condition_empty && $taxonomy_name, $tax_slug ); ?>><?php echo esc_html( $tax_object->labels->singular_name ); ?></option><?php endforeach; ?>
 							</select></label>
 							<label><?php esc_html_e( 'مقدار', 'alipour-store' ); ?>
-								<select class="wc-taxonomy-term-search alipour-filter-term" name="<?php echo esc_attr( $name ); ?>[term_id]" data-taxonomy="<?php echo esc_attr( $taxonomy_name ); ?>" data-return_id="yes" data-allow_clear="yes" data-placeholder="<?php esc_attr_e( 'جست‌وجوی مقدار', 'alipour-store' ); ?>" data-minimum_input_length="1">
+								<select class="alipour-filter-term" name="<?php echo esc_attr( $name ); ?>[term_id]" data-taxonomy="<?php echo esc_attr( $taxonomy_name ); ?>" data-return_id="yes" data-allow_clear="yes" data-placeholder="<?php esc_attr_e( 'جست‌وجوی مقدار', 'alipour-store' ); ?>" data-minimum_input_length="0" data-limit="100">
 									<?php if ( $term && ! is_wp_error( $term ) ) : ?><option value="<?php echo esc_attr( $term_id ); ?>" selected><?php echo esc_html( $term->name ); ?></option><?php endif; ?>
 								</select>
 							</label>

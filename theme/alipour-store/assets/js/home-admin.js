@@ -92,6 +92,34 @@
   };
   const initWooSelects = scope => {
     if (window.jQuery && window.jQuery.fn && window.jQuery.fn.selectWoo) window.jQuery(document.body).trigger('wc-enhanced-select-init');
+    if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.selectWoo) return;
+    const $ = window.jQuery;
+    $(scope).find('.alipour-filter-term').addBack('.alipour-filter-term').each(function () {
+      const $select = $(this);
+      if ($select.hasClass('enhanced')) return;
+      const minimumInputLength = Number($select.data('minimum_input_length')) || 0;
+      $select.selectWoo({
+        allowClear: true,
+        placeholder: $select.data('placeholder') || '',
+        minimumInputLength,
+        ajax: {
+          url: window.alipourHomeAdmin && window.alipourHomeAdmin.ajaxUrl,
+          dataType: 'json',
+          delay: 250,
+          data: params => ({
+            action: 'woocommerce_json_search_taxonomy_terms',
+            taxonomy: $select.attr('data-taxonomy') || '',
+            limit: Number($select.attr('data-limit')) || 100,
+            term: params.term || '',
+            security: window.alipourHomeAdmin && window.alipourHomeAdmin.taxonomyNonce,
+          }),
+          processResults: data => ({
+            results: Object.values(data || {}).map(term => ({ id: String(term.term_id), text: term.name })),
+          }),
+          cache: true,
+        },
+      }).addClass('enhanced');
+    });
   };
   rows.querySelectorAll('.alipour-home-row').forEach(row => {
     syncCategoryOptions(row);
@@ -164,6 +192,7 @@
           }
           $termSelect.removeData('taxonomy').data('taxonomy', taxonomy).val(null);
           window.jQuery(document.body).trigger('wc-enhanced-select-init');
+          initWooSelects(termSelect);
         }
       }
     }

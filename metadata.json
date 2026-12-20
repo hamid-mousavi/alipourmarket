@@ -1,0 +1,5 @@
+{
+  "name": "Alipour Store",
+  "description": "RTL Persian digital storefront converted from the Alipour Store WordPress/WooCommerce theme to run in Node.js with Express and EJS.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,48 @@
+<footer class="site-footer">
+  <div class="container site-footer__main">
+    <nav class="site-footer__nav-groups" aria-label="منوی فوتر">
+      <ul class="site-footer__list">
+        <li><a href="/">صفحه اصلی</a></li>
+        <li><a href="/shop">فروشگاه</a></li>
+        <li><a href="/quick-buy">خرید سریع</a></li>
+        <li><a href="/cart">سبد خرید</a></li>
+        <li><a href="/account">حساب کاربری</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="site-footer__bottom">
+    <div class="container site-footer__bottom-inner">
+      <% if (supportPhone) { %>
+      <a href="tel:<%= supportPhone.replace(/[^+0-9]/g, '') %>" class="site-footer__phone tnum"><%= toFaDigits(supportPhone) %></a>
+      <% } %>
+      <p class="site-footer__copy">تمامی حقوق برای <%= storeName %> محفوظ است.</p>
+    </div>
+  </div>
+</footer>
+<nav class="bottom-nav bottom-nav--member" aria-label="منوی پایین موبایل">
+  <a href="/" class="bottom-nav__item<%= currentPath === '/' ? ' is-active' : '' %>"<%= currentPath === '/' ? ' aria-current="page"' : '' %>>
+    <span class="bottom-nav__icon-wrap" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg></span>
+    <span>صفحه اصلی</span>
+  </a>
+  <a href="/shop" class="bottom-nav__item<%= currentPath.startsWith('/shop') || currentPath.startsWith('/category') ? ' is-active' : '' %>">
+    <span class="bottom-nav__icon-wrap" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+    <span>دسته‌بندی</span>
+  </a>
+  <a href="/quick-buy" class="bottom-nav__item<%= currentPath === '/quick-buy' ? ' is-active' : '' %>">
+    <span class="bottom-nav__icon-wrap" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 10-12h-7z"/></svg></span>
+    <span>خرید سریع</span>
+  </a>
+  <a href="/account" class="bottom-nav__item<%= currentPath === '/account' ? ' is-active' : '' %>">
+    <span class="bottom-nav__icon-wrap" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span>
+    <span>حساب کاربری</span>
+  </a>
+</nav>
+<script>
+  window.alipourNavigationFeedback = { label: 'در حال بارگذاری صفحه', valueText: 'در حال بارگذاری' };
+</script>
+<script src="/assets/js/header.js" defer></script>
+<% (pageScripts || []).forEach(function(script) { %>
+<script src="/assets/js/<%= script %>" defer></script>
+<% }); %>
+</body>
+</html>

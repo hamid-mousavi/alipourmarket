@@ -1,0 +1,56 @@
+<%- include('partials/header') %>
+<main id="main-content" class="container" style="padding-block:24px">
+  <h1 class="section-title" style="margin-bottom:16px">خرید سریع</h1>
+  <div class="woocommerce alipour-woocommerce-content quick-buy">
+    <nav class="cat-mobile-tabs quick-buy__category-tabs" aria-label="دسته‌بندی محصولات">
+      <a class="cat-mobile-tabs__item<%= !activeCatId ? ' is-active' : '' %>" href="/quick-buy">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>همه</span>
+      </a>
+      <% categories.forEach(function(term) { %>
+      <a class="cat-mobile-tabs__item<%= activeCatId === term.id ? ' is-active' : '' %>" href="/quick-buy?quick_buy_cat=<%= term.id %>">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span><%= term.name %></span>
+      </a>
+      <% }); %>
+    </nav>
+
+    <p class="quick-buy__count tnum"><%= toFaDigits(products.length) %> کالا یافت شد</p>
+
+    <div class="quick-buy__products">
+      <% products.forEach(function(product) { %>
+      <article class="quick-buy-product quick-buy-product--simple">
+        <div class="quick-buy-product__summary">
+          <span class="quick-buy-product__image">
+            <svg width="56" height="56" viewBox="0 0 160 160" aria-hidden="true"><rect width="160" height="160" fill="#f6f7f8"/><rect x="46" y="28" width="68" height="104" rx="10" fill="#fff" stroke="#cbd2d9" stroke-width="4"/></svg>
+          </span>
+          <div class="quick-buy-product__details">
+            <h2 class="quick-buy-product__title"><a href="/product/<%= product.slug %>"><%= product.name %></a></h2>
+            <div class="quick-buy-product__price tnum"><%= formatPrice(product.price) %></div>
+          </div>
+          <% if (product.inStock) { %>
+            <button type="button" class="button quick-buy-product__add" data-quick-buy-add data-product-id="<%= product.id %>" data-product-url="/product/<%= product.slug %>">افزودن</button>
+          <% } else { %>
+            <button type="button" class="button quick-buy-product__add" disabled>ناموجود</button>
+          <% } %>
+        </div>
+      </article>
+      <% }); %>
+    </div>
+
+    <p class="quick-buy__status" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+</main>
+<script>
+  window.alipourQuickBuy = {
+    ajaxUrl: '/api/cart/add',
+    cartUrl: '/cart',
+    addingLabel: 'در حال افزودن…',
+    addedLabel: 'به سبد خرید اضافه شد.',
+    cartLinkLabel: 'مشاهدهٔ سبد خرید',
+    errorLabel: 'افزودن به سبد خرید انجام نشد. دوباره تلاش کنید.',
+    productLabel: 'مشاهدهٔ محصول',
+    networkLabel: 'ارتباط با فروشگاه برقرار نشد. اتصال را بررسی و دوباره تلاش کنید.'
+  };
+</script>
+<%- include('partials/footer') %>

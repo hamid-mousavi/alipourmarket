@@ -1,0 +1,106 @@
+<%- include('partials/header') %>
+<% const discount = getDiscountPercent(product); %>
+<main id="main-content" class="container alipour-woocommerce-content" style="padding-block:24px">
+  <nav class="woocommerce-breadcrumb" aria-label="مسیر صفحه" style="margin-bottom:16px">
+    <a href="/">خانه</a> /
+    <% if (category) { %><a href="/category/<%= category.slug %>"><%= category.name %></a> / <% } %>
+    <span><%= product.name %></span>
+  </nav>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start;background:#fff;padding:20px;border-radius:12px;border:1px solid #e5e7eb">
+    <div style="background:#f6f7f8;border-radius:12px;padding:24px;display:flex;align-items:center;justify-content:center;aspect-ratio:1/1">
+      <svg width="260" height="260" viewBox="0 0 160 160" role="img" aria-label="<%= product.name %>">
+        <rect width="160" height="160" fill="#f6f7f8"/>
+        <rect x="42" y="20" width="76" height="120" rx="12" fill="#ffffff" stroke="#cbd2d9" stroke-width="3"/>
+        <circle cx="80" cy="126" r="4" fill="#cbd2d9"/>
+        <path d="M58 50h44M58 66h30M58 82h36" stroke="#9aa5b1" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div>
+      <% if (brand) { %><p style="color:#6b7280;margin:0 0 8px">برند: <strong><%= brand.name %></strong></p><% } %>
+      <h1 class="product_title entry-title" style="font-size:22px;margin:0 0 12px"><%= product.name %></h1>
+      <p style="color:#4b5563;line-height:1.8;margin:0 0 16px"><%= product.description %></p>
+      <p style="color:#6b7280;font-size:13px;margin:0 0 16px">کد کالا: <span dir="ltr"><%= product.sku %></span></p>
+
+      <div class="tnum" style="margin:16px 0">
+        <% if (!product.inStock) { %>
+          <strong style="color:#d93025">ناموجود</strong>
+        <% } else { %>
+          <% if (discount) { %>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+              <del style="color:#6b7280"><%= formatPrice(product.regularPrice) %></del>
+              <span class="badge badge--discount"><%= discount %></span>
+            </div>
+          <% } %>
+          <div style="font-size:22px;font-weight:700;color:#184242"><%= formatPrice(product.price) %></div>
+        <% } %>
+      </div>
+
+      <% if (product.inStock) { %>
+      <form method="post" action="/api/cart/add?redirect=1" style="display:grid;gap:12px;max-width:340px;margin-top:16px">
+        <input type="hidden" name="product_id" value="<%= product.id %>">
+        <% if (product.colors && product.colors.length) { %>
+        <label style="display:grid;gap:6px">
+          <span>انتخاب رنگ</span>
+          <select name="color" style="padding:10px;border:1px solid #cbd2d9;border-radius:8px;font-family:inherit">
+            <% product.colors.forEach(function(slug) { const c = getColorBySlug(slug); if (c) { %>
+              <option value="<%= c.slug %>"><%= c.name %></option>
+            <% } }); %>
+          </select>
+        </label>
+        <% } %>
+        <label style="display:grid;gap:6px">
+          <span>تعداد</span>
+          <input type="number" name="quantity" min="1" max="10" value="1" style="padding:10px;border:1px solid #cbd2d9;border-radius:8px;font-family:inherit;width:100px">
+        </label>
+        <button type="submit" class="btn btn--accent">افزودن به سبد خرید</button>
+      </form>
+      <% } %>
+
+      <section class="alipour-product-benefits" aria-label="مزایای خرید از فروشگاه" style="margin-top:24px">
+        <ul class="alipour-product-benefits__list">
+          <% trustItems.forEach(function(item) { %>
+          <li class="alipour-product-benefits__item">
+            <span class="alipour-product-benefits__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><%- item.svg %></svg>
+            </span>
+            <span class="alipour-product-benefits__body">
+              <strong class="alipour-product-benefits__title"><%= item.title %></strong>
+              <span class="alipour-product-benefits__text"><%= item.text %></span>
+            </span>
+          </li>
+          <% }); %>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <% if (product.specs && product.specs.length) { %>
+  <section style="margin-top:24px;background:#fff;padding:20px;border-radius:12px;border:1px solid #e5e7eb">
+    <h2 class="section-title" style="margin-bottom:12px">مشخصات فنی</h2>
+    <table style="width:100%;border-collapse:collapse">
+      <tbody>
+        <% product.specs.forEach(function(spec) { %>
+        <tr style="border-bottom:1px solid #eef1f4">
+          <th style="text-align:right;padding:10px;color:#4b5563;width:35%;font-weight:400"><%= spec.label %></th>
+          <td style="padding:10px;color:#1a1d20"><%= spec.value %></td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </section>
+  <% } %>
+
+  <% if (related && related.length) { %>
+  <section class="product-section" style="margin-top:32px" aria-labelledby="related-title">
+    <h2 id="related-title" class="section-title" style="margin-bottom:12px">محصولات مشابه</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px">
+      <% related.forEach(function(item) { %>
+        <%- include('partials/product-card', { product: item }) %>
+      <% }); %>
+    </div>
+  </section>
+  <% } %>
+</main>
+<%- include('partials/footer') %>

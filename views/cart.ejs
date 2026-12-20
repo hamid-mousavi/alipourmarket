@@ -1,0 +1,51 @@
+<%- include('partials/header') %>
+<main id="main-content" class="container alipour-content" style="padding-block:24px">
+  <h1 class="section-title" style="margin-bottom:16px">سبد خرید</h1>
+
+  <% if (message) { %><div style="padding:12px 16px;background:#e8f6ee;color:#1f8b4c;border-radius:8px;margin-bottom:16px"><%= message %></div><% } %>
+  <% if (error) { %><div style="padding:12px 16px;background:#fdeceb;color:#d93025;border-radius:8px;margin-bottom:16px"><%= error %></div><% } %>
+
+  <% if (!cartSummary.items.length) { %>
+  <div style="padding:48px 16px;text-align:center;background:#f6f7f8;border-radius:12px">
+    <p style="margin-bottom:16px">سبد خرید شما در حال حاضر خالی است.</p>
+    <a href="/shop" class="btn btn--primary">مشاهده محصولات فروشگاه</a>
+  </div>
+  <% } else { %>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start">
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px">
+      <% cartSummary.items.forEach(function(item) { %>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eef1f4">
+        <div style="flex:1;min-width:180px">
+          <a href="/product/<%= item.product.slug %>" style="font-weight:700;color:#1a1d20"><%= item.product.name %></a>
+          <% if (item.color) { %><div style="font-size:13px;color:#6b7280">رنگ: <%= item.color.name %></div><% } %>
+          <div class="tnum" style="font-size:14px;color:#184242;margin-top:4px"><%= formatPrice(item.product.price) %></div>
+        </div>
+        <form method="post" action="/api/cart/update" style="display:flex;align-items:center;gap:8px">
+          <input type="hidden" name="key" value="<%= item.key %>">
+          <input type="number" name="quantity" min="0" max="20" value="<%= item.quantity %>" style="width:68px;padding:6px;border:1px solid #cbd2d9;border-radius:6px">
+          <button type="submit" class="btn btn--subtle btn--sm">به‌روزرسانی</button>
+        </form>
+        <div class="tnum" style="font-weight:700"><%= formatPrice(item.lineTotal) %></div>
+      </div>
+      <% }); %>
+      <form method="post" action="/api/cart/coupon" style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+        <input type="text" name="code" placeholder="کد تخفیف (نمونه: WELCOME10)" value="<%= cartSummary.coupon || '' %>" style="flex:1;min-width:200px;padding:10px;border:1px solid #cbd2d9;border-radius:8px;font-family:inherit">
+        <button type="submit" class="btn btn--subtle">اعمال کد تخفیف</button>
+      </form>
+    </div>
+
+    <aside style="background:#f6f7f8;border-radius:12px;padding:20px;display:grid;gap:12px">
+      <h2 style="font-size:18px;margin:0">خلاصه سفارش</h2>
+      <div class="tnum" style="display:flex;justify-content:space-between"><span>جمع کالاها</span><strong><%= formatPrice(cartSummary.subtotal) %></strong></div>
+      <% if (cartSummary.discount > 0) { %>
+      <div class="tnum" style="display:flex;justify-content:space-between;color:#1f8b4c"><span>تخفیف</span><strong>-<%= formatPrice(cartSummary.discount) %></strong></div>
+      <% } %>
+      <div class="tnum" style="display:flex;justify-content:space-between"><span>هزینه ارسال</span><strong><%= cartSummary.shipping === 0 ? 'رایگان' : formatPrice(cartSummary.shipping) %></strong></div>
+      <hr style="border:0;border-top:1px solid #d1d5db;margin:4px 0">
+      <div class="tnum" style="display:flex;justify-content:space-between;font-size:18px"><span>مبلغ قابل پرداخت</span><strong style="color:#184242"><%= formatPrice(cartSummary.total) %></strong></div>
+      <a href="/checkout" class="btn btn--accent" style="text-align:center;margin-top:8px">ادامه جهت تسویه حساب</a>
+    </aside>
+  </div>
+  <% } %>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,33 @@
+<%- include('partials/header') %>
+<main id="main-content" class="container alipour-content" style="padding-block:24px">
+  <h1 class="section-title" style="margin-bottom:16px">تکمیل اطلاعات پرداخت</h1>
+  <% if (error) { %><div style="padding:12px 16px;background:#fdeceb;color:#d93025;border-radius:8px;margin-bottom:16px"><%= error %></div><% } %>
+
+  <form method="post" action="/checkout" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start">
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;display:grid;gap:14px">
+      <label style="display:grid;gap:6px"><span>نام و نام خانوادگی *</span><input type="text" name="full_name" required style="padding:10px;border:1px solid #cbd2d9;border-radius:8px;font-family:inherit"></label>
+      <label style="display:grid;gap:6px"><span>شماره موبایل *</span><input type="tel" name="phone" required placeholder="09123456789" style="padding:10px;border:1px solid #cbd2d9;border-radius:8px;font-family:inherit"></label>
+      <label style="display:grid;gap:6px"><span>آدرس کامل *</span><textarea name="address" rows="3" required placeholder="استان، شهر، خیابان، کوچه، پلاک، واحد" style="padding:10px;border:1px solid #cbd2d9;border-radius:8px;font-family:inherit"></textarea></label>
+      <label style="display:grid;gap:6px"><span>کد پستی *</span><input type="text" name="postcode" required maxlength="10" style="padding:10px;border:1px solid #cbd2d9;border-radius:8px;font-family:inherit"></label>
+      <fieldset style="border:1px solid #e5e7eb;border-radius:8px;padding:12px">
+        <legend>روش پرداخت</legend>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><input type="radio" name="payment_method" value="online" checked> پرداخت اینترنتی (شبیه‌سازی‌شده)</label>
+        <label style="display:flex;align-items:center;gap:8px"><input type="radio" name="payment_method" value="cod"> پرداخت در محل</label>
+      </fieldset>
+    </div>
+
+    <aside style="background:#f6f7f8;border-radius:12px;padding:20px;display:grid;gap:12px">
+      <h2 style="font-size:18px;margin:0">سفارش شما</h2>
+      <% cartSummary.items.forEach(function(item) { %>
+      <div class="tnum" style="display:flex;justify-content:space-between;gap:8px;font-size:14px">
+        <span><%= item.product.name %> × <%= toFaDigits(item.quantity) %></span>
+        <strong><%= formatPrice(item.lineTotal) %></strong>
+      </div>
+      <% }); %>
+      <hr style="border:0;border-top:1px solid #d1d5db">
+      <div class="tnum" style="display:flex;justify-content:space-between;font-size:18px"><span>مبلغ کل</span><strong style="color:#184242"><%= formatPrice(cartSummary.total) %></strong></div>
+      <button type="submit" class="btn btn--accent">ثبت نهایی سفارش</button>
+    </aside>
+  </form>
+</main>
+<%- include('partials/footer') %>

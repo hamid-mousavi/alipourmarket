@@ -1,0 +1,73 @@
+<%- include('partials/header') %>
+<main id="main-content" class="container alipour-woocommerce-content" style="padding-block:24px">
+  <header class="woocommerce-products-header">
+    <h1 class="woocommerce-products-header__title page-title"><%= heading %></h1>
+    <% if (description) { %><p class="term-description"><%= description %></p><% } %>
+  </header>
+
+  <section class="archive-filter-toolbar" aria-label="فیلتر و مرتب‌سازی محصولات">
+    <div class="archive-filter-toolbar__chips" role="group">
+      <button type="button" class="archive-filter-chip" data-filter-sheet-open="archive-sort-sheet" aria-haspopup="dialog" aria-controls="archive-sort-sheet" aria-expanded="false">
+        <span>مرتب‌سازی</span>
+        <span class="archive-filter-chip__value"><%= sort === 'price' ? 'ارزان‌ترین' : sort === 'price-desc' ? 'گران‌ترین' : sort === 'bestselling' ? 'پرفروش‌ترین' : 'جدیدترین' %></span>
+      </button>
+      <button type="button" class="archive-filter-chip" data-filter-sheet-open="archive-brand-sheet" aria-haspopup="dialog" aria-controls="archive-brand-sheet" aria-expanded="false">
+        <span>برند</span>
+        <% if (brandIds.length) { %><span class="archive-filter-chip__count"><%= toFaDigits(brandIds.length) %></span><% } %>
+      </button>
+      <button type="button" class="archive-filter-chip" data-filter-sheet-open="archive-color-sheet" aria-haspopup="dialog" aria-controls="archive-color-sheet" aria-expanded="false">
+        <span>رنگ</span>
+        <% if (colorSlugs.length) { %><span class="archive-filter-chip__count"><%= toFaDigits(colorSlugs.length) %></span><% } %>
+      </button>
+    </div>
+
+    <% if (brandIds.length || colorSlugs.length) { %>
+    <div class="archive-filter-active">
+      <a class="archive-filter-active__clear" href="<%= basePath %>">پاک‌کردن همه</a>
+    </div>
+    <% } %>
+
+    <dialog id="archive-sort-sheet" class="archive-filter-sheet" aria-labelledby="archive-sort-sheet-title">
+      <div class="archive-filter-sheet__header"><h2 id="archive-sort-sheet-title">مرتب‌سازی</h2><button type="button" class="archive-filter-sheet__close" data-filter-sheet-close aria-label="بستن">×</button></div>
+      <ul class="archive-filter-sheet__list">
+        <% [['newest','جدیدترین'],['bestselling','پرفروش‌ترین'],['price','ارزان‌ترین'],['price-desc','گران‌ترین']].forEach(function([val, label]) { %>
+        <li><a class="archive-filter-sheet__option<%= sort === val ? ' is-selected' : '' %>" href="<%= basePath %>?orderby=<%= val %><%= saleOnly ? '&sale=1' : '' %><%= searchQuery ? '&s=' + encodeURIComponent(searchQuery) : '' %>"><span><%= label %></span><% if (sort === val) { %><span>✓</span><% } %></a></li>
+        <% }); %>
+      </ul>
+    </dialog>
+
+    <dialog id="archive-brand-sheet" class="archive-filter-sheet" aria-labelledby="archive-brand-sheet-title">
+      <div class="archive-filter-sheet__header"><h2 id="archive-brand-sheet-title">فیلتر بر اساس برند</h2><button type="button" class="archive-filter-sheet__close" data-filter-sheet-close aria-label="بستن">×</button></div>
+      <div class="archive-filter-sheet__content"><ul>
+        <% brands.forEach(function(brand) { const active = brandIds.includes(brand.id); %>
+        <li class="<%= active ? 'chosen' : '' %>"><a href="<%= basePath %>?filter_product_brand=<%= brand.id %><%= sort ? '&orderby=' + sort : '' %>"><span><%= brand.name %></span><% if (active) { %><span>✓</span><% } %></a></li>
+        <% }); %>
+      </ul></div>
+    </dialog>
+
+    <dialog id="archive-color-sheet" class="archive-filter-sheet" aria-labelledby="archive-color-sheet-title">
+      <div class="archive-filter-sheet__header"><h2 id="archive-color-sheet-title">فیلتر بر اساس رنگ</h2><button type="button" class="archive-filter-sheet__close" data-filter-sheet-close aria-label="بستن">×</button></div>
+      <div class="archive-filter-sheet__content"><ul>
+        <% colors.forEach(function(color) { const active = colorSlugs.includes(color.slug); %>
+        <li class="<%= active ? 'chosen' : '' %>"><a href="<%= basePath %>?filter_color=<%= color.slug %><%= sort ? '&orderby=' + sort : '' %>"><span><%= color.name %></span><% if (active) { %><span>✓</span><% } %></a></li>
+        <% }); %>
+      </ul></div>
+    </dialog>
+  </section>
+
+  <p class="woocommerce-result-count tnum"><%= toFaDigits(products.length) %> کالا یافت شد</p>
+
+  <% if (products.length) { %>
+  <div class="archive-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin-top:16px">
+    <% products.forEach(function(product) { %>
+      <%- include('partials/product-card', { product }) %>
+    <% }); %>
+  </div>
+  <% } else { %>
+  <div style="padding:48px 16px;text-align:center;background:#f6f7f8;border-radius:12px;margin-top:16px">
+    <p>محصولی با این مشخصات پیدا نشد.</p>
+    <a href="/shop" class="btn btn--primary btn--sm" style="margin-top:12px">بازگشت به فروشگاه</a>
+  </div>
+  <% } %>
+</main>
+<%- include('partials/footer') %>

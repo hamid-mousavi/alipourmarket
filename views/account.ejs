@@ -1,0 +1,42 @@
+<%- include('partials/header') %>
+<main id="main-content" class="container" style="padding-block:24px">
+  <h1 class="section-title" style="margin-bottom:16px">حساب کاربری</h1>
+
+  <% if (recentOrderId) { %>
+  <div style="padding:14px 18px;background:#e8f6ee;color:#1f8b4c;border-radius:10px;margin-bottom:16px">
+    سفارش شماره <strong class="tnum"><%= toFaDigits(recentOrderId) %></strong> با موفقیت ثبت شد.
+  </div>
+  <% } %>
+
+  <section class="alipour-account-profile" aria-label="پروفایل کاربری" style="margin-bottom:20px">
+    <div class="alipour-account-profile__avatar" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+    </div>
+    <div class="alipour-account-profile__body">
+      <strong><%= session.user.name %></strong>
+      <span class="alipour-account-profile__phone tnum" dir="auto"><%= session.user.phone %></span>
+    </div>
+  </section>
+
+  <section class="alipour-account-orders" aria-labelledby="alipour-account-orders-title">
+    <div class="alipour-account-orders__header">
+      <h2 id="alipour-account-orders-title">سفارش‌های اخیر</h2>
+    </div>
+    <% if (session.orders && session.orders.length) { %>
+    <ul class="alipour-account-orders__list">
+      <% session.orders.forEach(function(order) { %>
+      <li>
+        <strong class="tnum">سفارش #<%= toFaDigits(order.id) %></strong>
+        <span><%= order.date %></span>
+        <span><%= order.status %></span>
+        <span class="tnum"><%= formatPrice(order.total) %></span>
+      </li>
+      <% }); %>
+    </ul>
+    <% } else { %>
+    <p>هنوز سفارشی ثبت نشده است.</p>
+    <a class="btn btn--primary btn--sm" href="/shop">مشاهده محصولات</a>
+    <% } %>
+  </section>
+</main>
+<%- include('partials/footer') %>

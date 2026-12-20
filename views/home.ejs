@@ -1,0 +1,99 @@
+<%- include('partials/header') %>
+<main id="main-content">
+  <h1 class="sr-only"><%= storeName %></h1>
+
+  <section class="container hero-section js-hero" aria-label="پیشنهاد ویژه" aria-roledescription="carousel">
+    <% heroSlides.forEach(function(slide, index) { %>
+    <div class="hero-banner js-hero-slide" id="<%= slide.id %>"<%= index > 0 ? ' hidden' : '' %>>
+      <div class="hero-banner__content">
+        <span class="badge badge--available"><%= slide.badge %></span>
+        <h2 class="hero-banner__title"><%= slide.title %></h2>
+        <p class="hero-banner__subtitle"><%= slide.subtitle %></p>
+        <a href="<%= slide.link %>" class="btn btn--accent btn--sm"><%= slide.linkLabel %></a>
+      </div>
+      <div class="hero-banner__visual">
+        <img class="hero-banner__img" src="<%= slide.image %>" width="340" height="191" alt="" decoding="async" loading="<%= index === 0 ? 'eager' : 'lazy' %>">
+      </div>
+    </div>
+    <% }); %>
+    <div class="hero-banner__dots" aria-label="انتخاب بنر">
+      <% heroSlides.forEach(function(slide, index) { %>
+      <button type="button" class="hero-banner__dot js-hero-dot<%= index === 0 ? ' is-active' : '' %>" aria-controls="<%= slide.id %>" aria-pressed="<%= index === 0 ? 'true' : 'false' %>" aria-label="نمایش بنر <%= toFaDigits(index + 1) %>"></button>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="container category-strip-section" aria-label="دسته‌بندی محصولات">
+    <div class="category-strip js-carousel">
+      <button type="button" class="btn btn--icon-circle js-carousel-prev" aria-label="دسته‌بندی‌های قبلی" aria-controls="home-category-strip-1" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <div id="home-category-strip-1" class="category-strip__track js-carousel-track">
+        <% categories.forEach(function(term) { %>
+        <a href="/category/<%= term.slug %>" class="category-strip__item">
+          <span class="category-strip__icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </span>
+          <span><%= term.name %></span>
+        </a>
+        <% }); %>
+      </div>
+      <button type="button" class="btn btn--icon-circle js-carousel-next" aria-label="دسته‌بندی‌های بیشتر" aria-controls="home-category-strip-1">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="container product-section js-carousel" aria-labelledby="home-products-sale">
+    <div class="product-section__header">
+      <div class="product-section__title-group">
+        <h2 id="home-products-sale" class="section-title">خوش قیمت ویژه</h2>
+        <a class="btn btn--subtle btn--pill btn--sm" href="/shop?sale=1">مشاهده لیست تخفیف‌ها</a>
+      </div>
+      <div class="product-section__controls">
+        <button type="button" class="btn btn--icon-circle js-carousel-prev" aria-label="قبلی"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" class="btn btn--icon-circle js-carousel-next" aria-label="بعدی"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      </div>
+    </div>
+    <div class="product-carousel__track js-carousel-track">
+      <% saleProducts.forEach(function(product) { %>
+        <%- include('partials/product-card', { product }) %>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="container product-section js-carousel" aria-labelledby="home-products-latest">
+    <div class="product-section__header">
+      <div class="product-section__title-group">
+        <h2 id="home-products-latest" class="section-title">جدیدترین محصولات</h2>
+        <a class="btn btn--subtle btn--pill btn--sm" href="/shop?orderby=newest">مشاهده جدیدترین‌ها</a>
+      </div>
+      <div class="product-section__controls">
+        <button type="button" class="btn btn--icon-circle js-carousel-prev" aria-label="قبلی"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" class="btn btn--icon-circle js-carousel-next" aria-label="بعدی"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      </div>
+    </div>
+    <div class="product-carousel__track js-carousel-track">
+      <% latestProducts.forEach(function(product) { %>
+        <%- include('partials/product-card', { product }) %>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="container trust-section" aria-label="مزایای خرید از فروشگاه">
+    <ul class="trust-bar" style="--trust-count:<%= trustItems.length %>">
+      <% trustItems.forEach(function(item) { %>
+      <li class="trust-bar__item">
+        <span class="trust-bar__icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><%- item.svg %></svg>
+        </span>
+        <span class="trust-bar__body">
+          <strong class="trust-bar__title"><%= item.title %></strong>
+          <span class="trust-bar__text"><%= item.text %></span>
+        </span>
+      </li>
+      <% }); %>
+    </ul>
+  </section>
+</main>
+<%- include('partials/footer') %>

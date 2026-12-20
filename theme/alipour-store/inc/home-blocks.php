@@ -276,11 +276,17 @@ function alipour_home_product_tax_query( $block ) {
 	foreach ( $block['filter_groups'] ?? array() as $group ) {
 		$clauses = array();
 		foreach ( $group['conditions'] ?? array() as $condition ) {
+			$taxonomy = sanitize_key( $condition['taxonomy'] ?? '' );
+			$term_id  = absint( $condition['term_id'] ?? 0 );
+			if ( '' === $taxonomy || ! $term_id ) {
+				continue;
+			}
 			$clauses[] = array(
-				'taxonomy' => $condition['taxonomy'],
-				'field'    => 'term_id',
-				'terms'    => array( absint( $condition['term_id'] ) ),
-				'operator' => 'IN',
+				'taxonomy'         => $taxonomy,
+				'field'            => 'term_id',
+				'terms'            => array( $term_id ),
+				'operator'         => 'IN',
+				'include_children' => true,
 			);
 		}
 		if ( $clauses ) {
@@ -290,7 +296,13 @@ function alipour_home_product_tax_query( $block ) {
 	if ( ! $groups ) {
 		return array();
 	}
-	return count( $groups ) > 1 ? array_merge( array( 'relation' => 'OR' ), $groups ) : $groups[0];
+	// Always wrap in an outer AND list so single clauses are never ignored by WP_Tax_Query
+	// and OR groups stay isolated from WooCommerce's product_visibility clauses.
+	$combined = count( $groups ) > 1 ? array_merge( array( 'relation' => 'OR' ), $groups ) : $groups[0];
+	return array(
+		'relation' => 'AND',
+		$combined,
+	);
 }
 
 /** Build shared query args for a home rail and its full-list destination. */

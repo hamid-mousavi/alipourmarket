@@ -1,0 +1,116 @@
+/* My Account: list navigation on mobile, sidebar on desktop; login/register forms keep WooCommerce markup. */
+.alipour-account {
+  --acc-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E");
+  --acc-icon-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 8v4M12 16h.01'/%3E%3C/svg%3E");
+  --acc-icon-dashboard: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M5 20a7 7 0 0 1 14 0'/%3E%3C/svg%3E");
+  --acc-icon-orders: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/%3E%3Cpath d='M9 8h6M9 12h6'/%3E%3C/svg%3E");
+  --acc-icon-address: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E");
+  --acc-icon-account: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='8' cy='17' r='2'/%3E%3C/svg%3E");
+  --acc-icon-logout: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4H5v16h5'/%3E%3Cpath d='M14 8l4 4-4 4M18 12H9'/%3E%3C/svg%3E");
+}
+
+/* Profile card */
+.alipour-account-profile { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+.alipour-account-profile__avatar { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-primary); }
+.alipour-account-profile__body { min-width: 0; }
+.alipour-account-profile__phone { display: block; margin-top: var(--space-1); color: var(--color-text-secondary); font-size: var(--fs-sm); }
+
+/* Navigation as a list. Selectors target WooCommerce's own markup, so extension items inherit the style. */
+.alipour-account .alipour-content .woocommerce-MyAccount-navigation { float: none; width: auto; margin: 0; }
+.alipour-account .woocommerce-MyAccount-navigation ul { margin: 0; padding: 0; list-style: none; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); overflow: hidden; }
+.alipour-account .woocommerce-MyAccount-navigation li { margin: 0; border-bottom: 1px solid var(--color-border-subtle); }
+.alipour-account .woocommerce-MyAccount-navigation li:last-child { border-bottom: 0; }
+.alipour-account .woocommerce-MyAccount-navigation a { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); color: var(--color-text-primary); font-weight: var(--fw-semibold); text-decoration: none; }
+.alipour-account .woocommerce-MyAccount-navigation a::before,
+.alipour-account .woocommerce-MyAccount-navigation a::after { content: ""; flex: 0 0 auto; background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.alipour-account .woocommerce-MyAccount-navigation a::before { width: 22px; height: 22px; color: var(--color-primary); -webkit-mask-image: var(--acc-icon-default); mask-image: var(--acc-icon-default); }
+.alipour-account .woocommerce-MyAccount-navigation a::after { width: 16px; height: 16px; margin-inline-start: auto; color: var(--color-text-secondary); -webkit-mask-image: var(--acc-chevron); mask-image: var(--acc-chevron); }
+.alipour-account .woocommerce-MyAccount-navigation-link--dashboard a::before { -webkit-mask-image: var(--acc-icon-dashboard); mask-image: var(--acc-icon-dashboard); }
+.alipour-account .woocommerce-MyAccount-navigation-link--orders a::before { -webkit-mask-image: var(--acc-icon-orders); mask-image: var(--acc-icon-orders); }
+.alipour-account .woocommerce-MyAccount-navigation-link--edit-address a::before { -webkit-mask-image: var(--acc-icon-address); mask-image: var(--acc-icon-address); }
+.alipour-account .woocommerce-MyAccount-navigation-link--edit-account a::before { -webkit-mask-image: var(--acc-icon-account); mask-image: var(--acc-icon-account); }
+.alipour-account .woocommerce-MyAccount-navigation-link--customer-logout a,
+.alipour-account .woocommerce-MyAccount-navigation-link--customer-logout a::before { color: var(--color-danger); }
+.alipour-account .woocommerce-MyAccount-navigation-link--customer-logout a::before { -webkit-mask-image: var(--acc-icon-logout); mask-image: var(--acc-icon-logout); }
+.alipour-account .woocommerce-MyAccount-navigation .is-active a { background: var(--color-primary-soft); color: var(--color-primary); }
+.alipour-account .woocommerce-MyAccount-navigation a:hover { background: var(--color-surface-subtle); }
+.alipour-account .woocommerce-MyAccount-navigation a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+
+/* Content */
+.alipour-account .alipour-content .woocommerce-MyAccount-content { float: none; width: auto; min-width: 0; line-height: var(--lh-base); overflow-wrap: anywhere; }
+.alipour-account .woocommerce-MyAccount-content a:not(.button) { color: var(--color-primary); }
+.alipour-account-back { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.alipour-account-back a { color: var(--color-primary); text-decoration: none; font-weight: var(--fw-semibold); }
+.alipour-account-orders { padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+.alipour-account-orders__header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.alipour-account-orders__header h2 { margin: 0; font-size: var(--fs-md); }
+.alipour-account-orders__list { margin: 0; padding: 0; list-style: none; }
+.alipour-account-orders__list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
+
+/* Addresses */
+.alipour-account .woocommerce-Addresses { display: grid; grid-template-columns: 1fr; gap: var(--space-4); }
+.alipour-account .woocommerce-Addresses::before,
+.alipour-account .woocommerce-Addresses::after { display: none; }
+.alipour-account .woocommerce-Addresses .woocommerce-Address { float: none; width: auto; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+.alipour-account .woocommerce-Address-title { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.alipour-account .woocommerce-Address-title h2,
+.alipour-account .woocommerce-Address-title h3 { margin: 0; font-size: var(--fs-md); }
+.alipour-account .woocommerce-Address address { font-style: normal; line-height: var(--lh-base); }
+
+/* Edit account / address forms */
+.alipour-account .woocommerce-MyAccount-content fieldset { margin: var(--space-5) 0; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.alipour-account .woocommerce-MyAccount-content .form-row { float: none; width: 100%; }
+.alipour-account .woocommerce-MyAccount-content .form-row .button,
+.alipour-account .woocommerce-MyAccount-content button.button { min-height: 44px; padding-inline: var(--space-5); }
+
+/* Orders table: cards on mobile */
+.alipour-account .woocommerce-orders-table .button { white-space: nowrap; }
+@media (max-width: 767px) {
+  .alipour-account-endpoint .alipour-account-profile,
+  .alipour-account-endpoint .woocommerce-MyAccount-navigation { display: none; }
+  .alipour-account-home .woocommerce-MyAccount-navigation-link--dashboard { display: none; }
+  .alipour-account-home .woocommerce-MyAccount-content { margin-top: var(--space-4); }
+  .alipour-account .woocommerce-orders-table { border: 0; }
+  .alipour-account .woocommerce-orders-table thead { display: none; }
+  .alipour-account .woocommerce-orders-table tbody tr { display: block; margin-bottom: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+  .alipour-account .woocommerce-orders-table tbody td { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border: 0; text-align: start !important; }
+  .alipour-account .woocommerce-orders-table tbody td::before { content: attr(data-title); float: none; color: var(--color-text-secondary); font-weight: 400; }
+  .alipour-account .woocommerce-orders-table .woocommerce-orders-table__cell-order-actions { justify-content: flex-start; flex-wrap: wrap; padding-top: var(--space-3); }
+  .alipour-account .woocommerce-orders-table .woocommerce-orders-table__cell-order-actions::before { display: none; }
+}
+
+/* Desktop: sidebar + content */
+@media (min-width: 768px) {
+  .alipour-account-back { display: none; }
+  .alipour-account .alipour-content .woocommerce { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 0 var(--space-8); align-items: start; }
+  .alipour-account .alipour-content .woocommerce::before,
+  .alipour-account .alipour-content .woocommerce::after { display: none; }
+  .alipour-account .alipour-content .woocommerce > .woocommerce-notices-wrapper { grid-column: 1 / -1; }
+  .alipour-account .alipour-account-profile { grid-column: 1; grid-row: 2; }
+  .alipour-account .alipour-content .woocommerce-MyAccount-navigation { grid-column: 1; grid-row: 3; }
+  .alipour-account .alipour-content .woocommerce-MyAccount-content { grid-column: 2; grid-row: 2 / span 2; }
+  .alipour-account .woocommerce-Addresses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Logged-out: login and register keep WooCommerce's forms so OTP and login plugins can hook in. */
+.alipour-account-guest .alipour-content .woocommerce { max-width: 520px; margin-inline: auto; }
+.alipour-account-guest .alipour-content .woocommerce:has(.u-column2) { max-width: 920px; }
+.alipour-account-guest .u-columns { display: grid; grid-template-columns: 1fr; gap: var(--space-5); }
+.alipour-account-guest .u-columns::before,
+.alipour-account-guest .u-columns::after { display: none; }
+.alipour-account-guest .u-columns > [class*="u-column"] { float: none; width: auto; }
+.alipour-account-guest .woocommerce-form-login,
+.alipour-account-guest .woocommerce-form-register,
+.alipour-account-guest .woocommerce-ResetPassword { margin: 0; padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+.alipour-account-guest .u-columns h2 { margin-bottom: var(--space-4); font-size: var(--fs-lg); }
+.alipour-account-guest .woocommerce-form-login .form-row,
+.alipour-account-guest .woocommerce-form-register .form-row,
+.alipour-account-guest .woocommerce-ResetPassword .form-row { float: none; width: 100%; }
+.alipour-account-guest .woocommerce-form-login__submit,
+.alipour-account-guest .woocommerce-form-register__submit,
+.alipour-account-guest .woocommerce-ResetPassword .button { width: 100%; min-height: 46px; }
+.alipour-account-guest .woocommerce-form-login__rememberme { display: inline-flex; align-items: center; gap: var(--space-2); }
+.alipour-account-guest .woocommerce-LostPassword { margin: var(--space-3) 0 0; }
+@media (min-width: 768px) {
+  .alipour-account-guest .alipour-content .woocommerce:has(.u-column2) .u-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

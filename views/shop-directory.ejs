@@ -1,0 +1,49 @@
+<%- include('partials/header') %>
+<main id="main-content" class="container alipour-woocommerce-content" style="padding-block:24px">
+  <h1 class="woocommerce-products-header__title page-title">دسته‌بندی محصولات</h1>
+  <section class="category-directory" aria-label="مرور دسته‌ها و برندها">
+    <div class="category-directory__categories">
+      <h2 class="category-directory__heading">دسته‌های اصلی</h2>
+      <nav aria-label="دسته‌های اصلی محصولات">
+        <ul class="category-directory__category-list">
+          <% categories.forEach(function(category, index) { const panelId = 'category-directory-panel-' + category.id; %>
+          <li>
+            <a id="category-directory-tab-<%= category.id %>" class="category-directory__category-link js-category-directory-tab<%= index === 0 ? ' is-active' : '' %>" href="/category/<%= category.slug %>" aria-controls="<%= panelId %>" aria-expanded="<%= index === 0 ? 'true' : 'false' %>">
+              <span class="category-directory__category-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              </span>
+              <span><%= category.name %></span>
+            </a>
+          </li>
+          <% }); %>
+        </ul>
+      </nav>
+    </div>
+    <div class="category-directory__brands">
+      <% categories.forEach(function(category, index) { const brands = brandsByCategory[category.id] || []; const panelId = 'category-directory-panel-' + category.id; %>
+      <section id="<%= panelId %>" class="category-directory__brand-panel" aria-labelledby="category-directory-tab-<%= category.id %>"<%= index === 0 ? '' : ' hidden' %>>
+        <h2 class="category-directory__heading">
+          <a class="category-directory__all-link" href="/category/<%= category.slug %>">
+            نمایش همه محصولات <%= category.name %>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </a>
+        </h2>
+        <% if (brands.length) { %>
+        <ul class="category-directory__brand-grid">
+          <% brands.forEach(function(brand) { %>
+          <li>
+            <a class="category-directory__brand-card" href="/category/<%= category.slug %>?filter_product_brand=<%= brand.id %>">
+              <span class="category-directory__brand-name"><%= brand.name %></span>
+            </a>
+          </li>
+          <% }); %>
+        </ul>
+        <% } else { %>
+        <p class="category-directory__empty">برای این دسته برندی ثبت نشده است.</p>
+        <% } %>
+      </section>
+      <% }); %>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

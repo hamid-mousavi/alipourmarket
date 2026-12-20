@@ -1,0 +1,36 @@
+<% const discount = getDiscountPercent(product); %>
+<article class="product-card<%= product.inStock ? '' : ' is-out-of-stock' %>">
+  <a href="/product/<%= product.slug %>" class="product-card__link">
+    <div class="product-card__media">
+      <svg class="product-card__img" width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="<%= product.name %>">
+        <rect width="160" height="160" fill="#f6f7f8"/>
+        <rect x="46" y="28" width="68" height="104" rx="10" fill="#ffffff" stroke="#cbd2d9" stroke-width="3"/>
+        <circle cx="80" cy="120" r="4" fill="#cbd2d9"/>
+        <path d="M62 52h36M62 66h24M62 80h30" stroke="#9aa5b1" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="product-card__body">
+      <h3 class="product-card__title"><%= product.name %></h3>
+      <div class="product-card__footer">
+        <% if (!product.inStock) { %>
+          <span class="product-card__status-oos">ناموجود</span>
+        <% } else { %>
+          <div class="product-card__price-row tnum">
+            <% if (discount) { %>
+              <del><span class="woocommerce-Price-amount amount"><%= formatPrice(product.regularPrice) %></span></del>
+            <% } %>
+            <ins><span class="woocommerce-Price-amount amount"><%= formatPrice(product.price) %></span></ins>
+          </div>
+          <% if (discount) { %><span class="badge badge--discount"><%= discount %></span><% } %>
+        <% } %>
+      </div>
+    </div>
+  </a>
+  <% if (product.colors && product.colors.length) { %>
+  <div class="product-card__swatches" aria-label="رنگ‌های موجود">
+    <% product.colors.slice(0, 4).forEach(function(slug) { const c = getColorBySlug(slug); if (c) { %>
+      <span class="color-swatch" title="<%= c.name %>" style="background-color:<%= c.hex %>;width:12px;height:12px;display:inline-block;border-radius:9999px;border:1px solid rgba(0,0,0,.15)"></span>
+    <% } }); %>
+  </div>
+  <% } %>
+</article>

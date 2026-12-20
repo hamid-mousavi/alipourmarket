@@ -22,6 +22,62 @@ function alipour_home_admin_menu() {
 }
 add_action( 'admin_menu', 'alipour_home_admin_menu' );
 
+/** Fetch allowed product taxonomy terms in a uniform format for the home builder. */
+function alipour_home_admin_get_terms( $taxonomy, $search = '', $limit = 200 ) {
+	$allowed = alipour_home_product_taxonomies();
+	if ( ! isset( $allowed[ $taxonomy ] ) || ! taxonomy_exists( $taxonomy ) ) {
+		return array();
+	}
+	$args = array(
+		'taxonomy'   => $taxonomy,
+		'hide_empty' => false,
+		'orderby'    => 'name',
+		'order'      => 'ASC',
+		'number'     => max( 1, min( 200, absint( $limit ) ) ),
+	);
+	if ( '' !== $search ) {
+		$args['name__like'] = $search;
+	}
+	$terms = get_terms( $args );
+	if ( is_wp_error( $terms ) || ! is_array( $terms ) ) {
+		return array();
+	}
+	$items = array();
+	foreach ( $terms as $term ) {
+		$items[] = array(
+			'id'   => (string) $term->term_id,
+			'text' => (string) $term->name,
+		);
+	}
+	return $items;
+}
+
+/** Preload terms per allowed taxonomy so value dropdowns work reliably with or without selectWoo. */
+function alipour_home_admin_preloaded_terms() {
+	$map = array();
+	foreach ( array_keys( alipour_home_product_taxonomies() ) as $taxonomy ) {
+		$map[ $taxonomy ] = alipour_home_admin_get_terms( $taxonomy, '', 200 );
+	}
+	return $map;
+}
+
+/** Dedicated AJAX endpoint for searching product taxonomy terms in the home-page builder. */
+function alipour_home_admin_taxonomy_terms_ajax() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => __( 'شما مجوز انجام این کار را ندارید.', 'alipour-store' ) ), 403 );
+	}
+	check_ajax_referer( 'alipour_home_taxonomy_terms', 'security' );
+	$taxonomy = isset( $_REQUEST['taxonomy'] ) ? sanitize_key( wp_unslash( $_REQUEST['taxonomy'] ) ) : '';
+	$search   = isset( $_REQUEST['term'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['term'] ) ) : '';
+	$limit    = isset( $_REQUEST['limit'] ) ? max( 1, min( 200, absint( wp_unslash( $_REQUEST['limit'] ) ) ) ) : 200;
+	$allowed  = alipour_home_product_taxonomies();
+	if ( '' === $taxonomy || ! isset( $allowed[ $taxonomy ] ) ) {
+		wp_send_json_success( array( 'items' => array() ) );
+	}
+	wp_send_json_success( array( 'items' => alipour_home_admin_get_terms( $taxonomy, $search, $limit ) ) );
+}
+add_action( 'wp_ajax_alipour_home_taxonomy_terms', 'alipour_home_admin_taxonomy_terms_ajax' );
+
 function alipour_home_admin_assets( $hook ) {
 	if ( 'appearance_page_alipour-home' !== $hook ) {
 		return;
@@ -43,8 +99,11 @@ function alipour_home_admin_assets( $hook ) {
 		'alipour-home-admin',
 		'alipourHomeAdmin',
 		array(
-			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-			'taxonomyNonce' => wp_create_nonce( 'search-taxonomy-terms' ),
+			'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
+			'taxonomyNonce'   => wp_create_nonce( 'alipour_home_taxonomy_terms' ),
+			'termsByTaxonomy' => alipour_home_admin_preloaded_terms(),
+			'termLimit'       => 200,
+			'placeholderTerm' => __( '— انتخاب مقدار —', 'alipour-store' ),
 			'maximumProducts' => 24,
 		)
 	);
@@ -152,6 +211,7 @@ function alipour_home_admin_product_picker( $block, $prefix ) {
 function alipour_home_admin_product_filter_groups( $block, $prefix ) {
 	$groups     = array_pad( array_values( $block['filter_groups'] ?? array() ), 4, array() );
 	$taxonomies = alipour_home_product_taxonomies();
+	$preloaded  = alipour_home_admin_preloaded_terms();
 	?>
 	<div class="alipour-product-filter-builder">
 		<p class="description"><?php esc_html_e( 'در هر گروه، همهٔ شرط‌ها باید برقرار باشند (AND). اگر چند گروه بسازید، کافی است یکی از گروه‌ها برقرار باشد (OR). دسته‌ها، برندها و ویژگی‌های ثبت‌شده برای محصولات در فهرست آمده‌اند.', 'alipour-store' ); ?></p>
@@ -165,21 +225,36 @@ function alipour_home_admin_product_filter_groups( $block, $prefix ) {
 					<legend><?php echo esc_html( sprintf( __( 'گروه %s', 'alipour-store' ), number_format_i18n( $group_index + 1 ) ) ); ?></legend>
 					<div class="alipour-filter-conditions">
 						<?php foreach ( $conditions as $condition_index => $condition ) :
-							$taxonomy_name = $condition['taxonomy'] ?? 'product_cat';
-						$term_id       = absint( $condition['term_id'] ?? 0 );
-						$term          = $term_id ? get_term( $term_id, $taxonomy_name ) : false;
-						$condition_empty = ! $term || is_wp_error( $term );
-						$condition_hidden = $condition_empty && $condition_index > 0;
-						$name = $prefix . '[filter_groups][' . $group_index . '][conditions][' . $condition_index . ']';
-						?>
+							$raw_taxonomy     = is_string( $condition['taxonomy'] ?? null ) ? $condition['taxonomy'] : '';
+							$taxonomy_name    = isset( $taxonomies[ $raw_taxonomy ] ) ? $raw_taxonomy : '';
+							$term_id          = absint( $condition['term_id'] ?? 0 );
+							$term             = ( '' !== $taxonomy_name && $term_id ) ? get_term( $term_id, $taxonomy_name ) : false;
+							$condition_empty  = '' === $taxonomy_name || ! $term || is_wp_error( $term );
+							$active_taxonomy  = $condition_empty ? '' : $taxonomy_name;
+							$condition_hidden = $condition_empty && $condition_index > 0;
+							$name             = $prefix . '[filter_groups][' . $group_index . '][conditions][' . $condition_index . ']';
+							$term_options     = '' !== $active_taxonomy ? ( $preloaded[ $active_taxonomy ] ?? array() ) : array();
+							$has_selected     = false;
+							?>
 						<div class="alipour-filter-condition"<?php echo $condition_hidden ? ' hidden' : ''; ?>>
 							<label><?php esc_html_e( 'ویژگی', 'alipour-store' ); ?> <select class="alipour-filter-taxonomy" name="<?php echo esc_attr( $name ); ?>[taxonomy]">
-								<option value="" <?php selected( $condition_empty ); ?>><?php esc_html_e( '— انتخاب ویژگی —', 'alipour-store' ); ?></option>
-								<?php foreach ( $taxonomies as $tax_slug => $tax_object ) : ?><option value="<?php echo esc_attr( $tax_slug ); ?>" <?php selected( ! $condition_empty && $taxonomy_name, $tax_slug ); ?>><?php echo esc_html( $tax_object->labels->singular_name ); ?></option><?php endforeach; ?>
+								<option value="" <?php selected( $active_taxonomy, '' ); ?>><?php esc_html_e( '— انتخاب ویژگی —', 'alipour-store' ); ?></option>
+								<?php foreach ( $taxonomies as $tax_slug => $tax_object ) : ?><option value="<?php echo esc_attr( $tax_slug ); ?>" <?php selected( $active_taxonomy, $tax_slug ); ?>><?php echo esc_html( $tax_object->labels->singular_name ); ?></option><?php endforeach; ?>
 							</select></label>
 							<label><?php esc_html_e( 'مقدار', 'alipour-store' ); ?>
-								<select class="alipour-filter-term" name="<?php echo esc_attr( $name ); ?>[term_id]" data-taxonomy="<?php echo esc_attr( $taxonomy_name ); ?>" data-return_id="yes" data-allow_clear="yes" data-placeholder="<?php esc_attr_e( 'جست‌وجوی مقدار', 'alipour-store' ); ?>" data-minimum_input_length="0" data-limit="100">
-									<?php if ( $term && ! is_wp_error( $term ) ) : ?><option value="<?php echo esc_attr( $term_id ); ?>" selected><?php echo esc_html( $term->name ); ?></option><?php endif; ?>
+								<select class="alipour-filter-term" name="<?php echo esc_attr( $name ); ?>[term_id]" data-taxonomy="<?php echo esc_attr( $active_taxonomy ); ?>" data-return_id="yes" data-allow_clear="yes" data-placeholder="<?php esc_attr_e( '— انتخاب مقدار —', 'alipour-store' ); ?>" data-minimum_input_length="0" data-limit="200">
+									<option value=""><?php esc_html_e( '— انتخاب مقدار —', 'alipour-store' ); ?></option>
+									<?php foreach ( $term_options as $option ) :
+										$is_selected = ! $condition_empty && (string) $term_id === $option['id'];
+										if ( $is_selected ) {
+											$has_selected = true;
+										}
+										?>
+										<option value="<?php echo esc_attr( $option['id'] ); ?>" <?php selected( $is_selected ); ?>><?php echo esc_html( $option['text'] ); ?></option>
+									<?php endforeach; ?>
+									<?php if ( ! $condition_empty && ! $has_selected ) : ?>
+										<option value="<?php echo esc_attr( $term_id ); ?>" selected><?php echo esc_html( $term->name ); ?></option>
+									<?php endif; ?>
 								</select>
 							</label>
 							<button type="button" class="button-link button-link-delete alipour-filter-condition-remove"><?php esc_html_e( 'حذف شرط', 'alipour-store' ); ?></button>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <meta name="description" content="فروشگاه دیجیتال علی‌پور — گوشی هوشمند، ساعت هوشمند، شارژر و لوازم جانبی با ارسال سریع">
+  <link rel="preload" href="/assets/fonts/vazirmatn-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components/buttons.css">
+  <link rel="stylesheet" href="/assets/css/components/header.css">
+  <link rel="stylesheet" href="/assets/css/components/bottom-nav.css">
+  <link rel="stylesheet" href="/assets/css/components/footer.css">
+  <link rel="stylesheet" href="/assets/css/foundation.css">
+  <% (pageStyles || []).forEach(function(style) { %>
+  <link rel="stylesheet" href="/assets/css/<%= style %>">
+  <% }); %>
+</head>
+<body class="<%= bodyClass || '' %>">
+<a class="skip-link sr-only" href="#main-content">رفتن به محتوای اصلی</a>
+<header class="site-header" data-cart-api-url="/api/cart">
+  <div class="container site-header__inner">
+    <div class="site-header__top">
+      <a class="site-header__brand" href="/"><%= storeName %></a>
+      <button type="button" class="site-header__cat-trigger js-megamenu-trigger" aria-expanded="false" aria-controls="megamenu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>دسته‌بندی</span>
+      </button>
+      <a class="site-header__action-link site-header__mobile-cart site-header__cart-link" href="/cart">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11h11l2-8H6.5"/></svg>
+        <span class="sr-only">سبد خرید</span>
+        <span class="site-header__cart-count tnum"<%= cartSummary.itemsCount === 0 ? ' hidden' : '' %>><%= toFaDigits(cartSummary.itemsCount) %></span>
+      </a>
+    </div>
+    <div class="site-header__search-wrap">
+      <form class="search-box js-search-box" role="search" method="get" action="/shop" data-ajax-url="/api/search" data-search-nonce="local" data-empty="محصولی پیدا نشد." data-error="جستجوی زنده در دسترس نیست؛ فرم را ارسال کنید." data-loading="در حال جستجوی محصولات">
+        <svg class="search-box__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <label class="sr-only" for="product-search-header">جستجوی کالا</label>
+        <input id="product-search-header" type="search" class="search-box__input" name="s" value="<%= searchQuery %>" placeholder="جستجو" autocomplete="off" aria-label="جستجوی کالا" aria-expanded="false" aria-controls="search-results-header" maxlength="80">
+        <div id="search-results-header" class="search-dropdown" hidden aria-live="polite"></div>
+        <button class="sr-only" type="submit">جستجو</button>
+      </form>
+    </div>
+    <nav class="site-header__actions site-header__desktop-only" aria-label="حساب کاربری و سبد خرید">
+      <div class="mini-cart-wrap">
+        <a class="site-header__action-link site-header__cart-link" href="/cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11h11l2-8H6.5"/></svg>
+          <span>سبد خرید</span>
+          <span class="site-header__cart-count tnum"<%= cartSummary.itemsCount === 0 ? ' hidden' : '' %>><%= toFaDigits(cartSummary.itemsCount) %></span>
+        </a>
+        <button type="button" class="mini-cart-toggle" aria-expanded="false" aria-controls="mini-cart" data-cart-url="/api/cart/fragments" aria-label="نمایش محتویات سبد خرید">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="mini-cart" class="mini-cart" hidden>
+          <div class="widget_shopping_cart_content" aria-live="polite"></div>
+          <a href="/cart">مشاهده سبد خرید</a>
+        </div>
+      </div>
+      <span class="site-header__divider" aria-hidden="true"></span>
+      <a href="/account" class="btn btn--primary btn--sm">حساب کاربری</a>
+      <a href="/quick-buy" class="site-header__action-link site-header__quick-buy<%= currentPath === '/quick-buy' ? ' is-active' : '' %>">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7z"/></svg>
+        <span>خرید سریع</span>
+      </a>
+    </nav>
+  </div>
+  <% if (menuGroups && menuGroups.length) { %>
+  <div id="megamenu" class="megamenu" hidden>
+    <div class="container megamenu__inner">
+      <div class="megamenu__sidebar" role="group" aria-label="دسته‌بندی‌های اصلی">
+        <% menuGroups.forEach(function(group, index) { %>
+          <button type="button" id="mega-category-<%= index %>" class="megamenu__cat-btn js-megamenu-cat<%= index === 0 ? ' is-active' : '' %>" aria-expanded="<%= index === 0 ? 'true' : 'false' %>" aria-controls="mega-panel-<%= index %>">
+            <svg class="megamenu__cat-icon megamenu__cat-icon--fallback" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span><%= group.name %></span>
+          </button>
+        <% }); %>
+      </div>
+      <% menuGroups.forEach(function(group, index) { %>
+      <div class="megamenu__panel" id="mega-panel-<%= index %>" aria-labelledby="mega-category-<%= index %>"<%= index === 0 ? '' : ' hidden' %>>
+        <a href="<%= group.url %>" class="megamenu__panel-header">
+          <span>نمایش همه محصولات <%= group.name %></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
+        <% if (group.brands && group.brands.length) { %>
+          <div class="megamenu__brand-grid">
+            <% group.brands.forEach(function(brand) { %>
+              <a href="<%= group.url %>?filter_product_brand=<%= brand.id %>" class="megamenu__brand-card">
+                <span class="megamenu__brand-name"><%= brand.name %></span>
+              </a>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <p class="megamenu__empty">برای این دسته برندی ثبت نشده است.</p>
+        <% } %>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+  <% } %>
+</header>

@@ -48,10 +48,15 @@
       current.forEach((condition, index) => {
         const remove = condition.querySelector('.alipour-filter-condition-remove');
         if (remove) remove.hidden = index === 0;
-        condition.querySelectorAll('input, select').forEach(field => { field.disabled = false; });
+        const taxSelect = condition.querySelector('.alipour-filter-taxonomy');
+        const termSelect = condition.querySelector('.alipour-filter-term');
+        if (taxSelect) taxSelect.disabled = group.hidden;
+        if (termSelect) termSelect.disabled = group.hidden || !taxSelect || !taxSelect.value;
       });
       conditions.filter(condition => condition.hidden).forEach(condition => condition.querySelectorAll('input, select').forEach(field => { field.disabled = true; }));
-      group.querySelectorAll('input, select').forEach(field => { field.disabled = group.hidden; });
+      if (group.hidden) {
+        group.querySelectorAll('input, select').forEach(field => { field.disabled = true; });
+      }
       const addCondition = group.querySelector('.alipour-filter-condition-add');
       if (addCondition) addCondition.disabled = current.length >= conditions.length;
       const removeGroup = group.querySelector('.alipour-filter-group-remove');
@@ -90,36 +95,116 @@
       }));
     });
   };
-  const initWooSelects = scope => {
-    if (window.jQuery && window.jQuery.fn && window.jQuery.fn.selectWoo) window.jQuery(document.body).trigger('wc-enhanced-select-init');
-    if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.selectWoo) return;
-    const $ = window.jQuery;
-    $(scope).find('.alipour-filter-term').addBack('.alipour-filter-term').each(function () {
-      const $select = $(this);
-      if ($select.hasClass('enhanced')) return;
-      const minimumInputLength = Number($select.data('minimum_input_length')) || 0;
-      $select.selectWoo({
-        allowClear: true,
-        placeholder: $select.data('placeholder') || '',
-        minimumInputLength,
-        ajax: {
-          url: window.alipourHomeAdmin && window.alipourHomeAdmin.ajaxUrl,
-          dataType: 'json',
-          delay: 250,
-          data: params => ({
-            action: 'woocommerce_json_search_taxonomy_terms',
-            taxonomy: $select.attr('data-taxonomy') || '',
-            limit: Number($select.attr('data-limit')) || 100,
-            term: params.term || '',
-            security: window.alipourHomeAdmin && window.alipourHomeAdmin.taxonomyNonce,
-          }),
-          processResults: data => ({
-            results: Object.values(data || {}).map(term => ({ id: String(term.term_id), text: term.name })),
-          }),
-          cache: true,
-        },
-      }).addClass('enhanced');
+  const adminConfig = window.alipourHomeAdmin || {};
+  const termsCache = Object.assign({}, adminConfig.termsByTaxonomy || {});
+  const placeholderLabel = adminConfig.placeholderTerm || '— انتخاب مقدار —';
+  const termLimit = Number(adminConfig.termLimit) || 200;
+
+  const populateTermOptions = (select, taxonomy, selectedValue) => {
+    const previous = selectedValue !== undefined ? String(selectedValue) : select.value;
+    const savedOption = previous ? Array.from(select.options).find(opt => opt.value === previous) : null;
+    const savedText = savedOption ? savedOption.textContent : '';
+    select.replaceChildren();
+    const emptyOption = document.createElement('option');
+    emptyOption.value = '';
+    emptyOption.textContent = placeholderLabel;
+    select.append(emptyOption);
+    const items = taxonomy && Array.isArray(termsCache[taxonomy]) ? termsCache[taxonomy] : [];
+    let matched = false;
+    items.forEach(term => {
+      const option = document.createElement('option');
+      option.value = String(term.id);
+      option.textContent = String(term.text);
+      if (previous && option.value === previous) {
+        option.selected = true;
+        matched = true;
+      }
+      select.append(option);
     });
+    if (previous && !matched && savedText) {
+      const option = document.createElement('option');
+      option.value = previous;
+      option.textContent = savedText;
+      option.selected = true;
+      select.append(option);
+    }
+    select.value = previous && Array.from(select.options).some(opt => opt.value === previous) ? previous : '';
+  };
+
+  const destroyTermSelect = select => {
+    if (window.jQuery && window.jQuery.fn && window.jQuery.fn.selectWoo) {
+      const $select = window.jQuery(select);
+      if ($select.hasClass('select2-hidden-accessible') || $select.hasClass('enhanced')) {
+        try { $select.selectWoo('destroy'); } catch (_) { /* ignore stale instance */ }
+        $select.removeClass('enhanced');
+      }
+    }
+  };
+
+  const initSingleTermSelect = select => {
+    const condition = select.closest('.alipour-filter-condition');
+    const taxSelect = condition && condition.querySelector('.alipour-filter-taxonomy');
+    const taxonomy = (taxSelect && taxSelect.value) || select.getAttribute('data-taxonomy') || '';
+    select.setAttribute('data-taxonomy', taxonomy);
+    if (!taxonomy) {
+      destroyTermSelect(select);
+      populateTermOptions(select, '', '');
+      select.disabled = true;
+      return;
+    }
+    const hiddenByGroup = condition && (condition.hidden || (condition.closest('.alipour-filter-group') && condition.closest('.alipour-filter-group').hidden));
+    select.disabled = Boolean(hiddenByGroup);
+    if (!select.options.length || (select.options.length <= 2 && Array.isArray(termsCache[taxonomy]) && termsCache[taxonomy].length > 1)) {
+      populateTermOptions(select, taxonomy, select.value);
+    }
+    if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.selectWoo) return;
+    const $select = window.jQuery(select);
+    if ($select.hasClass('enhanced')) return;
+    const preloaded = Array.isArray(termsCache[taxonomy]) ? termsCache[taxonomy] : null;
+    const useRemoteAjax = Boolean(adminConfig.ajaxUrl && (!preloaded || preloaded.length >= termLimit));
+    const options = {
+      allowClear: true,
+      placeholder: placeholderLabel,
+      minimumInputLength: 0,
+    };
+    if (useRemoteAjax) {
+      options.ajax = {
+        url: adminConfig.ajaxUrl,
+        dataType: 'json',
+        delay: 250,
+        data: params => ({
+          action: 'alipour_home_taxonomy_terms',
+          taxonomy,
+          limit: termLimit,
+          term: params.term || '',
+          security: adminConfig.taxonomyNonce || '',
+        }),
+        processResults: response => {
+          const items = response && response.success && response.data && Array.isArray(response.data.items)
+            ? response.data.items
+            : [];
+          return {
+            results: items.map(term => ({ id: String(term.id), text: String(term.text) })),
+          };
+        },
+        cache: true,
+      };
+    }
+    $select.selectWoo(options).addClass('enhanced');
+  };
+
+  const initWooSelects = scope => {
+    const targets = [];
+    if (scope && scope.matches && scope.matches('.alipour-filter-term')) {
+      targets.push(scope);
+    }
+    if (scope && scope.querySelectorAll) {
+      scope.querySelectorAll('.alipour-filter-term').forEach(el => targets.push(el));
+    }
+    targets.forEach(initSingleTermSelect);
+    if (window.jQuery && window.jQuery.fn && window.jQuery.fn.selectWoo && scope && scope.querySelector && scope.querySelector('.wc-product-search')) {
+      window.jQuery(document.body).trigger('wc-enhanced-select-init');
+    }
   };
   rows.querySelectorAll('.alipour-home-row').forEach(row => {
     syncCategoryOptions(row);
@@ -179,21 +264,36 @@
     if (row && (event.target.matches('.alipour-selection-mode') || event.target.matches('.alipour-link-mode'))) syncProductFields(row);
     if (row && event.target.matches('.alipour-slider-autoplay')) syncSliderCards(row);
     if (row && event.target.matches('.alipour-filter-taxonomy')) {
-      const termSelect = event.target.closest('.alipour-filter-condition').querySelector('.alipour-filter-term');
+      const condition = event.target.closest('.alipour-filter-condition');
+      const termSelect = condition && condition.querySelector('.alipour-filter-term');
       if (termSelect) {
         const taxonomy = event.target.value;
+        destroyTermSelect(termSelect);
         termSelect.setAttribute('data-taxonomy', taxonomy);
-        termSelect.replaceChildren();
-        if (window.jQuery) {
-          const $termSelect = window.jQuery(termSelect);
-          if ($termSelect.hasClass('enhanced')) {
-            $termSelect.selectWoo('destroy');
-            $termSelect.removeClass('enhanced');
-          }
-          $termSelect.removeData('taxonomy').data('taxonomy', taxonomy).val(null);
-          window.jQuery(document.body).trigger('wc-enhanced-select-init');
-          initWooSelects(termSelect);
+        populateTermOptions(termSelect, taxonomy, '');
+        if (taxonomy && !Array.isArray(termsCache[taxonomy]) && adminConfig.ajaxUrl) {
+          const params = new URLSearchParams({
+            action: 'alipour_home_taxonomy_terms',
+            taxonomy,
+            limit: String(termLimit),
+            security: adminConfig.taxonomyNonce || '',
+          });
+          fetch(`${adminConfig.ajaxUrl}?${params.toString()}`, { credentials: 'same-origin' })
+            .then(res => (res.ok ? res.json() : null))
+            .then(response => {
+              if (response && response.success && response.data && Array.isArray(response.data.items)) {
+                termsCache[taxonomy] = response.data.items;
+                if (event.target.value === taxonomy) {
+                  destroyTermSelect(termSelect);
+                  populateTermOptions(termSelect, taxonomy, termSelect.value);
+                  initSingleTermSelect(termSelect);
+                }
+              }
+            })
+            .catch(() => { /* fallback stays interactive via selectWoo AJAX */ });
         }
+        initSingleTermSelect(termSelect);
+        syncFilterGroups(row);
       }
     }
   });
@@ -245,10 +345,12 @@
     if (event.target.closest('.alipour-filter-group-remove')) {
       const group = event.target.closest('.alipour-filter-group');
       if (group) {
-        group.querySelectorAll('select').forEach(select => {
-          select.value = '';
-          if (select.classList.contains('alipour-filter-term')) select.replaceChildren();
+        group.querySelectorAll('.alipour-filter-term').forEach(select => {
+          destroyTermSelect(select);
+          select.setAttribute('data-taxonomy', '');
+          populateTermOptions(select, '', '');
         });
+        group.querySelectorAll('.alipour-filter-taxonomy').forEach(select => { select.value = ''; });
         group.hidden = true;
         syncFilterGroups(row);
       }
@@ -266,7 +368,12 @@
     if (event.target.closest('.alipour-filter-condition-remove')) {
       const condition = event.target.closest('.alipour-filter-condition');
       if (condition) {
-        condition.querySelectorAll('select').forEach(select => { select.value = ''; if (select.classList.contains('alipour-filter-term')) select.replaceChildren(); });
+        condition.querySelectorAll('.alipour-filter-term').forEach(select => {
+          destroyTermSelect(select);
+          select.setAttribute('data-taxonomy', '');
+          populateTermOptions(select, '', '');
+        });
+        condition.querySelectorAll('.alipour-filter-taxonomy').forEach(select => { select.value = ''; });
         condition.hidden = true;
         syncFilterGroups(row);
       }
